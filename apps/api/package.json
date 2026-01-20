@@ -1,0 +1,13 @@
+{
+    "name": "api",
+    "version": "1.0.0",
+    "private": true,
+    "scripts": {
+        "dev": "sh -c 'trap \"kill 0\" INT TERM EXIT; .venv/bin/python3 -m uvicorn main:app --reload --host 0.0.0.0 --port 8000 & .venv/bin/arq app.workers.main.WorkerSettings & wait'",
+        "api": ".venv/bin/python3 -m uvicorn main:app --reload --host 0.0.0.0 --port 8000",
+        "worker": ".venv/bin/arq app.workers.main.WorkerSettings",
+        "start": ".venv/bin/python3 -m uvicorn main:app --host 0.0.0.0 --port 8000",
+        "start:workers": "sh -c '.venv/bin/python3 -m uvicorn main:app --host 0.0.0.0 --port 8000 --workers ${WEB_CONCURRENCY:-4} --no-access-log'"
+    },
+    "dependencies": {}
+}
