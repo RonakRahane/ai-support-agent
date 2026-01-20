@@ -1,0 +1,17 @@
+from __future__ import annotations
+
+from pydantic import BaseModel
+
+
+class ImprovementSettings(BaseModel):
+    IMPROVEMENT_DRAFTS_ENABLED: bool = True
+    IMPROVEMENT_DRAFTS_PER_AGENT_PER_DAY: int = 20
+    GAP_DRAFTS_PER_AGENT_PER_DAY: int = 30
+    QA_GENERATIONS_PER_AGENT_PER_DAY: int = 20
+    IMPROVEMENT_REPLAY_ENABLED: bool = True
+    IMPROVEMENT_TESTS_PER_AGENT_PER_DAY: int = 10
+    IMPROVEMENT_CHECKS_CHARGED: bool = True
+    IMPROVEMENT_REPLAY_TARGETS: int = 5
+    IMPROVEMENT_REPLAY_GUARDS: int = 8
+    IMPROVEMENT_IMPACT_MIN_ASKS: int = 5
+    IMPROVEMENT_IMPACT_WINDOW_DAYS: int = 14
