@@ -1,0 +1,86 @@
+# Dependencies
+node_modules
+.pnp
+.pnp.js
+
+# Local env files: every .env.* suffix is ignored, since .env.prod holds the production credentials;
+# the .example files stay tracked as documentation of what must be set.
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Testing
+coverage
+
+# Turbo
+.turbo
+
+# Vercel
+.vercel
+
+# Build outputs
+.next/
+out/
+build
+dist
+
+# Debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Misc
+.DS_Store
+*.pem
+# Documents: Markdown, PDF and text files are ignored; README.md and docs/ markdown stay tracked.
+*.md
+!README.md
+!docs/
+!docs/**/*.md
+*.pdf
+*.txt
+# The landing site's /llms.txt is a route folder, not a text file.
+!apps/website-page/src/app/llms.txt/
+# Eval corpora (tracked)
+!apps/api/eval/*.jsonl
+!apps/api/eval/**/*.jsonl
+!apps/api/eval/suite/**/*.md
+# Evals kept for local runs only: the repository ships the 50 most important suite cases and the corpora CI reads.
+# Directory rules, so the re-includes above cannot reach inside.
+apps/api/eval/archive/
+apps/api/eval/suite/archive/
+# Tests kept for local runs only: the repository ships the most important ones beside each archive.
+apps/api/tests/archive/
+apps/web/tests/archive/
+packages/widget-core/tests/archive/
+# Eval scorecards written on local runs.
+apps/api/eval/results/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+env.bak/
+venv.bak/
+
+# Clerk
+.clerk/
+.clerk.tmp/
+
+# Other folders
+Planning
+Documentation
+# Local upload storage (development only): holds customers' original documents.
+apps/api/var/
+
+# Widget sourcemap (kept local: public/ is served)
+apps/web/public/widget.js.map
+
+# Local embed test page (kept local: public/ is served)
+apps/web/public/test-embed.html
