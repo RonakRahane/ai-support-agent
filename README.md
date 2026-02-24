@@ -1,135 +1,131 @@
-# Turborepo starter
+# AI Support Agent - Monorepo
 
-This Turborepo starter is maintained by the Turborepo core team.
+A production-grade AI customer support agent built with TurboRepo, FastAPI, and Next.js.
 
-## Using this example
-
-Run the following command:
-
-```sh
-npx create-turbo@latest
-```
-
-## What's inside?
-
-This Turborepo includes the following packages/apps:
-
-### Apps and Packages
-
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
+## 🏗️ Architecture
 
 ```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build
-
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build
-yarn dlx turbo build
-pnpm exec turbo build
+ai-support-agent/
+├── apps/
+│   ├── api/          # FastAPI backend (Python/uv)
+│   ├── web/          # Next.js frontend
+│   └── docs/         # Documentation site
+└── packages/
+    ├── ui/           # Shared React components
+    ├── eslint-config/
+    └── typescript-config/
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+## ✨ Features
 
-```
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build --filter=docs
+- **Confidence-Aware Answering** - Only answers when confident, otherwise clarifies or escalates
+- **Source-Grounded Responses** - Every answer cites its sources
+- **Intelligent Triage** - Routes queries to the right handler
+- **Human Escalation** - Smooth handoff with rich context
+- **Decision Tracing** - Full audit trail for every decision
+- **Learning Loop** - Improves from human corrections
+- **Memory System** - Remembers context across conversation
 
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build --filter=docs
-yarn exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-```
+## 🚀 Getting Started
 
-### Develop
+### Prerequisites
 
-To develop all apps and packages, run the following command:
+- Node.js >= 18
+- pnpm >= 9.0
+- Python >= 3.11
+- uv (Python package manager)
 
-```
-cd my-turborepo
+### Installation
 
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev
+```bash
+# Install Node dependencies
+pnpm install
 
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev
-yarn exec turbo dev
-pnpm exec turbo dev
-```
-
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-```
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev --filter=web
-
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev --filter=web
-yarn exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
+# Install Python dependencies
+cd apps/api
+uv sync
 ```
 
-### Remote Caching
+### Development
 
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
+```bash
+# Run all services
+pnpm dev
 
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
+# Or run individually
+pnpm dev --filter=web      # Frontend only
+pnpm dev --filter=api      # Backend only (via turbo)
 
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-turbo login
-
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-npx turbo login
-yarn exec turbo login
-pnpm exec turbo login
+# For Python backend directly
+cd apps/api
+uv run uvicorn main:app --reload --port 8000
 ```
 
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
+### Environment Setup
 
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
+```bash
+# Copy environment template
+cp apps/api/.env.example apps/api/.env
 
-```
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-turbo link
-
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-npx turbo link
-yarn exec turbo link
-pnpm exec turbo link
+# Edit with your API keys
 ```
 
-## Useful Links
+## 📚 API Documentation
 
-Learn more about the power of Turborepo:
+When running in development, API docs are available at:
+- Swagger UI: http://localhost:8000/docs
+- ReDoc: http://localhost:8000/redoc
 
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+### Key Endpoints
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/health` | GET | Health check |
+| `/api/v1/chat` | POST | Send a message |
+| `/api/v1/admin/analytics` | GET | Get metrics |
+| `/api/v1/admin/escalations` | GET | View escalation queue |
+
+## 🧪 Testing
+
+```bash
+# Python tests
+cd apps/api
+uv run pytest
+
+# With coverage
+uv run pytest --cov
+```
+
+## 🔧 Configuration
+
+See `apps/api/.env.example` for all available configuration options:
+
+- `OPENAI_API_KEY` - OpenAI API key
+- `DATABASE_URL` - PostgreSQL connection string
+- `REDIS_URL` - Redis connection string
+- `CONFIDENCE_HIGH_THRESHOLD` - Threshold for direct answers (default: 0.8)
+
+## 📦 Tech Stack
+
+**Backend:**
+- FastAPI - Web framework
+- LangGraph - Agent workflow
+- LangChain - LLM integration
+- PostgreSQL - Database
+- Redis - Caching
+- SQLAlchemy - ORM
+
+**Frontend:**
+- Next.js 16
+- React 19
+- TypeScript
+
+**Infrastructure:**
+- TurboRepo - Monorepo management
+- pnpm - Node package manager
+- uv - Python package manager
+- Docker - Containerization
+
+## 📄 License
+
+MIT
