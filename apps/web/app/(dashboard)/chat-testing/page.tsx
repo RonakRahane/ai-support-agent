@@ -1,56 +1,270 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
-import { Send, RefreshCw } from 'lucide-react';
+import { useState, useRef, useEffect, useCallback } from 'react';
+import { useAuth } from '@clerk/nextjs';
+import { Send, RefreshCw, FileText, ChevronDown } from 'lucide-react';
 import TopBar from '../../components/layout/TopBar';
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+
+interface Citation {
+    title: string;
+    content_preview: string;
+    relevance_score: number;
+}
 
 interface Message {
     id: string;
     role: 'user' | 'assistant';
     content: string;
     confidence?: number;
-    sources?: string[];
+    confidenceAction?: string;
+    confidenceFactors?: Record<string, number>;
+    confidenceReasoning?: string;
+    citations?: Citation[];
+    followUp?: string | null;
+    isStreaming?: boolean;
+    statusText?: string;
+}
+
+// ── Thinking Animation Component ──
+function ThinkingDots({ statusText }: { statusText?: string }) {
+    return (
+        <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-white border border-stone-200">
+            <div className="flex items-center gap-1">
+                <span className="w-1.5 h-1.5 bg-stone-400 rounded-full animate-[bounce_1.4s_ease-in-out_0s_infinite]" />
+                <span className="w-1.5 h-1.5 bg-stone-400 rounded-full animate-[bounce_1.4s_ease-in-out_0.2s_infinite]" />
+                <span className="w-1.5 h-1.5 bg-stone-400 rounded-full animate-[bounce_1.4s_ease-in-out_0.4s_infinite]" />
+            </div>
+            <span className="text-[12px] text-stone-400 font-medium tracking-wide">
+                {statusText || 'Thinking'}
+            </span>
+        </div>
+    );
 }
 
 export default function ChatTestingPage() {
+    const { getToken } = useAuth();
     const [messages, setMessages] = useState<Message[]>([]);
     const [input, setInput] = useState('');
+    const [loading, setLoading] = useState(false);
+    const [conversationId, setConversationId] = useState<string | null>(null);
+    const [expandedTrace, setExpandedTrace] = useState<string | null>(null);
+    const [streamStatus, setStreamStatus] = useState<string>('');
     const bottomRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }, [messages]);
+    }, [messages, streamStatus]);
 
-    const sendMessage = () => {
-        if (!input.trim()) return;
+    const sendMessage = useCallback(async () => {
+        if (!input.trim() || loading) return;
+
         const userMsg: Message = { id: Date.now().toString(), role: 'user', content: input };
         setMessages((prev) => [...prev, userMsg]);
+        const currentInput = input;
         setInput('');
+        setLoading(true);
+        setStreamStatus('Connecting...');
 
-        setTimeout(() => {
-            const aiMsg: Message = {
-                id: (Date.now() + 1).toString(),
+        const assistantId = (Date.now() + 1).toString();
+
+        // Add placeholder assistant message for streaming
+        setMessages((prev) => [
+            ...prev,
+            {
+                id: assistantId,
                 role: 'assistant',
-                content: 'This is a simulated response. Connect your LangGraph backend to get real AI-powered answers with confidence scoring.',
-                confidence: 0.87,
-                sources: ['product-documentation.pdf', 'faq-responses.docx'],
-            };
-            setMessages((prev) => [...prev, aiMsg]);
-        }, 600);
+                content: '',
+                isStreaming: true,
+                statusText: 'Connecting...',
+            },
+        ]);
+
+        try {
+            const token = await getToken();
+            const res = await fetch(`${API_URL}/api/v1/chat/stream`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({
+                    message: currentInput,
+                    conversation_id: conversationId,
+                }),
+            });
+
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({ detail: 'Unknown error' }));
+                setMessages((prev) =>
+                    prev.map((m) =>
+                        m.id === assistantId
+                            ? { ...m, content: `Error: ${err.detail || 'Failed to get response'}`, isStreaming: false, confidence: 0 }
+                            : m
+                    )
+                );
+                setLoading(false);
+                setStreamStatus('');
+                return;
+            }
+
+            // ── Parse SSE stream ──
+            const reader = res.body?.getReader();
+            const decoder = new TextDecoder();
+
+            if (!reader) {
+                throw new Error('No response body');
+            }
+
+            let buffer = '';
+
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+
+                buffer += decoder.decode(value, { stream: true });
+
+                // Process complete events (separated by \n\n)
+                const events = buffer.split('\n\n');
+                buffer = events.pop() || ''; // Keep incomplete event in buffer
+
+                for (const eventStr of events) {
+                    if (!eventStr.trim()) continue;
+
+                    const lines = eventStr.split('\n');
+                    let eventType = '';
+                    let eventData = '';
+
+                    for (const line of lines) {
+                        if (line.startsWith('event: ')) {
+                            eventType = line.slice(7);
+                        } else if (line.startsWith('data: ')) {
+                            eventData = line.slice(6);
+                        }
+                    }
+
+                    if (!eventType || !eventData) continue;
+
+                    try {
+                        const data = JSON.parse(eventData);
+
+                        switch (eventType) {
+                            case 'status':
+                                setStreamStatus(data.text);
+                                setMessages((prev) =>
+                                    prev.map((m) =>
+                                        m.id === assistantId
+                                            ? { ...m, statusText: data.text }
+                                            : m
+                                    )
+                                );
+                                break;
+
+                            case 'token':
+                                setStreamStatus('');
+                                setMessages((prev) =>
+                                    prev.map((m) =>
+                                        m.id === assistantId
+                                            ? {
+                                                ...m,
+                                                content: m.content + data.text,
+                                                statusText: undefined,
+                                            }
+                                            : m
+                                    )
+                                );
+                                break;
+
+                            case 'metadata':
+                                if (data.conversation_id) {
+                                    setConversationId(data.conversation_id);
+                                }
+                                setMessages((prev) =>
+                                    prev.map((m) =>
+                                        m.id === assistantId
+                                            ? {
+                                                ...m,
+                                                isStreaming: false,
+                                                confidence: data.confidence_score,
+                                                confidenceAction: data.confidence_action,
+                                                confidenceFactors: data.confidence_factors,
+                                                confidenceReasoning: data.confidence_reasoning,
+                                                citations: data.citations,
+                                                faithfulness_verdict: data.faithfulness_verdict,
+                                            }
+                                            : m
+                                    )
+                                );
+                                break;
+
+                            case 'done':
+                                break;
+
+                            case 'error':
+                                setMessages((prev) =>
+                                    prev.map((m) =>
+                                        m.id === assistantId
+                                            ? {
+                                                ...m,
+                                                content: m.content || `Error: ${data.message}`,
+                                                isStreaming: false,
+                                                confidence: 0,
+                                            }
+                                            : m
+                                    )
+                                );
+                                break;
+                        }
+                    } catch {
+                        // Skip malformed JSON
+                    }
+                }
+            }
+        } catch {
+            setMessages((prev) =>
+                prev.map((m) =>
+                    m.id === assistantId
+                        ? {
+                            ...m,
+                            content: 'Network error — is the API running on port 8000?',
+                            isStreaming: false,
+                            confidence: 0,
+                        }
+                        : m
+                )
+            );
+        }
+
+        setLoading(false);
+        setStreamStatus('');
+    }, [input, loading, conversationId, getToken]);
+
+    const resetChat = () => {
+        setMessages([]);
+        setConversationId(null);
+        setExpandedTrace(null);
+        setStreamStatus('');
+    };
+
+    const getConfidenceColor = (score: number) => {
+        if (score >= 0.65) return 'text-emerald-600 bg-emerald-50 ring-1 ring-emerald-200';
+        if (score >= 0.35) return 'text-amber-600 bg-amber-50 ring-1 ring-amber-200';
+        return 'text-red-600 bg-red-50 ring-1 ring-red-200';
     };
 
     return (
         <>
             <TopBar
                 title="Chat Testing"
-                subtitle="Test your agent in a full-screen debug view."
+                subtitle="Test your RAG pipeline with real document retrieval."
                 actions={
                     <button
-                        onClick={() => setMessages([])}
+                        onClick={resetChat}
                         className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-stone-600 bg-white border border-stone-200 rounded-lg hover:bg-stone-50 transition-colors"
                     >
                         <RefreshCw size={13} />
-                        Clear
+                        New chat
                     </button>
                 }
             />
@@ -63,44 +277,101 @@ export default function ChatTestingPage() {
                                 <div className="w-12 h-12 rounded-full bg-stone-200 flex items-center justify-center mb-4">
                                     <Send size={20} className="text-stone-400" />
                                 </div>
-                                <p className="text-sm font-semibold text-stone-700 mb-1">Start a test conversation</p>
+                                <p className="text-sm font-semibold text-stone-700 mb-1">Test your RAG pipeline</p>
                                 <p className="text-xs text-stone-400 max-w-xs">
-                                    Send a message to test how your agent responds. You&apos;ll see confidence scores and source citations for each reply.
+                                    Upload documents first, then ask questions here. You&apos;ll see confidence scores, source citations, and decision traces for each reply.
                                 </p>
                             </div>
                         )}
 
                         {messages.map((msg) => (
                             <div key={msg.id} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                                <div className="max-w-lg">
-                                    <div
-                                        className={`px-4 py-3 rounded-xl text-[13px] leading-relaxed ${msg.role === 'user'
+                                <div className="max-w-xl">
+                                    {/* Thinking animation */}
+                                    {msg.role === 'assistant' && msg.isStreaming && !msg.content && (
+                                        <ThinkingDots statusText={msg.statusText} />
+                                    )}
+
+                                    {/* Message content */}
+                                    {(msg.content || !msg.isStreaming) && (
+                                        <div
+                                            className={`px-4 py-3 rounded-xl text-[13px] leading-relaxed whitespace-pre-wrap ${msg.role === 'user'
                                                 ? 'bg-stone-900 text-white'
                                                 : 'bg-white text-stone-700 border border-stone-200'
-                                            }`}
-                                    >
-                                        {msg.content}
-                                    </div>
-                                    {msg.role === 'assistant' && msg.confidence !== undefined && (
-                                        <div className="mt-1.5 flex items-center gap-3 px-1">
-                                            <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${msg.confidence >= 0.8
-                                                    ? 'text-emerald-600 bg-emerald-50 ring-1 ring-emerald-200'
-                                                    : msg.confidence >= 0.5
-                                                        ? 'text-amber-600 bg-amber-50 ring-1 ring-amber-200'
-                                                        : 'text-red-600 bg-red-50 ring-1 ring-red-200'
-                                                }`}>
-                                                Confidence: {(msg.confidence * 100).toFixed(0)}%
-                                            </span>
-                                            {msg.sources && msg.sources.length > 0 && (
-                                                <span className="text-[10px] text-stone-400">
-                                                    Sources: {msg.sources.join(', ')}
+                                                }`}
+                                        >
+                                            {msg.content}
+                                            {msg.isStreaming && msg.content && (
+                                                <span className="inline-block w-0.5 h-4 bg-stone-400 ml-0.5 animate-pulse align-text-bottom" />
+                                            )}
+                                        </div>
+                                    )}
+
+                                    {msg.role === 'assistant' && !msg.isStreaming && msg.confidence !== undefined && (
+                                        <div className="mt-2 space-y-2">
+                                            {/* Confidence badge */}
+                                            <div className="flex items-center gap-3 px-1">
+                                                <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${getConfidenceColor(msg.confidence)}`}>
+                                                    {msg.confidenceAction === 'answer' ? '✓' : msg.confidenceAction === 'clarify' ? '?' : '✗'}{' '}
+                                                    {(msg.confidence * 100).toFixed(0)}% confidence
                                                 </span>
+                                                {msg.citations && msg.citations.length > 0 && (
+                                                    <span className="text-[10px] text-stone-400">
+                                                        {msg.citations.length} source{msg.citations.length > 1 ? 's' : ''}
+                                                    </span>
+                                                )}
+                                            </div>
+
+                                            {/* Sources */}
+                                            {msg.citations && msg.citations.length > 0 && (
+                                                <div className="space-y-1 px-1">
+                                                    {msg.citations.map((citation, i) => (
+                                                        <div key={i} className="flex items-start gap-2 px-2.5 py-2 bg-stone-50 rounded-lg border border-stone-100">
+                                                            <FileText size={12} className="text-stone-400 mt-0.5 shrink-0" />
+                                                            <div className="min-w-0 flex-1">
+                                                                <div className="flex items-center gap-2">
+                                                                    <span className="text-[11px] font-medium text-stone-700 truncate">{citation.title}</span>
+                                                                    <span className="text-[10px] text-stone-400 shrink-0">
+                                                                        {(citation.relevance_score * 100).toFixed(0)}% match
+                                                                    </span>
+                                                                </div>
+                                                                <p className="text-[10px] text-stone-400 mt-0.5 line-clamp-2">{citation.content_preview}</p>
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+
+                                            {/* Decision Trace (expandable) */}
+                                            {msg.confidenceFactors && (
+                                                <button
+                                                    onClick={() => setExpandedTrace(expandedTrace === msg.id ? null : msg.id)}
+                                                    className="flex items-center gap-1 px-1 text-[10px] text-stone-400 hover:text-stone-600 transition-colors"
+                                                >
+                                                    <ChevronDown size={11} className={`transition-transform ${expandedTrace === msg.id ? 'rotate-180' : ''}`} />
+                                                    Decision trace
+                                                </button>
+                                            )}
+
+                                            {expandedTrace === msg.id && msg.confidenceFactors && (
+                                                <div className="px-3 py-2.5 bg-stone-50 rounded-lg border border-stone-100 space-y-1.5">
+                                                    <p className="text-[10px] text-stone-500 italic">{msg.confidenceReasoning}</p>
+                                                    <div className="grid grid-cols-2 gap-x-4 gap-y-1">
+                                                        {Object.entries(msg.confidenceFactors).map(([key, value]) => (
+                                                            <div key={key} className="flex justify-between text-[10px]">
+                                                                <span className="text-stone-500 capitalize">{key.replace('_', ' ')}</span>
+                                                                <span className="font-mono text-stone-700">{(value * 100).toFixed(0)}%</span>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                </div>
                                             )}
                                         </div>
                                     )}
                                 </div>
                             </div>
                         ))}
+
                         <div ref={bottomRef} />
                     </div>
 
@@ -108,16 +379,17 @@ export default function ChatTestingPage() {
                         <div className="flex items-center gap-3 max-w-2xl">
                             <input
                                 type="text"
-                                placeholder="Type a test message..."
+                                placeholder="Ask a question about your uploaded documents..."
                                 value={input}
                                 onChange={(e) => setInput(e.target.value)}
-                                onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
+                                onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && sendMessage()}
                                 className="flex-1 px-4 py-2.5 border border-stone-200 rounded-lg bg-stone-50 text-[13px] outline-none focus:border-stone-400 focus:ring-2 focus:ring-stone-100 placeholder:text-stone-400 transition-all"
+                                disabled={loading}
                             />
                             <button
                                 onClick={sendMessage}
                                 className="px-4 py-2.5 bg-stone-900 text-white rounded-lg text-xs font-semibold hover:bg-stone-800 transition-colors disabled:opacity-40"
-                                disabled={!input.trim()}
+                                disabled={!input.trim() || loading}
                             >
                                 Send
                             </button>
