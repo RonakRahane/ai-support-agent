@@ -142,7 +142,7 @@ export default function DashboardPage() {
                                 const total = d.answered + d.escalated;
                                 const answeredPct = (d.answered / total) * 100;
                                 return (
-                                    <div key={d.day} className="flex-1 flex flex-col items-center gap-1.5">
+                                    <div key={d.day} className="h-full flex-1 flex flex-col items-center justify-end gap-1.5">
                                         <span className="text-[10px] font-semibold text-stone-500">{total}</span>
                                         <div className="w-full flex flex-col" style={{ height: `${(total / maxWeekly) * 100}%`, minHeight: 4 }}>
                                             <div className="w-full bg-stone-900 rounded-t-md flex-1" style={{ flex: answeredPct }} />
