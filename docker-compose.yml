@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: support-agent-db
+    environment:
+      POSTGRES_USER: support_agent
+      POSTGRES_PASSWORD: support_agent_dev
+      POSTGRES_DB: support_agent
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    container_name: support-agent-redis
+    ports:
+      - "6379:6379"
+
+volumes:
+  pgdata:
