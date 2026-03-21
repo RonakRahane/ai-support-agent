@@ -37,3 +37,21 @@ yarn-error.log*
 .DS_Store
 *.pem
 *.md
+*.pdf
+*.txt
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+env.bak/
+venv.bak/
+
+# Clerk & Widget
+.clerk/
+.clerk.tmp/
