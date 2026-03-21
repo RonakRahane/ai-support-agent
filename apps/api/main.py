@@ -2,11 +2,19 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 
+from app.api.routes import chat, chat_stream, documents, webhooks
+
 app = FastAPI(
     title="AI Support Agent API",
     description="Backend API for the AI Support Agent dashboard and chat widget",
     version="1.0.0"
 )
+
+# ── Register API routers ──
+app.include_router(chat.router)
+app.include_router(chat_stream.router)
+app.include_router(documents.router)
+app.include_router(webhooks.router)
 
 # CORS setup for the frontend
 app.add_middleware(
