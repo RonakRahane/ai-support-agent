@@ -48,12 +48,12 @@ export default function SignInPage() {
                 router.push('/');
             } else if (result.status === 'needs_second_factor') {
                 const emailCodeFactor = result.supportedSecondFactors?.find(
-                    (f) => f.strategy === 'email_code'
+                    (f) => (f.strategy as any) === 'email_code'
                 );
                 if (emailCodeFactor && 'emailAddressId' in emailCodeFactor) {
-                    await signIn.prepareSecondFactor({
-                        strategy: 'email_code',
-                        emailAddressId: emailCodeFactor.emailAddressId,
+                    await (signIn.prepareSecondFactor as any)({
+                        strategy: 'email_code' as any,
+                        emailAddressId: (emailCodeFactor as any).emailAddressId,
                     });
                     setShowEmailCode(true);
                 } else {
@@ -77,7 +77,7 @@ export default function SignInPage() {
 
         try {
             const result = await signIn.attemptSecondFactor({
-                strategy: 'email_code',
+                strategy: 'email_code' as any,
                 code,
             });
 
