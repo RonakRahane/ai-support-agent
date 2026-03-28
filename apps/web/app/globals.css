@@ -3,4 +3,72 @@
 @theme {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+
+  /* Register the CSS Variables to Tailwind Custom Utilities */
+  --color-base: var(--bg-base);
+  --color-surface: var(--bg-surface);
+  --color-surface-hover: var(--bg-surface-hover);
+  --color-ghost: var(--border-ghost);
+  --color-subtle: var(--border-subtle);
+  --color-foreground: var(--text-foreground);
+  --color-muted: var(--text-muted);
+  --color-primary: var(--brand-primary);
+  --color-primary-hover: var(--brand-primary-hover);
+  --color-button: var(--button-bg);
+  --color-button-text: var(--button-text);
+}
+
+@layer base {
+  /* Default to dark mode palette (Midday aesthetic) */
+  :root {
+    --bg-base: #FFFFFF;
+    --bg-surface: #FFFFFF;
+    --bg-surface-hover: #F4F4F5;
+    --border-ghost: #E4E4E7;
+    --border-subtle: #F4F4F5;
+    --text-foreground: #09090B;
+    --text-muted: #71717A;
+    --brand-primary: #09090B;
+    --brand-primary-hover: #18181B;
+    --button-bg: #18181B;
+    --button-text: #FAFAFA;
+  }
+
+  .dark {
+    --bg-base: #0A0A0B;
+    --bg-surface: #0A0A0B;
+    --bg-surface-hover: #111111;
+    --border-ghost: #222222;
+    --border-subtle: #1C1C1C;
+    --text-foreground: #EDEDED;
+    --text-muted: #888888;
+    --brand-primary: #EDEDED;
+    --brand-primary-hover: #FFFFFF;
+    --button-bg: #EDEDED;
+    --button-text: #0A0A0B;
+  }
+}
+
+body {
+  background-color: var(--bg-base);
+  color: var(--text-foreground);
+}
+
+/* Scrollbar styling for dark mode */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-ghost);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-subtle);
 }

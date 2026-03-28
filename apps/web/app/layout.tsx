@@ -2,6 +2,13 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { ClerkProvider } from '@clerk/nextjs';
+import { ThemeProvider } from "./components/theme-provider";
+import { Newsreader } from 'next/font/google';
+
+const newsreader = Newsreader({
+  subsets: ['latin'],
+  variable: '--font-newsreader',
+});
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -25,8 +32,10 @@ export default function RootLayout({
   return (
     <ClerkProvider>
       <html lang="en" suppressHydrationWarning>
-        <body className={`${geistSans.variable} ${geistMono.variable}`}>
-          {children}
+        <body className={`${geistSans.variable} ${geistMono.variable} ${newsreader.variable} bg-base text-foreground antialiased transition-colors duration-300 font-sans`}>
+          <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+            {children}
+          </ThemeProvider>
         </body>
       </html>
     </ClerkProvider>
