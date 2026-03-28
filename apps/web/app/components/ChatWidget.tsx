@@ -142,7 +142,7 @@ export default function ChatWidget({
                                 <BotIcon size={24} />
                             </div>
                             {position === 'fixed' && (
-                                <button onClick={() => setOpen(false)} className="p-1 text-stone-500 hover:text-white transition-colors">
+                                <button onClick={() => setOpen(false)} className="p-1 text-muted hover:text-base transition-colors">
                                     <X size={18} />
                                 </button>
                             )}
@@ -150,8 +150,8 @@ export default function ChatWidget({
 
                         {/* Greeting */}
                         <div className="px-5 pt-5 pb-4">
-                            <p className="text-stone-400 text-[15px]">Hello there.</p>
-                            <p className="text-white text-xl font-bold mt-0.5">How can we help?</p>
+                            <p className="text-muted text-[15px]">Hello there.</p>
+                            <p className="text-base text-xl font-bold mt-0.5">How can we help?</p>
                         </div>
 
                         {/* Scrollable content */}
@@ -159,32 +159,32 @@ export default function ChatWidget({
                             {/* Ask a question card */}
                             <button
                                 onClick={() => setActiveTab('messages')}
-                                className="w-full flex items-center justify-between px-4 py-3.5 rounded-xl transition-colors"
+                                className="w-full flex items-center justify-between px-4 py-3.5 rounded-sm transition-colors"
                                 style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.06)' }}
                             >
                                 <div className="text-left">
-                                    <p className="text-[13px] text-white font-semibold">Ask a question</p>
-                                    <p className="text-[11px] text-stone-400 mt-0.5">AI Agent and team can help</p>
+                                    <p className="text-[13px] text-base font-semibold">Ask a question</p>
+                                    <p className="text-[11px] text-muted mt-0.5">AI Agent and team can help</p>
                                 </div>
                                 <div className="flex items-center gap-2">
                                     <BotIcon size={20} />
-                                    <ChevronRight size={16} className="text-stone-500" />
+                                    <ChevronRight size={16} className="text-muted" />
                                 </div>
                             </button>
 
                             {/* Search help */}
                             <button
                                 onClick={() => setActiveTab('help')}
-                                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-colors"
+                                className="w-full flex items-center gap-3 px-4 py-3 rounded-sm transition-colors"
                                 style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.06)' }}
                             >
-                                <Search size={15} className="text-stone-500" />
-                                <span className="text-[12px] text-stone-500">Search for help</span>
+                                <Search size={15} className="text-muted" />
+                                <span className="text-[12px] text-muted">Search for help</span>
                             </button>
 
                             {/* Quick links */}
                             <div className="pt-2">
-                                <p className="text-[10px] font-bold text-stone-500 uppercase tracking-wide px-1 mb-2">Quick links</p>
+                                <p className="text-[10px] font-bold text-muted uppercase tracking-wide px-1 mb-2">Quick links</p>
                                 {[
                                     { label: 'Getting Started Guide', count: '24 articles' },
                                     { label: 'API Reference', count: '31 articles' },
@@ -193,10 +193,10 @@ export default function ChatWidget({
                                     <button
                                         key={link.label}
                                         onClick={() => setActiveTab('help')}
-                                        className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg transition-colors hover:bg-white/5"
+                                        className="w-full flex items-center justify-between px-3 py-2.5 rounded-sm transition-colors hover:bg-surface/5"
                                     >
-                                        <span className="text-[12px] text-stone-300 font-medium">{link.label}</span>
-                                        <span className="text-[10px] text-stone-500">{link.count}</span>
+                                        <span className="text-[12px] text-muted font-medium">{link.label}</span>
+                                        <span className="text-[10px] text-muted">{link.count}</span>
                                     </button>
                                 ))}
                             </div>
@@ -205,13 +205,13 @@ export default function ChatWidget({
                             {newsItems[0] && (
                                 <button
                                     onClick={() => setActiveTab('news')}
-                                    className="w-full rounded-xl overflow-hidden text-left"
+                                    className="w-full rounded-sm overflow-hidden text-left"
                                     style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.06)' }}
                                 >
                                     <div className="px-4 py-3">
                                         <span className="text-[9px] font-bold text-emerald-400 uppercase tracking-wide">{newsItems[0].tag}</span>
-                                        <p className="text-[12px] text-white font-semibold mt-1">{newsItems[0].title}</p>
-                                        <p className="text-[11px] text-stone-400 mt-0.5 line-clamp-2">{newsItems[0].desc}</p>
+                                        <p className="text-[12px] text-base font-semibold mt-1">{newsItems[0].title}</p>
+                                        <p className="text-[11px] text-muted mt-0.5 line-clamp-2">{newsItems[0].desc}</p>
                                     </div>
                                 </button>
                             )}
@@ -228,16 +228,16 @@ export default function ChatWidget({
                             style={{ background: '#1a1a2e', borderBottom: '1px solid rgba(255,255,255,0.08)' }}
                         >
                             <div className="flex items-center gap-3">
-                                <button onClick={() => setActiveTab('home')} className="text-stone-400 hover:text-white transition-colors">
+                                <button onClick={() => setActiveTab('home')} className="text-muted hover:text-base transition-colors">
                                     <ArrowLeft size={18} />
                                 </button>
                                 <div className="w-8 h-8 flex items-center justify-center" style={{ borderRadius: 8, background: '#1c1c1c' }}>
                                     <BotIcon size={24} />
                                 </div>
-                                <span className="text-white font-semibold text-sm">{agentName}</span>
+                                <span className="text-base font-semibold text-sm">{agentName}</span>
                             </div>
                             {position === 'fixed' && (
-                                <button onClick={() => setOpen(false)} className="p-1 text-stone-500 hover:text-white transition-colors">
+                                <button onClick={() => setOpen(false)} className="p-1 text-muted hover:text-base transition-colors">
                                     <X size={18} />
                                 </button>
                             )}
@@ -314,9 +314,9 @@ export default function ChatWidget({
                 {activeTab === 'help' && (
                     <>
                         <div className="shrink-0 flex items-center justify-between px-5 py-3.5" style={{ borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-                            <span className="text-white font-semibold text-sm">Help</span>
+                            <span className="text-base font-semibold text-sm">Help</span>
                             {position === 'fixed' && (
-                                <button onClick={() => setOpen(false)} className="p-1 text-stone-500 hover:text-white transition-colors">
+                                <button onClick={() => setOpen(false)} className="p-1 text-muted hover:text-base transition-colors">
                                     <X size={18} />
                                 </button>
                             )}
@@ -326,23 +326,23 @@ export default function ChatWidget({
                             {/* Search */}
                             <div className="px-4 py-3">
                                 <div
-                                    className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg"
+                                    className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-sm"
                                     style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)' }}
                                 >
-                                    <Search size={14} className="text-stone-500 shrink-0" />
+                                    <Search size={14} className="text-muted shrink-0" />
                                     <input
                                         type="text"
                                         placeholder="Search for help"
                                         value={helpSearch}
                                         onChange={(e) => setHelpSearch(e.target.value)}
-                                        className="flex-1 bg-transparent border-none outline-none text-[12px] text-white placeholder:text-stone-500"
+                                        className="flex-1 bg-transparent border-none outline-none text-[12px] text-base placeholder:text-muted"
                                     />
                                 </div>
                             </div>
 
                             {/* Collections count */}
                             <div className="px-5 pb-2">
-                                <p className="text-[13px] font-bold text-white">{filteredHelp.length} collections</p>
+                                <p className="text-[13px] font-bold text-base">{filteredHelp.length} collections</p>
                             </div>
 
                             {/* Collection list */}
@@ -350,14 +350,14 @@ export default function ChatWidget({
                                 {filteredHelp.map((col) => (
                                     <button
                                         key={col.id}
-                                        className="w-full flex items-center justify-between px-5 py-4 text-left transition-colors hover:bg-white/5"
+                                        className="w-full flex items-center justify-between px-5 py-4 text-left transition-colors hover:bg-surface/5"
                                     >
                                         <div className="min-w-0 flex-1">
-                                            <p className="text-[13px] text-white font-semibold">{col.title}</p>
-                                            <p className="text-[11px] text-stone-400 mt-0.5 leading-relaxed">{col.desc}</p>
-                                            <p className="text-[10px] text-stone-500 mt-1">{col.articles} articles</p>
+                                            <p className="text-[13px] text-base font-semibold">{col.title}</p>
+                                            <p className="text-[11px] text-muted mt-0.5 leading-relaxed">{col.desc}</p>
+                                            <p className="text-[10px] text-muted mt-1">{col.articles} articles</p>
                                         </div>
-                                        <ChevronRight size={16} className="text-stone-500 shrink-0 ml-3" />
+                                        <ChevronRight size={16} className="text-muted shrink-0 ml-3" />
                                     </button>
                                 ))}
                             </div>
@@ -369,9 +369,9 @@ export default function ChatWidget({
                 {activeTab === 'news' && (
                     <>
                         <div className="shrink-0 flex items-center justify-between px-5 py-3.5" style={{ borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-                            <span className="text-white font-semibold text-sm">News</span>
+                            <span className="text-base font-semibold text-sm">News</span>
                             {position === 'fixed' && (
-                                <button onClick={() => setOpen(false)} className="p-1 text-stone-500 hover:text-white transition-colors">
+                                <button onClick={() => setOpen(false)} className="p-1 text-muted hover:text-base transition-colors">
                                     <X size={18} />
                                 </button>
                             )}
@@ -380,7 +380,7 @@ export default function ChatWidget({
                         <div className="flex-1 overflow-y-auto">
                             <div className="divide-y" style={{ borderColor: 'rgba(255,255,255,0.06)' }}>
                                 {newsItems.map((item) => (
-                                    <div key={item.id} className="px-5 py-4 hover:bg-white/5 transition-colors cursor-pointer">
+                                    <div key={item.id} className="px-5 py-4 hover:bg-surface/5 transition-colors cursor-pointer">
                                         <div className="flex items-center gap-2 mb-1.5">
                                             <span className={`text-[9px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full ${item.tag === 'New Feature'
                                                     ? 'text-emerald-400 bg-emerald-400/10'
@@ -390,10 +390,10 @@ export default function ChatWidget({
                                                 }`}>
                                                 {item.tag}
                                             </span>
-                                            <span className="text-[10px] text-stone-500">{item.date}</span>
+                                            <span className="text-[10px] text-muted">{item.date}</span>
                                         </div>
-                                        <p className="text-[13px] text-white font-semibold">{item.title}</p>
-                                        <p className="text-[11px] text-stone-400 mt-1 leading-relaxed">{item.desc}</p>
+                                        <p className="text-[13px] text-base font-semibold">{item.title}</p>
+                                        <p className="text-[11px] text-muted mt-1 leading-relaxed">{item.desc}</p>
                                     </div>
                                 ))}
                             </div>
