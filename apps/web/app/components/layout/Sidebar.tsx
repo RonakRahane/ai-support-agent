@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { useUser, useClerk } from '@clerk/nextjs';
 import { useState, useRef, useEffect } from 'react';
+import { useSidebar } from './SidebarContext';
 import {
     FileText,
     Type,
@@ -83,48 +84,48 @@ function UserProfileMenu() {
     const avatarUrl = user.imageUrl;
 
     return (
-        <div ref={menuRef} className="relative">
+        <div ref={menuRef} className="relative w-full">
             {/* Trigger Button */}
             <button
                 onClick={() => setOpen((v) => !v)}
-                className="flex items-center gap-2.5 w-full px-2 py-2 rounded-lg hover:bg-stone-50 transition-colors text-left group"
+                className="flex items-center gap-2.5 w-full px-2.5 py-2 rounded-sm hover:bg-surface-hover transition-colors text-left group justify-between"
             >
-                {avatarUrl ? (
-                    <img
-                        src={avatarUrl}
-                        alt={displayName}
-                        className="w-7 h-7 rounded-full object-cover ring-1 ring-stone-200"
-                    />
-                ) : (
-                    <div className="w-7 h-7 rounded-full bg-stone-200 flex items-center justify-center text-xs font-bold text-stone-600">
-                        {displayName.charAt(0).toUpperCase()}
-                    </div>
-                )}
-                <div className="flex-1 min-w-0">
-                    <p className="text-[12px] font-medium text-stone-800 truncate">{displayName}</p>
+                <div className="flex items-center gap-2.5 min-w-0">
+                    {avatarUrl ? (
+                        <img
+                            src={avatarUrl}
+                            alt={displayName}
+                            className="w-6 h-6 rounded-full object-cover border border-ghost"
+                        />
+                    ) : (
+                        <div className="w-6 h-6 rounded-full bg-surface-hover border border-ghost flex items-center justify-center text-[10px] font-medium text-foreground">
+                            {displayName.charAt(0).toUpperCase()}
+                        </div>
+                    )}
+                    <span className="text-[13px] font-medium text-foreground truncate">{displayName}</span>
                 </div>
                 <ChevronUp
                     size={14}
-                    className={`text-stone-400 transition-transform duration-200 ${open ? 'rotate-0' : 'rotate-180'}`}
+                    className={`text-muted transition-transform duration-200 shrink-0 ${open ? 'rotate-0' : 'rotate-180'}`}
                 />
             </button>
 
             {/* Dropdown Menu */}
             {open && (
-                <div className="absolute bottom-full left-0 right-0 mb-1 bg-white rounded-xl border border-stone-200 shadow-lg overflow-hidden z-[100]">
+                <div className="absolute bottom-full left-0 right-0 mb-1 bg-surface/90 backdrop-blur-xl rounded-sm border border-ghost shadow-2xl overflow-hidden z-[100]">
                     {/* User Info Header */}
-                    <div className="px-3 py-3 border-b border-stone-100">
+                    <div className="px-3 py-3 border-b border-ghost">
                         <div className="flex items-center gap-2.5">
                             {avatarUrl ? (
-                                <img src={avatarUrl} alt={displayName} className="w-8 h-8 rounded-full object-cover ring-1 ring-stone-200" />
+                                <img src={avatarUrl} alt={displayName} className="w-8 h-8 rounded-full object-cover ring-1 ring-ghost" />
                             ) : (
-                                <div className="w-8 h-8 rounded-full bg-stone-200 flex items-center justify-center text-sm font-bold text-stone-600">
+                                <div className="w-8 h-8 rounded-full bg-surface-hover flex items-center justify-center text-sm font-medium text-foreground">
                                     {displayName.charAt(0).toUpperCase()}
                                 </div>
                             )}
                             <div className="min-w-0">
-                                <p className="text-[12.5px] font-semibold text-stone-900 truncate">{displayName}</p>
-                                <p className="text-[11px] text-stone-400 truncate">{displayEmail}</p>
+                                <p className="text-[12.5px] font-medium text-foreground truncate">{displayName}</p>
+                                <p className="text-[11px] text-muted truncate">{displayEmail}</p>
                             </div>
                         </div>
                     </div>
@@ -133,7 +134,7 @@ function UserProfileMenu() {
                     <div className="py-1">
                         <button
                             onClick={() => { setOpen(false); signOut({ redirectUrl: '/landing' }); }}
-                            className="flex items-center gap-2 w-full px-3 py-2 text-[12px] text-red-600 hover:bg-red-50 transition-colors"
+                            className="flex items-center gap-2 w-full px-3 py-2 text-[12px] text-red-500 hover:bg-red-500/10 transition-colors"
                         >
                             <LogOut size={14} />
                             Sign out
@@ -147,44 +148,54 @@ function UserProfileMenu() {
 
 export default function Sidebar() {
     const pathname = usePathname();
+    const { width, collapsed } = useSidebar();
 
     return (
         <aside
-            style={{ width: 208, minWidth: 208 }}
-            className="h-screen fixed top-0 left-0 bg-white border-r border-stone-200 flex flex-col z-50"
+            style={{ width }}
+            className="h-screen fixed top-0 left-0 bg-base border-r border-ghost flex flex-col z-50 transition-[width] duration-200 ease-in-out overflow-hidden"
         >
             {/* Logo */}
-            <div className="flex items-center gap-2.5 px-4 py-3.5 border-b border-stone-100">
-                <div className="w-7 h-7 rounded-lg bg-stone-900 text-white flex items-center justify-center shrink-0">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                        <circle cx="12" cy="12" r="10" />
-                        <path d="M12 16v-4" />
-                        <path d="M12 8h.01" />
+            <div className={`flex items-center h-14 border-b border-transparent shrink-0 ${collapsed ? 'justify-center px-0' : 'gap-3 px-6'}`}>
+                <div className="w-5 h-5 flex items-center justify-center shrink-0 text-foreground">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
                     </svg>
                 </div>
-                <span className="font-semibold text-[13px] text-stone-900 tracking-tight">AI Support</span>
             </div>
 
             {/* Nav */}
-            <nav className="flex-1 px-2 py-2 overflow-y-auto">
-                {sections.map((section) => (
-                    <div key={section.label} className="mb-3">
-                        <p className="text-[9.5px] font-bold text-stone-400 uppercase tracking-[0.08em] px-2.5 mb-1 mt-1">
-                            {section.label}
-                        </p>
+            <nav className="flex-1 py-2 overflow-y-auto overflow-x-hidden px-2 transition-[padding] duration-200">
+                {sections.map((section, idx) => (
+                    <div key={section.label} className="mb-2">
+                        {/* Section label — fades out when collapsed */}
+                        <div className={`overflow-hidden transition-all duration-200 ease-in-out ${collapsed ? 'max-h-0 opacity-0 mb-0' : 'max-h-8 opacity-100 mb-1'}`}>
+                            <p className="text-[9.5px] font-bold text-muted uppercase tracking-[0.08em] px-2.5 mt-1 whitespace-nowrap">
+                                {section.label}
+                            </p>
+                        </div>
+                        {/* Divider — fades in when collapsed */}
+                        {idx > 0 && (
+                            <div className={`border-t border-ghost mx-auto transition-all duration-200 ${collapsed ? 'w-6 opacity-100 my-1.5' : 'w-0 opacity-0 my-0'}`} />
+                        )}
                         {section.items.map((item) => {
                             const active = pathname === item.href;
                             return (
                                 <Link
                                     key={item.href}
                                     href={item.href}
-                                    className={`flex items-center gap-2 px-2.5 py-[6px] rounded-md text-[12.5px] mb-px transition-colors ${active
-                                        ? 'bg-stone-100 text-stone-900 font-medium'
-                                        : 'text-stone-500 hover:bg-stone-50 hover:text-stone-700'
-                                        }`}
+                                    title={item.label}
+                                    className={`flex items-center gap-2.5 rounded-sm mb-0.5 transition-all duration-200 whitespace-nowrap ${
+                                        collapsed ? 'justify-center px-2 py-2' : 'px-3 py-[7px] text-[13px]'
+                                    } ${active
+                                        ? 'bg-surface-hover text-foreground font-medium'
+                                        : 'text-muted hover:text-foreground hover:bg-surface-hover/30'
+                                    }`}
                                 >
-                                    <item.icon size={15} strokeWidth={active ? 2.2 : 1.8} />
-                                    <span>{item.label}</span>
+                                    <item.icon size={16} strokeWidth={active ? 2 : 1.5} className={`shrink-0 transition-colors ${active ? 'text-foreground' : 'text-muted'}`} />
+                                    <span className={`transition-all duration-200 ease-in-out overflow-hidden ${collapsed ? 'w-0 opacity-0' : 'w-auto opacity-100'}`}>
+                                        {item.label}
+                                    </span>
                                 </Link>
                             );
                         })}
@@ -192,10 +203,40 @@ export default function Sidebar() {
                 ))}
             </nav>
 
-            {/* Footer — Custom User Profile (No Clerk Branding) */}
-            <div className="px-2 py-2 border-t border-stone-100 mt-auto">
-                <UserProfileMenu />
+            {/* Footer — Custom User Profile */}
+            <div className={`mt-auto ${collapsed ? 'p-1.5' : 'p-3'}`}>
+                {collapsed ? <CollapsedUserProfile /> : <UserProfileMenu />}
             </div>
         </aside>
+    );
+}
+
+function CollapsedUserProfile() {
+    const { user } = useUser();
+    if (!user) return null;
+
+    const displayName = user.firstName
+        ? `${user.firstName}${user.lastName ? ` ${user.lastName}` : ''}`
+        : user.username || 'User';
+    const avatarUrl = user.imageUrl;
+
+    return (
+        <div className="flex justify-center">
+            {avatarUrl ? (
+                <img
+                    src={avatarUrl}
+                    alt={displayName}
+                    title={displayName}
+                    className="w-7 h-7 rounded-full object-cover border border-ghost"
+                />
+            ) : (
+                <div
+                    title={displayName}
+                    className="w-7 h-7 rounded-full bg-surface-hover border border-ghost flex items-center justify-center text-[10px] font-medium text-foreground"
+                >
+                    {displayName.charAt(0).toUpperCase()}
+                </div>
+            )}
+        </div>
     );
 }
