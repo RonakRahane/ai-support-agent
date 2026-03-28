@@ -51,30 +51,38 @@ const colorMap: Record<string, string> = {
     blue: 'text-blue-600 bg-blue-50',
     purple: 'text-purple-600 bg-purple-50',
     teal: 'text-teal-600 bg-teal-50',
-    stone: 'text-stone-600 bg-stone-100',
+    stone: 'text-muted bg-base',
 };
 
 export default function DashboardPage() {
     return (
         <>
-            <TopBar title="Dashboard" subtitle="Agent performance at a glance — last 7 days." />
-            <div className="p-7 space-y-6">
+            <TopBar title="" subtitle="" />
+            <div className="px-8 pb-12 pt-6 max-w-[1400px] mx-auto space-y-6">
+                
+                {/* Midday Greeting */}
+                <div className="mb-8 pt-2">
+                    <h1 className="text-[32px] text-foreground font-serif tracking-tight leading-tight">
+                        Evening Anonymous,
+                    </h1>
+                    <p className="text-[13px] text-muted mt-1 font-medium">here's a quick look at how things are going.</p>
+                </div>
 
                 {/* KPI Row */}
-                <div className="grid grid-cols-3 gap-4">
+                <div className="grid grid-cols-4 gap-4">
                     {kpis.map((kpi) => {
                         const Icon = kpi.icon;
                         return (
-                            <div key={kpi.label} className="bg-white border border-stone-200 rounded-xl p-5 flex items-start gap-4">
-                                <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${colorMap[kpi.color]}`}>
-                                    <Icon size={18} />
+                            <div key={kpi.label} className="bg-surface border border-ghost rounded-sm p-5 flex flex-col justify-between h-40 relative group">
+                                <div className="flex items-center gap-2 text-muted mb-6">
+                                    <Icon size={14} strokeWidth={1.5} />
+                                    <span className="text-xs font-medium">{kpi.label}</span>
                                 </div>
-                                <div>
-                                    <p className="text-[11px] text-stone-400 font-medium mb-0.5">{kpi.label}</p>
-                                    <div className="flex items-baseline gap-2">
-                                        <p className="text-xl font-bold text-stone-900">{kpi.value}</p>
-                                        <span className={`text-[11px] font-semibold flex items-center gap-0.5 ${kpi.up ? 'text-emerald-600' : 'text-blue-600'}`}>
-                                            {kpi.up ? <TrendingUp size={11} /> : <TrendingDown size={11} />}
+                                <div className="mt-auto space-y-4">
+                                    <p className="text-[28px] font-medium tracking-tight text-foreground leading-none">{kpi.value}</p>
+                                    <div className="flex items-center justify-between w-full text-[11px] text-muted border-t border-dashed border-ghost pt-3">
+                                        <span>View detailed analysis</span>
+                                        <span className={`font-mono text-[10px] tracking-wide ${kpi.up ? 'text-foreground' : 'text-foreground'}`}>
                                             {kpi.change}
                                         </span>
                                     </div>
@@ -87,46 +95,46 @@ export default function DashboardPage() {
                 {/* Middle row: Confidence + Outcomes */}
                 <div className="grid grid-cols-2 gap-6">
 
-                    {/* Confidence Distribution */}
-                    <div className="bg-white border border-stone-200 rounded-xl p-6">
-                        <h3 className="text-sm font-semibold text-stone-900 mb-5">Confidence Distribution</h3>
-                        <div className="space-y-3.5">
-                            {confidenceDistribution.map((item) => (
-                                <div key={item.range}>
-                                    <div className="flex items-center justify-between mb-1.5">
-                                        <span className="text-xs text-stone-600 font-medium">{item.range}</span>
-                                        <span className="text-xs text-stone-400">{item.count.toLocaleString()} ({item.pct}%)</span>
-                                    </div>
-                                    <div className="h-2 bg-stone-100 rounded-full overflow-hidden">
-                                        <div className={`h-full rounded-full ${item.color}`} style={{ width: `${item.pct}%` }} />
-                                    </div>
-                                </div>
-                            ))}
+                    {/* Monthly Forecast (Replacing Confidence) */}
+                    <div className="bg-surface border border-ghost rounded-sm p-6 h-[260px] flex flex-col">
+                        <div className="flex items-center gap-2 text-muted mb-4">
+                            <TrendingUp size={13} strokeWidth={1.5} />
+                            <h3 className="text-xs font-medium tracking-tight">Forecast</h3>
                         </div>
-                        <div className="mt-5 pt-4 border-t border-stone-100 text-[11px] text-stone-400">
-                            64.7% of responses are HIGH confidence — the agent answers autonomously.
+                        <div className="space-y-4 flex-1">
+                            <p className="text-[13px] text-muted font-medium">Automation projection</p>
+                            <div className="h-[2px] w-full bg-ghost mt-6 rounded-full relative">
+                                <div className="absolute top-0 left-0 h-full w-[80%] bg-foreground rounded-full" />
+                            </div>
+                            <div className="flex items-baseline gap-1 mt-6">
+                                <span className="text-sm text-muted">Next month projection</span>
+                                <span className="text-sm font-medium text-foreground ml-1">89%</span>
+                            </div>
+                        </div>
+                        <div className="text-[11px] text-muted border-t border-dashed border-ghost pt-3 mt-auto">
+                            View forecast details
                         </div>
                     </div>
 
                     {/* Outcome Breakdown */}
-                    <div className="bg-white border border-stone-200 rounded-xl p-6">
-                        <h3 className="text-sm font-semibold text-stone-900 mb-5">Resolution Outcomes</h3>
-                        <div className="space-y-3">
-                            {outcomeBreakdown.map((item) => (
-                                <div key={item.label} className="flex items-center justify-between py-2 border-b border-stone-50 last:border-0">
-                                    <div className="flex items-center gap-2.5">
-                                        <span className="text-base">{item.icon}</span>
-                                        <span className="text-[13px] text-stone-700 font-medium">{item.label}</span>
+                    <div className="bg-surface border border-ghost rounded-sm p-6 h-[260px] flex flex-col">
+                        <div className="flex items-center gap-2 text-muted mb-4">
+                            <BarChart3 size={13} strokeWidth={1.5} />
+                            <h3 className="text-xs font-medium tracking-tight">Resolution Outcomes</h3>
+                        </div>
+                        <div className="space-y-3.5 flex-1">
+                            {outcomeBreakdown.slice(0, 3).map((item) => (
+                                <div key={item.label} className="flex justify-between items-center text-[13px]">
+                                    <div className="flex items-center gap-2">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-muted" />
+                                        <span className="text-muted">{item.label}</span>
                                     </div>
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-24 h-1.5 bg-stone-100 rounded-full overflow-hidden">
-                                            <div className="h-full rounded-full bg-stone-400" style={{ width: `${item.pct}%` }} />
-                                        </div>
-                                        <span className="text-xs text-stone-500 font-semibold w-12 text-right">{item.pct}%</span>
-                                        <span className="text-[10px] text-stone-400 w-10 text-right">{item.count.toLocaleString()}</span>
-                                    </div>
+                                    <span className="font-medium text-foreground">{item.pct}%</span>
                                 </div>
                             ))}
+                        </div>
+                        <div className="text-[11px] text-muted border-t border-dashed border-ghost pt-3 mt-auto">
+                            View outcome trends
                         </div>
                     </div>
                 </div>
@@ -135,41 +143,40 @@ export default function DashboardPage() {
                 <div className="grid grid-cols-5 gap-6">
 
                     {/* Weekly Trend */}
-                    <div className="col-span-3 bg-white border border-stone-200 rounded-xl p-6">
-                        <h3 className="text-sm font-semibold text-stone-900 mb-5">Weekly Volume</h3>
-                        <div className="flex items-end gap-3 h-44">
+                    <div className="col-span-3 bg-surface border border-ghost rounded-sm p-6">
+                        <div className="flex items-center gap-2 text-muted mb-4">
+                            <BarChart3 size={13} strokeWidth={1.5} />
+                            <h3 className="text-xs font-medium tracking-tight">Weekly Volume</h3>
+                        </div>
+                        <div className="flex items-end gap-3 h-44 mt-6">
                             {weeklyTrend.map((d) => {
                                 const total = d.answered + d.escalated;
                                 const answeredPct = (d.answered / total) * 100;
                                 return (
                                     <div key={d.day} className="h-full flex-1 flex flex-col items-center justify-end gap-1.5">
-                                        <span className="text-[10px] font-semibold text-stone-500">{total}</span>
-                                        <div className="w-full flex flex-col" style={{ height: `${(total / maxWeekly) * 100}%`, minHeight: 4 }}>
-                                            <div className="w-full bg-stone-900 rounded-t-md flex-1" style={{ flex: answeredPct }} />
-                                            <div className="w-full bg-red-400 rounded-b-md" style={{ flex: 100 - answeredPct }} />
+                                        <span className="text-[10px] font-mono text-muted">{total}</span>
+                                        <div className="w-full flex flex-col gap-px" style={{ height: `${(total / maxWeekly) * 100}%`, minHeight: 4 }}>
+                                            <div className="w-full bg-foreground rounded-t-sm flex-1" style={{ flex: answeredPct }} />
+                                            <div className="w-full bg-ghost rounded-b-sm" style={{ flex: 100 - answeredPct }} />
                                         </div>
-                                        <span className="text-[10px] font-medium text-stone-400">{d.day}</span>
+                                        <span className="text-[10px] font-medium text-muted mt-1">{d.day}</span>
                                     </div>
                                 );
                             })}
                         </div>
-                        <div className="mt-4 flex items-center gap-4 text-[10px] text-stone-400">
-                            <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-stone-900" /> Answered</span>
-                            <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-red-400" /> Escalated</span>
-                        </div>
                     </div>
 
                     {/* Top Escalation Reasons */}
-                    <div className="col-span-2 bg-white border border-stone-200 rounded-xl p-6">
-                        <h3 className="text-sm font-semibold text-stone-900 mb-4">Top Escalation Reasons</h3>
-                        <div className="space-y-3">
-                            {topEscalationReasons.map((item, i) => (
-                                <div key={item.reason} className="flex items-start gap-2.5">
-                                    <span className="text-[10px] font-bold text-stone-400 mt-0.5 w-4 shrink-0">{i + 1}</span>
-                                    <div className="flex-1 min-w-0">
-                                        <p className="text-xs text-stone-700 font-medium">{item.reason}</p>
-                                        <p className="text-[10px] text-stone-400 mt-0.5">{item.count} escalations</p>
-                                    </div>
+                    <div className="col-span-2 bg-surface border border-ghost rounded-sm p-6">
+                        <div className="flex items-center gap-2 text-muted mb-4">
+                            <AlertTriangle size={13} strokeWidth={1.5} />
+                            <h3 className="text-xs font-medium tracking-tight">Top Escalation Reasons</h3>
+                        </div>
+                        <div className="space-y-4 mt-6">
+                            {topEscalationReasons.slice(0, 4).map((item, i) => (
+                                <div key={item.reason} className="flex justify-between items-center text-[13px] border-b border-ghost shadow-none pb-2 last:border-0 last:pb-0">
+                                    <span className="text-muted truncate pr-4">{item.reason}</span>
+                                    <span className="font-medium text-foreground">{item.count}</span>
                                 </div>
                             ))}
                         </div>
