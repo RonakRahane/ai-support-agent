@@ -4,9 +4,9 @@ export default function AuthLayout({
     children: React.ReactNode;
 }) {
     return (
-        <div className="min-h-screen grid lg:grid-cols-2 bg-stone-50">
+        <div className="min-h-screen grid lg:grid-cols-2 bg-surface-hover">
             {/* Left side - Dynamic aesthetic view */}
-            <div className="hidden lg:flex flex-col justify-between p-12 relative overflow-hidden bg-stone-900 border-r border-stone-800">
+            <div className="hidden lg:flex flex-col justify-between p-12 relative overflow-hidden bg-foreground hover:opacity-90 border-r border-stone-800">
                 <div className="absolute inset-0 z-0 opacity-40" style={{
                     background: 'radial-gradient(circle at 15% 50%, rgba(167, 139, 250, 0.25), transparent 50%), radial-gradient(circle at 85% 30%, rgba(52, 211, 153, 0.25), transparent 50%)',
                     filter: 'blur(60px)'
@@ -25,19 +25,19 @@ export default function AuthLayout({
                                 <rect x="19" y="22" width="10" height="2.5" rx="1.25" fill="#1c1c1c" />
                             </svg>
                         </div>
-                        <span className="font-bold text-lg text-white tracking-tight" style={{ fontFamily: 'Georgia, serif' }}>AI Support Agent</span>
+                        <span className="font-bold text-lg text-base tracking-tight" style={{ fontFamily: 'Georgia, serif' }}>AI Support Agent</span>
                     </div>
 
-                    <h1 className="text-4xl lg:text-5xl font-extrabold text-white leading-tight tracking-tight mb-6">
+                    <h1 className="text-4xl lg:text-5xl font-extrabold text-base leading-tight tracking-tight mb-6">
                         Resolve tickets<br />
-                        <span className="text-stone-400">before they happen</span>
+                        <span className="text-muted">before they happen</span>
                     </h1>
-                    <p className="text-stone-400 text-lg max-w-md leading-relaxed">
+                    <p className="text-muted text-lg max-w-md leading-relaxed">
                         The #1 confidence-aware AI support agent. Trust your automation with our patented multi-factor scoring engine and verified source citations.
                     </p>
                 </div>
 
-                <div className="relative z-10 flex items-center gap-4 text-sm text-stone-500 font-medium">
+                <div className="relative z-10 flex items-center gap-4 text-sm text-muted font-medium">
                     <div className="flex -space-x-3">
                         <div className="w-10 h-10 rounded-full bg-stone-800 border-2 border-stone-900" />
                         <div className="w-10 h-10 rounded-full bg-stone-700 border-2 border-stone-900" />

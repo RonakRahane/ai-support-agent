@@ -101,20 +101,20 @@ export default function ContinueSignUpPage() {
 
     if (errorMsg) {
         return (
-            <div className="w-full space-y-5 rounded-2xl border border-stone-200 bg-white p-8 shadow-sm text-center">
-                <div className="rounded-lg bg-red-50 border border-red-100 px-4 py-3">
+            <div className="w-full space-y-5 rounded-sm border border-ghost bg-surface p-8 shadow-sm text-center">
+                <div className="rounded-sm bg-red-50 border border-red-100 px-4 py-3">
                     <p className="text-sm text-red-600">{errorMsg}</p>
                 </div>
                 <div className="flex flex-col gap-2">
                     <Link
                         href="/sign-in"
-                        className="rounded-lg bg-stone-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-stone-800 transition-colors"
+                        className="rounded-sm bg-foreground hover:opacity-90 px-4 py-2.5 text-sm font-medium text-base hover:opacity-100 transition-colors"
                     >
                         Go to Sign In
                     </Link>
                     <Link
                         href="/sign-up"
-                        className="rounded-lg border border-stone-200 px-4 py-2.5 text-sm font-medium text-stone-700 hover:bg-stone-50 transition-colors"
+                        className="rounded-sm border border-ghost px-4 py-2.5 text-sm font-medium text-muted hover:bg-surface-hover transition-colors"
                     >
                         Sign Up Manually
                     </Link>
@@ -124,9 +124,9 @@ export default function ContinueSignUpPage() {
     }
 
     return (
-        <div className="flex w-full min-h-[40vh] flex-col items-center justify-center space-y-4 rounded-2xl border border-stone-200 bg-white p-8 shadow-sm">
-            <div className="h-8 w-8 animate-spin rounded-full border-4 border-stone-200 border-t-stone-900" />
-            <p className="text-sm text-stone-500">Setting up your account…</p>
+        <div className="flex w-full min-h-[40vh] flex-col items-center justify-center space-y-4 rounded-sm border border-ghost bg-surface p-8 shadow-sm">
+            <div className="h-8 w-8 animate-spin rounded-full border-4 border-ghost border-t-stone-900" />
+            <p className="text-sm text-muted">Setting up your account…</p>
         </div>
     );
 }
