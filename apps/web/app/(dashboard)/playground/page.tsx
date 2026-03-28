@@ -229,9 +229,9 @@ export default function PlaygroundPage() {
 
     // ─── Section component ─────────────────────────────────────
     const Section = ({ icon: Icon, label, children }: { icon: React.ElementType; label: string; children: React.ReactNode }) => (
-        <div className="space-y-2.5">
-            <label className="text-[11px] font-semibold text-stone-500 uppercase tracking-wider flex items-center gap-1.5">
-                <Icon size={13} strokeWidth={2} />
+        <div className="space-y-3">
+            <label className="text-[11px] font-medium text-muted uppercase tracking-wider flex items-center gap-1.5 focus:outline-none">
+                <Icon size={13} strokeWidth={1.5} />
                 {label}
             </label>
             {children}
@@ -242,9 +242,9 @@ export default function PlaygroundPage() {
     const GridBtn = ({ active, onClick, children, className = '' }: { active: boolean; onClick: () => void; children: React.ReactNode; className?: string }) => (
         <button
             onClick={onClick}
-            className={`px-2.5 py-[7px] rounded-lg text-[11.5px] capitalize border transition-all font-medium ${className} ${active
-                ? 'bg-stone-900 text-white border-stone-900 shadow-sm'
-                : 'bg-white text-stone-500 border-stone-200 hover:border-stone-300 hover:bg-stone-50'
+            className={`px-2.5 py-[7px] rounded-sm text-[11.5px] uppercase tracking-wide border transition-all font-medium ${className} ${active
+                ? 'bg-surface-hover text-foreground border-subtle shadow-sm shadow-black/5'
+                : 'bg-surface text-muted border-ghost hover:border-subtle hover:text-foreground'
                 }`}
         >
             {children}
@@ -254,25 +254,34 @@ export default function PlaygroundPage() {
     // ─── Toggle ────────────────────────────────────────────────
     const Toggle = ({ label, on, onToggle }: { label: string; on: boolean; onToggle: () => void }) => (
         <div className="flex items-center justify-between">
-            <span className="text-[12px] text-stone-600">{label}</span>
+            <span className="text-[12px] text-muted">{label}</span>
             <button
                 onClick={onToggle}
-                className={`w-9 h-[18px] rounded-full transition-colors relative ${on ? 'bg-stone-900' : 'bg-stone-200'}`}
+                className={`w-9 h-[18px] rounded-full transition-colors relative border ${on ? 'bg-button border-button' : 'bg-surface-hover border-ghost'}`}
             >
-                <div className={`w-3.5 h-3.5 bg-white rounded-full absolute top-[2px] transition-transform shadow-sm ${on ? 'translate-x-[18px]' : 'translate-x-[2px]'}`} />
+                <div className={`w-3.5 h-3.5 bg-button-text rounded-full absolute top-[1px] transition-transform shadow-sm ${on ? 'translate-x-[18px]' : 'translate-x-[2px]'}`} />
             </button>
         </div>
     );
 
     return (
         <>
-            <TopBar title="Widget Playground" subtitle="Design and personalize your support widget." />
+            <TopBar title="" subtitle="" />
             <NoiseFilter />
 
-            <div className="flex-1 flex overflow-hidden">
-                {/* ─── Left Panel: Controls ──────────────────────── */}
-                <div className="w-80 bg-white border-r border-stone-200 overflow-y-auto flex-shrink-0">
-                    <div className="p-5 space-y-6">
+            <div className="flex flex-col flex-1 px-8 pb-12 pt-6 max-w-5xl mx-auto w-full h-full">
+                {/* Midday Header */}
+                <div className="mb-6 pt-2 shrink-0">
+                    <h1 className="text-[32px] text-foreground font-serif tracking-tight leading-tight">
+                        Playground
+                    </h1>
+                    <p className="text-[13px] text-muted mt-1 font-medium">Design and personalize your support widget.</p>
+                </div>
+
+                <div className="grid grid-cols-12 gap-6 flex-1 min-h-0">
+                    {/* ─── Left Panel: Controls ──────────────────────── */}
+                    <div className="col-span-12 lg:col-span-4 bg-surface border border-ghost rounded-sm flex flex-col shadow-sm overflow-hidden min-h-0">
+                        <div className="p-6 space-y-8 flex-1 overflow-y-auto">
 
                         {/* Shape */}
                         <Section icon={Hexagon} label="Shape">
@@ -291,9 +300,9 @@ export default function PlaygroundPage() {
                                 ))}
                             </div>
                             {style === 'image' && (
-                                <label className="flex items-center justify-center w-full px-3 py-2 text-[11px] border border-dashed border-stone-300 rounded-lg cursor-pointer hover:bg-stone-50 transition-colors mt-2">
-                                    <Upload size={13} className="mr-1.5 text-stone-400" />
-                                    <span className="text-stone-500">{customBgUrl ? 'Change Image' : 'Upload Background'}</span>
+                                <label className="flex items-center justify-center w-full px-3 py-2 text-[11px] border border-dashed border-ghost rounded-sm cursor-pointer hover:bg-surface-hover transition-colors mt-2">
+                                    <Upload size={13} className="mr-1.5 text-muted" />
+                                    <span className="text-muted">{customBgUrl ? 'Change Image' : 'Upload Background'}</span>
                                     <input type="file" accept="image/*" className="hidden" onChange={handleBgUpload} />
                                 </label>
                             )}
@@ -303,18 +312,18 @@ export default function PlaygroundPage() {
                         <Section icon={Palette} label="Colors">
                             <div className="flex gap-3">
                                 <div className="flex-1 space-y-1">
-                                    <label className="text-[10px] text-stone-400">Primary</label>
+                                    <label className="text-[10px] text-muted">Primary</label>
                                     <div className="flex items-center gap-1.5">
                                         <input type="color" value={color1} onChange={e => setColor1(e.target.value)} className="w-7 h-7 rounded cursor-pointer border-0 p-0" />
-                                        <input type="text" value={color1} onChange={e => setColor1(e.target.value)} className="w-25 text-[10px] border border-stone-200 rounded px-2 py-1.5 focus:outline-none focus:border-stone-400 uppercase font-mono" />
+                                        <input type="text" value={color1} onChange={e => setColor1(e.target.value)} className="w-25 text-[10px] border border-ghost rounded px-2 py-1.5 focus:outline-none focus:border-subtle uppercase font-mono" />
                                     </div>
                                 </div>
                                 {(style === 'gradient' || style === 'noise') && (
                                     <div className="flex-1 space-y-1">
-                                        <label className="text-[10px] text-stone-400">Secondary</label>
+                                        <label className="text-[10px] text-muted">Secondary</label>
                                         <div className="flex items-center gap-1.5">
                                             <input type="color" value={color2} onChange={e => setColor2(e.target.value)} className="w-7 h-7 rounded cursor-pointer border-0 p-0" />
-                                            <input type="text" value={color2} onChange={e => setColor2(e.target.value)} className="w-25 text-[10px] border border-stone-200 rounded px-2 py-1.5 focus:outline-none focus:border-stone-400 uppercase font-mono" />
+                                            <input type="text" value={color2} onChange={e => setColor2(e.target.value)} className="w-25 text-[10px] border border-ghost rounded px-2 py-1.5 focus:outline-none focus:border-subtle uppercase font-mono" />
                                         </div>
                                     </div>
                                 )}
@@ -345,16 +354,16 @@ export default function PlaygroundPage() {
                             </div>
 
                             {icon === 'custom' && (
-                                <label className="flex items-center justify-center w-full px-3 py-2 text-[11px] border border-dashed border-stone-300 rounded-lg cursor-pointer hover:bg-stone-50 transition-colors mt-2">
-                                    <Upload size={13} className="mr-1.5 text-stone-400" />
-                                    <span className="text-stone-500">{customIconUrl ? 'Change Icon' : 'Upload Icon'}</span>
+                                <label className="flex items-center justify-center w-full px-3 py-2 text-[11px] border border-dashed border-ghost rounded-sm cursor-pointer hover:bg-surface-hover transition-colors mt-2">
+                                    <Upload size={13} className="mr-1.5 text-muted" />
+                                    <span className="text-muted">{customIconUrl ? 'Change Icon' : 'Upload Icon'}</span>
                                     <input type="file" accept="image/*" className="hidden" onChange={handleIconUpload} />
                                 </label>
                             )}
 
                             {icon !== 'none' && icon !== 'custom' && (
                                 <div className="flex items-center gap-2 mt-2">
-                                    <span className="text-[10px] text-stone-400">Icon Color</span>
+                                    <span className="text-[10px] text-muted">Icon Color</span>
                                     <input type="color" value={iconColor} onChange={e => setIconColor(e.target.value)} className="w-5 h-5 rounded cursor-pointer border-0 p-0" />
                                 </div>
                             )}
@@ -364,8 +373,8 @@ export default function PlaygroundPage() {
                         <Section icon={Layers} label="Effects & Size">
                             <div className="space-y-1">
                                 <div className="flex justify-between">
-                                    <span className="text-[10px] text-stone-400">Size</span>
-                                    <span className="text-[10px] text-stone-400 font-mono">{size}px</span>
+                                    <span className="text-[10px] text-muted">Size</span>
+                                    <span className="text-[10px] text-muted font-mono">{size}px</span>
                                 </div>
                                 <input
                                     type="range" min="40" max="120" value={size}
@@ -391,23 +400,23 @@ export default function PlaygroundPage() {
                 </div>
 
                 {/* ─── Right Panel: Preview + Embed ──────────────── */}
-                <div className="flex-1 flex flex-col min-w-0">
+                <div className="col-span-12 lg:col-span-8 bg-surface border border-ghost rounded-sm flex flex-col min-w-0 shadow-sm overflow-hidden">
                     {/* Tab bar */}
-                    <div className="flex border-b border-stone-200 bg-white px-5">
+                    <div className="flex border-b border-ghost bg-surface px-6 pt-2 shrink-0">
                         <button
                             onClick={() => setTab('preview')}
-                            className={`flex items-center gap-1.5 px-4 py-2.5 text-[12px] font-medium border-b-2 transition-colors ${tab === 'preview'
-                                ? 'border-stone-900 text-stone-900'
-                                : 'border-transparent text-stone-400 hover:text-stone-600'
+                            className={`flex items-center gap-1.5 px-4 py-2.5 text-[12px] font-medium border-b-[2px] transition-colors ${tab === 'preview'
+                                ? 'border-foreground text-foreground'
+                                : 'border-transparent text-muted hover:text-foreground'
                                 }`}
                         >
                             <Eye size={14} /> Preview
                         </button>
                         <button
                             onClick={() => setTab('embed')}
-                            className={`flex items-center gap-1.5 px-4 py-2.5 text-[12px] font-medium border-b-2 transition-colors ${tab === 'embed'
-                                ? 'border-stone-900 text-stone-900'
-                                : 'border-transparent text-stone-400 hover:text-stone-600'
+                            className={`flex items-center gap-1.5 px-4 py-2.5 text-[12px] font-medium border-b-[2px] transition-colors ${tab === 'embed'
+                                ? 'border-foreground text-foreground'
+                                : 'border-transparent text-muted hover:text-foreground'
                                 }`}
                         >
                             <Code2 size={14} /> Embed Code
@@ -416,8 +425,8 @@ export default function PlaygroundPage() {
 
                     {tab === 'preview' ? (
                         /* ─── Preview Area ─────────────────────────── */
-                        <div className={`flex-1 relative flex items-center justify-center overflow-hidden transition-colors duration-500 ${previewBg === 'light' ? 'bg-stone-100' :
-                            previewBg === 'dark' ? 'bg-stone-900' :
+                        <div className={`flex-1 relative flex items-center justify-center overflow-hidden transition-colors duration-500 rounded-b-xl ${previewBg === 'light' ? 'bg-base' :
+                            previewBg === 'dark' ? 'bg-foreground hover:opacity-90' :
                                 ''
                             }`}
                             style={previewBg === 'mesh' ? {
@@ -436,15 +445,15 @@ export default function PlaygroundPage() {
 
                             {/* Centered preview — widget bubble + chat when open */}
                             <div className="relative z-10 flex flex-col items-center gap-6">
-                                <div className={`text-center ${previewBg === 'dark' ? 'text-stone-300' : 'text-stone-500'}`}>
+                                <div className={`text-center ${previewBg === 'dark' ? 'text-muted' : 'text-muted'}`}>
                                     <p className="text-[11px] uppercase tracking-widest font-semibold mb-1">Live Preview</p>
                                     <p className="text-[10.5px] opacity-70">Click the widget to open the chat screen</p>
                                 </div>
 
                                 {!showChat ? (
-                                    <div className={`flex items-center justify-center w-56 h-56 rounded-2xl border transition-colors duration-500 ${previewBg === 'dark' ? 'bg-stone-800/40 border-stone-700/50' :
-                                        previewBg === 'mesh' ? 'bg-white/30 border-white/40 backdrop-blur-sm' :
-                                            'bg-white/80 border-stone-200/60'
+                                    <div className={`flex items-center justify-center w-56 h-56 rounded-sm border transition-colors duration-500 ${previewBg === 'dark' ? 'bg-stone-800/40 border-stone-700/50' :
+                                        previewBg === 'mesh' ? 'bg-surface/30 border-white/40 backdrop-blur-sm' :
+                                            'bg-surface/80 border-ghost/60'
                                         }`}>
                                         <div onClick={() => setShowChat(true)}>
                                             <Widget s={size} interactive />
@@ -459,10 +468,10 @@ export default function PlaygroundPage() {
                                         />
                                         <button
                                             onClick={() => setShowChat(false)}
-                                            className="absolute -top-3 -right-3 z-50 w-7 h-7 bg-white border border-stone-200 rounded-full flex items-center justify-center shadow-md hover:bg-stone-50 transition-colors"
+                                            className="absolute -top-3 -right-3 z-50 w-7 h-7 bg-surface border border-ghost rounded-full flex items-center justify-center shadow-md hover:bg-surface-hover transition-colors"
                                             title="Close chat preview"
                                         >
-                                            <X size={14} className="text-stone-500" />
+                                            <X size={14} className="text-muted" />
                                         </button>
                                     </div>
                                 )}
@@ -475,22 +484,22 @@ export default function PlaygroundPage() {
                         </div>
                     ) : (
                         /* ─── Embed Code Area ──────────────────────── */
-                        <div className="flex-1 bg-stone-50 p-6 overflow-auto">
-                            <div className="max-w-2xl mx-auto space-y-5">
+                        <div className="flex-1 bg-base p-6 overflow-auto">
+                            <div className="max-w-2xl mx-auto space-y-6 mt-4">
                                 <div>
-                                    <h3 className="text-[13px] font-semibold text-stone-800 mb-1">Embed on your website</h3>
-                                    <p className="text-[11.5px] text-stone-500">
-                                        Copy this code snippet and paste it before the closing <code className="bg-stone-200 px-1 py-0.5 rounded text-[10px] font-mono">&lt;/body&gt;</code> tag of any webpage.
+                                    <h3 className="text-sm font-medium tracking-tight text-foreground mb-1">Embed on your website</h3>
+                                    <p className="text-xs text-muted">
+                                        Copy this code snippet and paste it before the closing <code className="bg-surface-hover px-1 py-0.5 rounded text-[10px] border border-ghost font-mono">&lt;/body&gt;</code> tag of any webpage.
                                     </p>
                                 </div>
 
                                 <div className="relative">
-                                    <pre className="bg-stone-900 text-stone-100 rounded-xl p-5 text-[11px] leading-relaxed font-mono overflow-x-auto whitespace-pre">
+                                    <pre className="bg-zinc-950 text-zinc-300 border border-zinc-800 rounded-sm p-5 text-[11px] leading-relaxed font-mono overflow-x-auto whitespace-pre">
                                         {embedCode}
                                     </pre>
                                     <button
                                         onClick={copyEmbed}
-                                        className="absolute top-3 right-3 flex items-center gap-1.5 px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white rounded-lg text-[11px] font-medium transition-colors backdrop-blur-sm"
+                                        className="absolute top-3 right-3 flex items-center gap-1.5 px-3 py-1.5 bg-surface/10 hover:bg-surface/20 text-base rounded-sm text-[11px] font-medium transition-colors backdrop-blur-sm"
                                     >
                                         {copied ? <Check size={13} /> : <Copy size={13} />}
                                         {copied ? 'Copied!' : 'Copy'}
@@ -498,12 +507,12 @@ export default function PlaygroundPage() {
                                 </div>
 
                                 {/* Instructions */}
-                                <div className="bg-white border border-stone-200 rounded-xl p-5 space-y-3">
-                                    <h4 className="text-[12px] font-semibold text-stone-700">Quick Start</h4>
-                                    <ol className="text-[11.5px] text-stone-500 space-y-2 list-decimal list-inside">
-                                        <li>Replace <code className="bg-stone-100 px-1 py-0.5 rounded text-[10px] font-mono">YOUR_AGENT_ID</code> with your agent ID from Settings.</li>
-                                        <li>Replace the script <code className="bg-stone-100 px-1 py-0.5 rounded text-[10px] font-mono">src</code> with your deployed widget URL.</li>
-                                        <li>Paste the snippet before <code className="bg-stone-100 px-1 py-0.5 rounded text-[10px] font-mono">&lt;/body&gt;</code> on every page.</li>
+                                <div className="bg-surface border border-ghost rounded-sm p-6 space-y-3">
+                                    <h4 className="text-sm font-medium tracking-tight text-foreground">Quick Start</h4>
+                                    <ol className="text-xs text-muted space-y-2 list-decimal list-inside">
+                                        <li>Replace <code className="bg-surface-hover border border-ghost px-1 py-0.5 rounded text-[10px] font-mono">YOUR_AGENT_ID</code> with your agent ID from Settings.</li>
+                                        <li>Replace the script <code className="bg-surface-hover border border-ghost px-1 py-0.5 rounded text-[10px] font-mono">src</code> with your deployed widget URL.</li>
+                                        <li>Paste the snippet before <code className="bg-surface-hover border border-ghost px-1 py-0.5 rounded text-[10px] font-mono">&lt;/body&gt;</code> on every page.</li>
                                         <li>The widget will appear in the bottom-right corner automatically.</li>
                                     </ol>
                                 </div>
@@ -511,7 +520,7 @@ export default function PlaygroundPage() {
                                 {/* Works everywhere */}
                                 <div className="flex flex-wrap gap-2">
                                     {['Shopify', 'WordPress', 'Webflow', 'Wix', 'Squarespace', 'Custom HTML'].map(p => (
-                                        <span key={p} className="px-2.5 py-1 bg-white border border-stone-200 rounded-full text-[10px] font-medium text-stone-500">
+                                        <span key={p} className="px-2.5 py-1 bg-surface border border-ghost rounded-full text-[10px] font-medium text-muted">
                                             ✓ {p}
                                         </span>
                                     ))}
@@ -519,6 +528,7 @@ export default function PlaygroundPage() {
                             </div>
                         </div>
                     )}
+                </div>
                 </div>
             </div>
         </>
