@@ -37,83 +37,83 @@ export default function ChatLogsPage() {
 
     return (
         <>
-            <TopBar title="Chat Logs" subtitle="Review past conversations and agent decisions." />
-            <div className="p-7 space-y-4">
+            <TopBar title="" subtitle="" />
+            <div className="px-8 pb-12 pt-6 max-w-[1400px] mx-auto space-y-6">
+                {/* Midday Header */}
+                <div className="mb-6 pt-2">
+                    <h1 className="text-[32px] text-foreground font-serif tracking-tight leading-tight">
+                        Chat Logs
+                    </h1>
+                    <p className="text-[13px] text-muted mt-1 font-medium">Review past conversations and agent decisions.</p>
+                </div>
+                
                 <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1 border-b border-ghost w-1/2">
                         {['all', 'resolved', 'escalated', 'open'].map((f) => (
                             <button
                                 key={f}
                                 onClick={() => setFilter(f)}
-                                className={`px-3 py-1.5 rounded-lg text-xs font-medium capitalize transition-colors ${filter === f ? 'bg-stone-900 text-white' : 'bg-white text-stone-500 border border-stone-200 hover:bg-stone-50'
+                                className={`px-4 py-2.5 text-[13px] font-medium capitalize transition-colors border-b-2 -mb-[1px] ${filter === f ? 'border-foreground text-foreground' : 'border-transparent text-muted hover:text-foreground hover:border-ghost'
                                     }`}
                             >
                                 {f}
                             </button>
                         ))}
                     </div>
-                    <div className="flex items-center gap-1.5 px-3 py-1.5 border border-stone-200 rounded-lg bg-white text-stone-400">
-                        <Search size={13} />
-                        <input type="text" placeholder="Search logs..." className="border-none outline-none bg-transparent text-xs w-32 text-stone-700 placeholder:text-stone-400" />
+                    <div className="flex items-center gap-2.5 px-3 py-2 -mt-1 border border-ghost rounded-sm bg-surface text-muted focus-within:border-subtle transition-colors shadow-sm w-64">
+                        <Search size={14} />
+                        <input type="text" placeholder="Search..." className="flex-1 border-none outline-none bg-transparent text-[13px] text-foreground placeholder:text-muted" />
                     </div>
                 </div>
 
-                <div className="bg-white border border-stone-200 rounded-xl overflow-hidden">
-                    <div className="grid grid-cols-12 gap-4 px-6 py-3 border-b border-stone-100 bg-stone-50">
-                        <span className="col-span-4 text-[10px] font-bold uppercase text-stone-400 tracking-wide">Conversation</span>
-                        <span className="col-span-2 text-[10px] font-bold uppercase text-stone-400 tracking-wide">Status</span>
-                        <span className="col-span-2 text-[10px] font-bold uppercase text-stone-400 tracking-wide">Confidence</span>
-                        <span className="col-span-2 text-[10px] font-bold uppercase text-stone-400 tracking-wide">Duration</span>
-                        <span className="col-span-2 text-[10px] font-bold uppercase text-stone-400 tracking-wide">Time</span>
+                <div className="bg-surface border border-ghost rounded-sm overflow-hidden shadow-sm">
+                    <div className="grid grid-cols-12 gap-4 px-6 py-3.5 border-b border-ghost bg-surface-hover/30">
+                        <span className="col-span-4 text-[12px] font-medium text-muted">Conversation</span>
+                        <span className="col-span-2 text-[12px] font-medium text-muted">Status</span>
+                        <span className="col-span-2 text-[12px] font-medium text-muted">Confidence</span>
+                        <span className="col-span-2 text-[12px] font-medium text-muted">Duration</span>
+                        <span className="col-span-2 text-[12px] font-medium text-muted text-right pr-6">Time</span>
                     </div>
 
-                    <div className="divide-y divide-stone-100">
+                    <div className="divide-y divide-ghost">
                         {filtered.map((log) => {
                             const StatusIcon = statusConfig[log.status]?.icon || CheckCircle;
                             return (
                                 <div key={log.id}>
                                     <button
                                         onClick={() => setExpandedId(expandedId === log.id ? null : log.id)}
-                                        className="w-full grid grid-cols-12 gap-4 px-6 py-3.5 text-left hover:bg-stone-50 transition-colors items-center"
+                                        className="w-full grid grid-cols-12 gap-4 px-6 py-4 text-left hover:bg-surface-hover/50 transition-colors items-center group relative cursor-pointer"
                                     >
-                                        <div className="col-span-4 flex items-center gap-2.5 min-w-0">
-                                            <MessageSquare size={14} className="text-stone-300 shrink-0" />
-                                            <div className="min-w-0">
-                                                <p className="text-xs font-medium text-stone-800 truncate">{log.preview}</p>
-                                                <p className="text-[10px] text-stone-400">{log.user} • {log.messages} messages</p>
-                                            </div>
+                                        <div className="col-span-4 min-w-0 pr-4">
+                                            <p className="text-[13px] font-medium text-foreground truncate">{log.preview}</p>
+                                            <p className="text-[12px] text-muted mt-0.5">{log.user}</p>
                                         </div>
                                         <div className="col-span-2">
-                                            <span className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full ${statusConfig[log.status]?.cls}`}>
-                                                <StatusIcon size={10} />
+                                            <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${log.status === 'resolved' ? 'text-emerald-600 dark:text-emerald-400' : log.status === 'escalated' ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400'}`}>
+                                                <StatusIcon size={13} strokeWidth={2} />
                                                 {statusConfig[log.status]?.label}
                                             </span>
                                         </div>
                                         <div className="col-span-2">
-                                            <div className="flex items-center gap-2">
-                                                <div className="flex-1 h-1.5 bg-stone-100 rounded-full overflow-hidden">
-                                                    <div className={`h-full rounded-full ${log.confidence >= 0.8 ? 'bg-emerald-500' : log.confidence >= 0.5 ? 'bg-amber-500' : 'bg-red-500'}`} style={{ width: `${log.confidence * 100}%` }} />
-                                                </div>
-                                                <span className="text-[10px] font-semibold text-stone-500 w-8">{(log.confidence * 100).toFixed(0)}%</span>
-                                            </div>
+                                            <span className="text-[12px] font-mono text-muted">{(log.confidence * 100).toFixed(0)}%</span>
                                         </div>
-                                        <div className="col-span-2"><span className="text-xs text-stone-600">{log.duration}</span></div>
-                                        <div className="col-span-2 flex items-center justify-between">
-                                            <span className="text-xs text-stone-400">{log.timestamp}</span>
-                                            <ChevronDown size={14} className={`text-stone-400 transition-transform duration-200 ${expandedId === log.id ? 'rotate-180' : ''}`} />
+                                        <div className="col-span-2"><span className="text-[12px] text-muted">{log.duration}</span></div>
+                                        <div className="col-span-2 flex items-center justify-end gap-3 text-right">
+                                            <span className="text-[12px] text-muted">{log.timestamp}</span>
+                                            <ChevronDown size={14} className={`text-muted transition-transform duration-200 ${expandedId === log.id ? 'rotate-180' : 'opacity-0 group-hover:opacity-100'}`} />
                                         </div>
                                     </button>
 
                                     {expandedId === log.id && (
-                                        <div className="px-6 pb-4 pt-1 bg-stone-50 border-t border-stone-100">
-                                            <div className="bg-white border border-stone-200 rounded-lg p-4 space-y-2">
-                                                <div className="flex items-start gap-2.5">
-                                                    <span className="text-[10px] font-bold text-stone-400 mt-0.5 w-12 shrink-0">USER</span>
-                                                    <p className="text-xs text-stone-700">{log.preview}</p>
+                                        <div className="px-6 py-4 bg-surface-hover/30 border-t border-ghost">
+                                            <div className="bg-surface border border-ghost rounded-sm p-5 space-y-4 shadow-sm max-w-3xl">
+                                                <div className="flex items-start gap-4">
+                                                    <span className="text-[10px] font-bold text-muted mt-0.5 w-10 shrink-0 tracking-widest text-right">USER</span>
+                                                    <p className="text-[13px] text-foreground leading-relaxed">{log.preview}</p>
                                                 </div>
-                                                <div className="flex items-start gap-2.5">
-                                                    <span className="text-[10px] font-bold text-stone-400 mt-0.5 w-12 shrink-0">AI</span>
-                                                    <p className="text-xs text-stone-500 italic">Simulated response — connect your backend to see real transcripts.</p>
+                                                <div className="flex items-start gap-4">
+                                                    <span className="text-[10px] font-bold text-muted mt-0.5 w-10 shrink-0 tracking-widest text-right">AGENT</span>
+                                                    <p className="text-[13px] text-muted italic leading-relaxed">Simulated response — connect your backend to see real transcripts.</p>
                                                 </div>
                                             </div>
                                         </div>
