@@ -64,16 +64,16 @@ const mockEscalations: Escalation[] = [
 ];
 
 const priorityConfig: Record<string, { label: string; cls: string }> = {
-    urgent: { label: 'Urgent', cls: 'text-red-700 bg-red-50 ring-1 ring-red-200' },
-    high: { label: 'High', cls: 'text-orange-700 bg-orange-50 ring-1 ring-orange-200' },
-    medium: { label: 'Medium', cls: 'text-amber-700 bg-amber-50 ring-1 ring-amber-200' },
-    low: { label: 'Low', cls: 'text-stone-500 bg-stone-50 ring-1 ring-stone-200' },
+    urgent: { label: 'Urgent', cls: 'text-red-500 bg-red-500/10' },
+    high: { label: 'High', cls: 'text-orange-500 bg-orange-500/10' },
+    medium: { label: 'Medium', cls: 'text-amber-500 bg-amber-500/10' },
+    low: { label: 'Low', cls: 'text-muted bg-base border border-ghost' },
 };
 
 const statusConfig: Record<string, { icon: typeof Clock; label: string; cls: string }> = {
-    pending: { icon: Clock, label: 'Pending', cls: 'text-amber-600 bg-amber-50 ring-1 ring-amber-200' },
-    in_progress: { icon: AlertTriangle, label: 'In Progress', cls: 'text-blue-600 bg-blue-50 ring-1 ring-blue-200' },
-    resolved: { icon: CheckCircle, label: 'Resolved', cls: 'text-emerald-600 bg-emerald-50 ring-1 ring-emerald-200' },
+    pending: { icon: Clock, label: 'Pending', cls: 'text-amber-500 bg-amber-500/10' },
+    in_progress: { icon: AlertTriangle, label: 'In Progress', cls: 'text-blue-500 bg-blue-500/10' },
+    resolved: { icon: CheckCircle, label: 'Resolved', cls: 'text-emerald-500 bg-emerald-500/10' },
 };
 
 export default function EscalationsPage() {
@@ -85,36 +85,43 @@ export default function EscalationsPage() {
 
     return (
         <>
-            <TopBar title="Escalations" subtitle="Tickets the agent couldn't handle — with full context." />
-            <div className="p-7 space-y-5">
+            <TopBar title="" subtitle="" />
+            <div className="px-8 pb-12 pt-6 max-w-[1400px] mx-auto space-y-6">
+                {/* Midday Header */}
+                <div className="mb-6 pt-2">
+                    <h1 className="text-[32px] text-foreground font-serif tracking-tight leading-tight">
+                        Escalations
+                    </h1>
+                    <p className="text-[13px] text-muted mt-1 font-medium">Tickets the agent couldn't handle — with full context.</p>
+                </div>
 
                 {/* Summary Cards */}
                 <div className="grid grid-cols-4 gap-4">
-                    <div className="bg-white border border-stone-200 rounded-xl p-5">
-                        <p className="text-xs text-stone-400 font-medium mb-1">Pending</p>
-                        <p className="text-2xl font-bold text-amber-600">{pendingCount}</p>
+                    <div className="bg-surface border border-ghost rounded-sm p-6">
+                        <p className="text-xs text-muted font-medium mb-1 uppercase tracking-wider">Pending</p>
+                        <p className="text-[28px] font-medium text-amber-500 tracking-tight">{pendingCount}</p>
                     </div>
-                    <div className="bg-white border border-stone-200 rounded-xl p-5">
-                        <p className="text-xs text-stone-400 font-medium mb-1">In Progress</p>
-                        <p className="text-2xl font-bold text-blue-600">{mockEscalations.filter((e) => e.status === 'in_progress').length}</p>
+                    <div className="bg-surface border border-ghost rounded-sm p-6">
+                        <p className="text-xs text-muted font-medium mb-1 uppercase tracking-wider">In Progress</p>
+                        <p className="text-[28px] font-medium text-blue-500 tracking-tight">{mockEscalations.filter((e) => e.status === 'in_progress').length}</p>
                     </div>
-                    <div className="bg-white border border-stone-200 rounded-xl p-5">
-                        <p className="text-xs text-stone-400 font-medium mb-1">Resolved Today</p>
-                        <p className="text-2xl font-bold text-emerald-600">{mockEscalations.filter((e) => e.status === 'resolved').length}</p>
+                    <div className="bg-surface border border-ghost rounded-sm p-6">
+                        <p className="text-xs text-muted font-medium mb-1 uppercase tracking-wider">Resolved Today</p>
+                        <p className="text-[28px] font-medium text-emerald-500 tracking-tight">{mockEscalations.filter((e) => e.status === 'resolved').length}</p>
                     </div>
-                    <div className="bg-white border border-stone-200 rounded-xl p-5">
-                        <p className="text-xs text-stone-400 font-medium mb-1">Avg. Confidence at Escalation</p>
-                        <p className="text-2xl font-bold text-red-600">{(mockEscalations.reduce((s, e) => s + e.confidence, 0) / mockEscalations.length * 100).toFixed(0)}%</p>
+                    <div className="bg-surface border border-ghost rounded-sm p-6">
+                        <p className="text-xs text-muted font-medium mb-1 uppercase tracking-wider">Avg. Confidence</p>
+                        <p className="text-[28px] font-medium text-red-500 tracking-tight">{(mockEscalations.reduce((s, e) => s + e.confidence, 0) / mockEscalations.length * 100).toFixed(0)}%</p>
                     </div>
                 </div>
 
                 {/* Filters */}
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1 border-b border-ghost w-1/2">
                     {['all', 'pending', 'in_progress', 'resolved'].map((f) => (
                         <button
                             key={f}
                             onClick={() => setFilter(f)}
-                            className={`px-3 py-1.5 rounded-lg text-xs font-medium capitalize transition-colors ${filter === f ? 'bg-stone-900 text-white' : 'bg-white text-stone-500 border border-stone-200 hover:bg-stone-50'}`}
+                            className={`px-4 py-2.5 text-[13px] font-medium capitalize transition-colors border-b-2 -mb-[1px] ${filter === f ? 'border-foreground text-foreground' : 'border-transparent text-muted hover:text-foreground hover:border-ghost'}`}
                         >
                             {f.replace('_', ' ')}
                         </button>
@@ -122,87 +129,88 @@ export default function EscalationsPage() {
                 </div>
 
                 {/* Ticket List */}
-                <div className="bg-white border border-stone-200 rounded-xl overflow-hidden">
-                    <div className="divide-y divide-stone-100">
+                <div className="bg-surface border border-ghost rounded-sm overflow-hidden shadow-sm">
+                    <div className="divide-y divide-ghost">
                         {filtered.map((esc) => {
                             const StatusIcon = statusConfig[esc.status]?.icon || Clock;
                             return (
                                 <div key={esc.id}>
                                     <button
                                         onClick={() => setExpandedId(expandedId === esc.id ? null : esc.id)}
-                                        className="w-full grid grid-cols-12 gap-4 px-6 py-4 text-left hover:bg-stone-50 transition-colors items-center"
+                                        className="w-full grid grid-cols-12 gap-4 px-6 py-4 text-left hover:bg-surface-hover/50 transition-colors items-center group relative cursor-pointer"
                                     >
-                                        <div className="col-span-5 flex items-start gap-2.5 min-w-0">
-                                            <AlertTriangle size={15} className="text-stone-300 shrink-0 mt-0.5" />
+                                        <div className="col-span-5 flex items-start gap-3 min-w-0 pr-4">
+                                            <AlertTriangle size={15} className="text-muted shrink-0 mt-0.5" />
                                             <div className="min-w-0">
-                                                <div className="flex items-center gap-2 mb-0.5">
-                                                    <span className="text-[10px] font-bold text-stone-400">{esc.ticketId}</span>
-                                                    <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${priorityConfig[esc.priority]?.cls}`}>
+                                                <div className="flex items-center gap-2 mb-1">
+                                                    <span className="text-[12px] font-mono text-muted">{esc.ticketId}</span>
+                                                    <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-sm ${priorityConfig[esc.priority]?.cls}`}>
                                                         {priorityConfig[esc.priority]?.label}
                                                     </span>
                                                 </div>
-                                                <p className="text-xs font-medium text-stone-800 truncate">{esc.query}</p>
-                                                <p className="text-[10px] text-stone-400 mt-0.5">{esc.user} • {esc.createdAt}</p>
+                                                <p className="text-[13px] font-medium text-foreground truncate">{esc.query}</p>
+                                                <p className="text-[12px] text-muted mt-0.5">{esc.user} • {esc.createdAt}</p>
                                             </div>
                                         </div>
                                         <div className="col-span-3">
-                                            <p className="text-[10px] text-stone-400 mb-0.5">Reason</p>
-                                            <p className="text-[11px] text-stone-600 font-medium">{esc.reason}</p>
+                                            <p className="text-[11px] uppercase tracking-wide text-muted mb-0.5 font-medium">Reason</p>
+                                            <p className="text-[12px] text-foreground font-medium">{esc.reason}</p>
                                         </div>
                                         <div className="col-span-2">
-                                            <span className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full ${statusConfig[esc.status]?.cls}`}>
-                                                <StatusIcon size={10} />
+                                            <span className={`inline-flex items-center gap-1.5 text-xs font-medium px-2 py-0.5 rounded-sm ${statusConfig[esc.status]?.cls}`}>
+                                                <StatusIcon size={12} strokeWidth={2} />
                                                 {statusConfig[esc.status]?.label}
                                             </span>
                                         </div>
                                         <div className="col-span-2 flex items-center justify-end">
-                                            <ChevronDown size={15} className={`text-stone-400 transition-transform duration-200 ${expandedId === esc.id ? 'rotate-180' : ''}`} />
+                                            <ChevronDown size={14} className={`text-muted transition-transform duration-200 ${expandedId === esc.id ? 'rotate-180' : 'opacity-0 group-hover:opacity-100'}`} />
                                         </div>
                                     </button>
 
                                     {expandedId === esc.id && (
-                                        <div className="px-6 pb-5 pt-1 bg-stone-50 border-t border-stone-100">
-                                            <div className="grid grid-cols-2 gap-4">
+                                        <div className="px-6 pb-6 pt-2 bg-surface-hover/30 border-t border-ghost">
+                                            <div className="grid grid-cols-2 gap-5 mt-2">
 
                                                 {/* Left: Context */}
-                                                <div className="space-y-3">
-                                                    <div className="bg-white border border-stone-200 rounded-lg p-4">
-                                                        <div className="flex items-center gap-1.5 mb-2">
-                                                            <MessageSquare size={13} className="text-stone-400" />
-                                                            <h4 className="text-[11px] font-bold text-stone-500 uppercase tracking-wide">Conversation Summary</h4>
+                                                <div className="space-y-4">
+                                                    <div className="bg-surface border border-ghost rounded-sm p-5 shadow-sm">
+                                                        <div className="flex items-center gap-2 mb-3">
+                                                            <MessageSquare size={14} className="text-muted" />
+                                                            <h4 className="text-[11px] font-bold text-muted uppercase tracking-wider">Conversation Summary</h4>
                                                         </div>
-                                                        <p className="text-xs text-stone-600 leading-relaxed">{esc.conversationSummary}</p>
+                                                        <p className="text-[13px] text-foreground leading-relaxed">{esc.conversationSummary}</p>
                                                     </div>
-                                                    <div className="bg-white border border-stone-200 rounded-lg p-4">
-                                                        <div className="flex items-center gap-1.5 mb-2">
-                                                            <FileText size={13} className="text-stone-400" />
-                                                            <h4 className="text-[11px] font-bold text-stone-500 uppercase tracking-wide">Docs Searched</h4>
+                                                    <div className="bg-surface border border-ghost rounded-sm p-5 shadow-sm">
+                                                        <div className="flex items-center gap-2 mb-3">
+                                                            <FileText size={14} className="text-muted" />
+                                                            <h4 className="text-[11px] font-bold text-muted uppercase tracking-wider">Docs Searched</h4>
                                                         </div>
-                                                        <div className="flex flex-wrap gap-1.5">
+                                                        <div className="flex flex-wrap gap-2">
                                                             {esc.docsSearched.map((doc) => (
-                                                                <span key={doc} className="text-[11px] text-stone-600 bg-stone-50 px-2.5 py-1 rounded-md border border-stone-100">{doc}</span>
+                                                                <span key={doc} className="text-[12px] text-muted bg-base px-2.5 py-1 rounded-sm border border-ghost">{doc}</span>
                                                             ))}
                                                         </div>
                                                     </div>
                                                 </div>
 
                                                 {/* Right: AI Assist */}
-                                                <div className="space-y-3">
-                                                    <div className="bg-white border border-emerald-200 rounded-lg p-4">
-                                                        <div className="flex items-center gap-1.5 mb-2">
-                                                            <CheckCircle size={13} className="text-emerald-500" />
-                                                            <h4 className="text-[11px] font-bold text-emerald-600 uppercase tracking-wide">AI Suggested Response</h4>
+                                                <div className="space-y-4">
+                                                    <div className="bg-surface border border-ghost rounded-sm p-5 shadow-sm relative overflow-hidden">
+                                                        <div className="absolute top-0 left-0 w-1 h-full bg-emerald-500/50" />
+                                                        <div className="flex items-center gap-2 mb-3">
+                                                            <CheckCircle size={14} className="text-emerald-500" />
+                                                            <h4 className="text-[11px] font-bold text-emerald-500 uppercase tracking-wider">AI Suggested Response</h4>
                                                         </div>
-                                                        <p className="text-xs text-stone-600 leading-relaxed">{esc.suggestedResponse}</p>
+                                                        <p className="text-[13px] text-foreground leading-relaxed">{esc.suggestedResponse}</p>
                                                     </div>
-                                                    <div className="bg-white border border-stone-200 rounded-lg p-4">
-                                                        <div className="flex items-center gap-1.5 mb-2">
-                                                            <ExternalLink size={13} className="text-stone-400" />
-                                                            <h4 className="text-[11px] font-bold text-stone-500 uppercase tracking-wide">Similar Resolved Tickets</h4>
+                                                    <div className="bg-surface border border-ghost rounded-sm p-5 shadow-sm">
+                                                        <div className="flex items-center gap-2 mb-3">
+                                                            <ExternalLink size={14} className="text-muted" />
+                                                            <h4 className="text-[11px] font-bold text-muted uppercase tracking-wider">Similar Resolved Tickets</h4>
                                                         </div>
-                                                        <div className="space-y-1.5">
+                                                        <div className="space-y-2">
                                                             {esc.similarTickets.map((t) => (
-                                                                <p key={t} className="text-[11px] text-stone-500">{t}</p>
+                                                                <p key={t} className="text-[12px] text-muted">{t}</p>
                                                             ))}
                                                         </div>
                                                     </div>
@@ -210,14 +218,14 @@ export default function EscalationsPage() {
                                             </div>
 
                                             {/* Action buttons */}
-                                            <div className="flex items-center gap-2 mt-4 pt-3 border-t border-stone-200">
-                                                <button className="px-4 py-2 bg-stone-900 text-white rounded-lg text-xs font-semibold hover:bg-stone-800 transition-colors">
+                                            <div className="flex items-center gap-3 mt-5 pt-4 border-t border-ghost">
+                                                <button className="px-5 py-2.5 bg-button text-button-text rounded-sm text-[13px] font-medium hover:opacity-90 transition-colors">
                                                     Resolve & Close
                                                 </button>
-                                                <button className="px-4 py-2 bg-white text-stone-700 border border-stone-200 rounded-lg text-xs font-semibold hover:bg-stone-50 transition-colors">
+                                                <button className="px-5 py-2.5 bg-surface text-foreground border border-ghost rounded-sm text-[13px] font-medium hover:bg-surface-hover transition-colors shadow-sm">
                                                     Convert to Knowledge
                                                 </button>
-                                                <button className="px-4 py-2 bg-white text-stone-700 border border-stone-200 rounded-lg text-xs font-semibold hover:bg-stone-50 transition-colors">
+                                                <button className="px-5 py-2.5 bg-surface text-foreground border border-ghost rounded-sm text-[13px] font-medium hover:bg-surface-hover transition-colors shadow-sm">
                                                     Assign
                                                 </button>
                                             </div>
