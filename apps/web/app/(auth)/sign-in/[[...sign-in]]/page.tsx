@@ -106,14 +106,14 @@ export default function SignInPage() {
     // ── 2FA Verification Screen ──
     if (showEmailCode) {
         return (
-            <div className="w-full space-y-6 rounded-sm border border-ghost bg-surface p-8 shadow-sm">
+            <div className="w-full space-y-6 rounded-xl border border-ghost bg-surface p-8 shadow-sm">
                 <header className="space-y-2">
                     <h1 className="text-2xl font-semibold text-foreground">Verify your identity</h1>
                     <p className="text-sm text-muted">A verification code has been sent to your email.</p>
                 </header>
                 <form onSubmit={handleCodeSubmit} className="space-y-4">
                     {error && (
-                        <div className="rounded-sm bg-red-50 border border-red-100 px-3 py-2">
+                        <div className="rounded-xl bg-red-50 border border-red-100 px-3 py-2">
                             <p className="text-sm text-red-600">{error}</p>
                         </div>
                     )}
@@ -128,7 +128,7 @@ export default function SignInPage() {
                             autoComplete="one-time-code"
                             value={code}
                             onChange={(e) => setCode(e.target.value)}
-                            className="w-full rounded-sm border border-ghost bg-surface-hover px-3 py-2.5 text-sm outline-none focus:border-subtle focus:ring-1 focus:ring-stone-400 tracking-widest text-center text-lg font-mono"
+                            className="w-full rounded-xl border border-ghost bg-surface-hover px-3 py-2.5 text-sm outline-none focus:border-subtle focus:ring-1 focus:ring-stone-400 tracking-widest text-center text-lg font-mono"
                             placeholder="000000"
                             maxLength={6}
                             required
@@ -137,7 +137,7 @@ export default function SignInPage() {
                     <button
                         type="submit"
                         disabled={loading || code.length < 6}
-                        className="w-full rounded-sm bg-foreground hover:opacity-90 px-3 py-2.5 text-sm font-medium text-base hover:opacity-100 disabled:opacity-50 transition-colors"
+                        className="w-full rounded-xl bg-foreground hover:opacity-90 px-3 py-2.5 text-sm font-medium text-base hover:opacity-100 disabled:opacity-50 transition-colors"
                     >
                         {loading ? 'Verifying…' : 'Verify'}
                     </button>
@@ -155,7 +155,7 @@ export default function SignInPage() {
 
     // ── Main Sign In Form ──
     return (
-        <div className="w-full space-y-6 rounded-sm border border-ghost bg-surface p-8 shadow-sm">
+        <div className="w-full space-y-6 rounded-xl border border-ghost bg-surface p-8 shadow-sm">
             <header className="space-y-2">
                 <h1 className="text-2xl font-semibold text-foreground">Welcome back</h1>
                 <p className="text-sm text-muted">Sign in to your AI support dashboard.</p>
@@ -166,7 +166,7 @@ export default function SignInPage() {
                 <button
                     type="button"
                     onClick={() => handleOAuth('oauth_google')}
-                    className="flex w-full items-center justify-center gap-2 rounded-sm border border-ghost bg-surface px-3 py-2.5 text-sm font-medium text-muted hover:bg-surface-hover transition-colors"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-ghost bg-surface px-3 py-2.5 text-sm font-medium text-muted hover:bg-surface-hover transition-colors"
                 >
                     <svg className="h-4 w-4" viewBox="0 0 24 24">
                         <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -179,7 +179,7 @@ export default function SignInPage() {
                 <button
                     type="button"
                     onClick={() => handleOAuth('oauth_apple')}
-                    className="flex w-full items-center justify-center gap-2 rounded-sm border border-ghost bg-surface px-3 py-2.5 text-sm font-medium text-muted hover:bg-surface-hover transition-colors"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-ghost bg-surface px-3 py-2.5 text-sm font-medium text-muted hover:bg-surface-hover transition-colors"
                 >
                     <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z" />
@@ -195,7 +195,7 @@ export default function SignInPage() {
 
             <form onSubmit={handleSubmit} className="space-y-4">
                 {error && (
-                    <div className="rounded-sm bg-red-50 border border-red-100 px-3 py-2">
+                    <div className="rounded-xl bg-red-50 border border-red-100 px-3 py-2">
                         <p className="text-sm text-red-600">{error}</p>
                     </div>
                 )}
@@ -203,13 +203,13 @@ export default function SignInPage() {
                     <label htmlFor="email" className="mb-1 block text-sm font-medium text-muted">Email address</label>
                     <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)}
                         placeholder="you@example.com" autoComplete="email"
-                        className="w-full rounded-sm border border-ghost bg-surface-hover px-3 py-2.5 text-sm outline-none focus:border-subtle focus:ring-1 focus:ring-stone-400" required />
+                        className="w-full rounded-xl border border-ghost bg-surface-hover px-3 py-2.5 text-sm outline-none focus:border-subtle focus:ring-1 focus:ring-stone-400" required />
                 </div>
                 <div>
                     <label htmlFor="password" className="mb-1 block text-sm font-medium text-muted">Password</label>
                     <input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)}
                         placeholder="Enter your password" autoComplete="current-password"
-                        className="w-full rounded-sm border border-ghost bg-surface-hover px-3 py-2.5 text-sm outline-none focus:border-subtle focus:ring-1 focus:ring-stone-400" required />
+                        className="w-full rounded-xl border border-ghost bg-surface-hover px-3 py-2.5 text-sm outline-none focus:border-subtle focus:ring-1 focus:ring-stone-400" required />
                 </div>
 
                 <div id="clerk-captcha"></div>
@@ -217,7 +217,7 @@ export default function SignInPage() {
                 <button
                     type="submit"
                     disabled={loading}
-                    className="w-full rounded-sm bg-foreground hover:opacity-90 px-3 py-2.5 text-sm font-medium text-base hover:opacity-100 disabled:opacity-50 transition-colors"
+                    className="w-full rounded-xl bg-foreground hover:opacity-90 px-3 py-2.5 text-sm font-medium text-base hover:opacity-100 disabled:opacity-50 transition-colors"
                 >
                     {loading ? 'Signing in…' : 'Sign In'}
                 </button>
