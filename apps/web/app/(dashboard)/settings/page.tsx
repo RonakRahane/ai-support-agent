@@ -43,31 +43,31 @@ export default function SettingsPage() {
     return (
         <>
             <TopBar title="" subtitle="" actions={
-                <button onClick={handleSave} className="flex items-center gap-1.5 px-4 py-1.5 bg-button text-button-text rounded-sm text-xs font-semibold hover:opacity-90 transition-colors">
+                <button onClick={handleSave} className="flex items-center gap-1.5 px-4 py-1.5 bg-button text-button-text rounded-xl text-xs font-semibold hover:opacity-90 transition-colors">
                     <Check size={13} />
                     Save Changes
                 </button>
             } />
 
-            <div className="px-8 pb-12 pt-6 max-w-4xl mx-auto space-y-6">
+            <div className="px-4 md:px-8 pb-12 pt-6 max-w-4xl mx-auto space-y-6">
                 
                 {/* Midday Header */}
                 <div className="mb-8 pt-2">
-                    <h1 className="text-[32px] text-foreground font-serif tracking-tight leading-tight">
+                    <h1 className="text-2xl md:text-[32px] text-foreground font-serif tracking-tight leading-tight">
                         Settings
                     </h1>
                     <p className="text-[13px] text-muted mt-1 font-medium">Configure your agent's behavior, model, and policies.</p>
                 </div>
 
                 {savedMsg && (
-                    <div className="flex items-center gap-2 px-4 py-2.5 bg-emerald-50 border border-emerald-200 rounded-sm text-xs text-emerald-700 font-medium">
+                    <div className="flex items-center gap-2 px-4 py-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-700 font-medium">
                         <Check size={14} />
                         {savedMsg}
                     </div>
                 )}
 
                 {/* API Key */}
-                <section className="bg-surface border border-ghost rounded-sm p-8">
+                <section className="bg-surface border border-ghost rounded-xl p-8">
                     <div className="flex items-center gap-2 mb-1.5">
                         <Key size={15} className="text-muted" />
                         <h2 className="text-sm font-medium tracking-tight text-foreground">API Key</h2>
@@ -75,7 +75,7 @@ export default function SettingsPage() {
                     <p className="text-xs text-muted mb-5">Your LLM provider API key. Stored locally — never sent to our servers.</p>
 
                     <div className="flex gap-2.5">
-                        <div className="flex-1 flex items-center gap-2 px-3 border border-ghost rounded-sm bg-surface-hover focus-within:border-subtle focus-within:ring-2 focus-within:ring-ghost transition-all">
+                        <div className="flex-1 flex items-center gap-2 px-3 border border-ghost rounded-xl bg-surface-hover focus-within:border-subtle focus-within:ring-2 focus-within:ring-ghost transition-all">
                             <input
                                 type={showKey ? 'text' : 'password'}
                                 placeholder="sk-..."
@@ -95,7 +95,7 @@ export default function SettingsPage() {
                 </section>
 
                 {/* Model Selector */}
-                <section className="bg-surface border border-ghost rounded-sm p-8">
+                <section className="bg-surface border border-ghost rounded-xl p-8">
                     <div className="flex items-center gap-2 mb-1.5">
                         <Brain size={15} className="text-muted" />
                         <h2 className="text-sm font-medium tracking-tight text-foreground">LLM Model</h2>
@@ -107,7 +107,7 @@ export default function SettingsPage() {
                             <button
                                 key={model.id}
                                 onClick={() => setSelectedModel(model.id)}
-                                className={`text-left p-3.5 rounded-sm border transition-all ${selectedModel === model.id
+                                className={`text-left p-3.5 rounded-xl border transition-all ${selectedModel === model.id
                                     ? 'border-stone-900 bg-surface-hover ring-1 ring-stone-300'
                                     : 'border-ghost hover:border-ghost hover:bg-surface-hover'
                                     }`}
@@ -123,7 +123,7 @@ export default function SettingsPage() {
                 </section>
 
                 {/* Confidence Thresholds */}
-                <section className="bg-surface border border-ghost rounded-sm p-8">
+                <section className="bg-surface border border-ghost rounded-xl p-8">
                     <div className="flex items-center gap-2 mb-1.5">
                         <AlertTriangle size={15} className="text-muted" />
                         <h2 className="text-sm font-medium tracking-tight text-foreground">Confidence Thresholds</h2>
@@ -140,7 +140,7 @@ export default function SettingsPage() {
                                 max="1"
                                 value={highThreshold}
                                 onChange={(e) => setHighThreshold(e.target.value)}
-                                className="w-full px-3 py-2.5 border border-ghost rounded-sm bg-surface-hover text-[13px] outline-none focus:border-subtle focus:ring-2 focus:ring-ghost"
+                                className="w-full px-3 py-2.5 border border-ghost rounded-xl bg-surface-hover text-[13px] outline-none focus:border-subtle focus:ring-2 focus:ring-ghost"
                             />
                             <p className="text-[10px] text-muted mt-1">Confidence ≥ {highThreshold} → answer directly</p>
                         </div>
@@ -153,7 +153,7 @@ export default function SettingsPage() {
                                 max="1"
                                 value={medThreshold}
                                 onChange={(e) => setMedThreshold(e.target.value)}
-                                className="w-full px-3 py-2.5 border border-ghost rounded-sm bg-surface-hover text-[13px] outline-none focus:border-subtle focus:ring-2 focus:ring-ghost"
+                                className="w-full px-3 py-2.5 border border-ghost rounded-xl bg-surface-hover text-[13px] outline-none focus:border-subtle focus:ring-2 focus:ring-ghost"
                             />
                             <p className="text-[10px] text-muted mt-1">Confidence &lt; {medThreshold} → escalate to human</p>
                         </div>
@@ -177,7 +177,7 @@ export default function SettingsPage() {
                 </section>
 
                 {/* Policy Engine */}
-                <section className="bg-surface border border-ghost rounded-sm p-8">
+                <section className="bg-surface border border-ghost rounded-xl p-8">
                     <div className="flex items-center gap-2 mb-1.5">
                         <Shield size={15} className="text-muted" />
                         <h2 className="text-sm font-medium tracking-tight text-foreground">Policy Engine</h2>
@@ -210,7 +210,7 @@ export default function SettingsPage() {
                 </section>
 
                 {/* Notifications */}
-                <section className="bg-surface border border-ghost rounded-sm p-8">
+                <section className="bg-surface border border-ghost rounded-xl p-8">
                     <div className="flex items-center gap-2 mb-1.5">
                         <Bell size={15} className="text-muted" />
                         <h2 className="text-sm font-medium tracking-tight text-foreground">Notifications</h2>
@@ -235,14 +235,14 @@ export default function SettingsPage() {
                 </section>
 
                 {/* Embed */}
-                <section className="bg-surface border border-ghost rounded-sm p-8">
+                <section className="bg-surface border border-ghost rounded-xl p-8">
                     <div className="flex items-center gap-2 mb-1.5">
                         <Globe size={15} className="text-muted" />
                         <h2 className="text-sm font-medium tracking-tight text-foreground">Embed Widget</h2>
                     </div>
                     <p className="text-xs text-muted mb-5">Copy this snippet to add the chat widget to your website.</p>
 
-                    <div className="bg-foreground hover:opacity-90 rounded-sm p-4 font-mono text-[12px] text-muted leading-relaxed overflow-x-auto">
+                    <div className="bg-foreground hover:opacity-90 rounded-xl p-4 font-mono text-[12px] text-muted leading-relaxed overflow-x-auto">
                         <span className="text-muted">{'<!-- AI Support Widget -->'}</span>
                         <br />
                         <span className="text-emerald-400">{'<script'}</span>
