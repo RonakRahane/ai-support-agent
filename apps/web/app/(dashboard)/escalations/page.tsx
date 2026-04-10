@@ -86,30 +86,30 @@ export default function EscalationsPage() {
     return (
         <>
             <TopBar title="" subtitle="" />
-            <div className="px-8 pb-12 pt-6 max-w-[1400px] mx-auto space-y-6">
+            <div className="px-4 md:px-8 pb-12 pt-6 max-w-[1400px] mx-auto space-y-6">
                 {/* Midday Header */}
                 <div className="mb-6 pt-2">
-                    <h1 className="text-[32px] text-foreground font-serif tracking-tight leading-tight">
+                    <h1 className="text-2xl md:text-[32px] text-foreground font-serif tracking-tight leading-tight">
                         Escalations
                     </h1>
                     <p className="text-[13px] text-muted mt-1 font-medium">Tickets the agent couldn't handle — with full context.</p>
                 </div>
 
                 {/* Summary Cards */}
-                <div className="grid grid-cols-4 gap-4">
-                    <div className="bg-surface border border-ghost rounded-sm p-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div className="bg-surface border border-ghost rounded-xl p-6">
                         <p className="text-xs text-muted font-medium mb-1 uppercase tracking-wider">Pending</p>
                         <p className="text-[28px] font-medium text-amber-500 tracking-tight">{pendingCount}</p>
                     </div>
-                    <div className="bg-surface border border-ghost rounded-sm p-6">
+                    <div className="bg-surface border border-ghost rounded-xl p-6">
                         <p className="text-xs text-muted font-medium mb-1 uppercase tracking-wider">In Progress</p>
                         <p className="text-[28px] font-medium text-blue-500 tracking-tight">{mockEscalations.filter((e) => e.status === 'in_progress').length}</p>
                     </div>
-                    <div className="bg-surface border border-ghost rounded-sm p-6">
+                    <div className="bg-surface border border-ghost rounded-xl p-6">
                         <p className="text-xs text-muted font-medium mb-1 uppercase tracking-wider">Resolved Today</p>
                         <p className="text-[28px] font-medium text-emerald-500 tracking-tight">{mockEscalations.filter((e) => e.status === 'resolved').length}</p>
                     </div>
-                    <div className="bg-surface border border-ghost rounded-sm p-6">
+                    <div className="bg-surface border border-ghost rounded-xl p-6">
                         <p className="text-xs text-muted font-medium mb-1 uppercase tracking-wider">Avg. Confidence</p>
                         <p className="text-[28px] font-medium text-red-500 tracking-tight">{(mockEscalations.reduce((s, e) => s + e.confidence, 0) / mockEscalations.length * 100).toFixed(0)}%</p>
                     </div>
@@ -129,7 +129,7 @@ export default function EscalationsPage() {
                 </div>
 
                 {/* Ticket List */}
-                <div className="bg-surface border border-ghost rounded-sm overflow-hidden shadow-sm">
+                <div className="bg-surface border border-ghost rounded-xl overflow-hidden shadow-sm">
                     <div className="divide-y divide-ghost">
                         {filtered.map((esc) => {
                             const StatusIcon = statusConfig[esc.status]?.icon || Clock;
@@ -144,7 +144,7 @@ export default function EscalationsPage() {
                                             <div className="min-w-0">
                                                 <div className="flex items-center gap-2 mb-1">
                                                     <span className="text-[12px] font-mono text-muted">{esc.ticketId}</span>
-                                                    <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-sm ${priorityConfig[esc.priority]?.cls}`}>
+                                                    <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-xl ${priorityConfig[esc.priority]?.cls}`}>
                                                         {priorityConfig[esc.priority]?.label}
                                                     </span>
                                                 </div>
@@ -152,17 +152,17 @@ export default function EscalationsPage() {
                                                 <p className="text-[12px] text-muted mt-0.5">{esc.user} • {esc.createdAt}</p>
                                             </div>
                                         </div>
-                                        <div className="col-span-3">
+                                        <div className="col-span-1 lg:col-span-3">
                                             <p className="text-[11px] uppercase tracking-wide text-muted mb-0.5 font-medium">Reason</p>
                                             <p className="text-[12px] text-foreground font-medium">{esc.reason}</p>
                                         </div>
-                                        <div className="col-span-2">
-                                            <span className={`inline-flex items-center gap-1.5 text-xs font-medium px-2 py-0.5 rounded-sm ${statusConfig[esc.status]?.cls}`}>
+                                        <div className="col-span-1 lg:col-span-2">
+                                            <span className={`inline-flex items-center gap-1.5 text-xs font-medium px-2 py-0.5 rounded-xl ${statusConfig[esc.status]?.cls}`}>
                                                 <StatusIcon size={12} strokeWidth={2} />
                                                 {statusConfig[esc.status]?.label}
                                             </span>
                                         </div>
-                                        <div className="col-span-2 flex items-center justify-end">
+                                        <div className="col-span-1 lg:col-span-2 flex items-center justify-end">
                                             <ChevronDown size={14} className={`text-muted transition-transform duration-200 ${expandedId === esc.id ? 'rotate-180' : 'opacity-0 group-hover:opacity-100'}`} />
                                         </div>
                                     </button>
@@ -173,21 +173,21 @@ export default function EscalationsPage() {
 
                                                 {/* Left: Context */}
                                                 <div className="space-y-4">
-                                                    <div className="bg-surface border border-ghost rounded-sm p-5 shadow-sm">
+                                                    <div className="bg-surface border border-ghost rounded-xl p-5 shadow-sm">
                                                         <div className="flex items-center gap-2 mb-3">
                                                             <MessageSquare size={14} className="text-muted" />
                                                             <h4 className="text-[11px] font-bold text-muted uppercase tracking-wider">Conversation Summary</h4>
                                                         </div>
                                                         <p className="text-[13px] text-foreground leading-relaxed">{esc.conversationSummary}</p>
                                                     </div>
-                                                    <div className="bg-surface border border-ghost rounded-sm p-5 shadow-sm">
+                                                    <div className="bg-surface border border-ghost rounded-xl p-5 shadow-sm">
                                                         <div className="flex items-center gap-2 mb-3">
                                                             <FileText size={14} className="text-muted" />
                                                             <h4 className="text-[11px] font-bold text-muted uppercase tracking-wider">Docs Searched</h4>
                                                         </div>
                                                         <div className="flex flex-wrap gap-2">
                                                             {esc.docsSearched.map((doc) => (
-                                                                <span key={doc} className="text-[12px] text-muted bg-base px-2.5 py-1 rounded-sm border border-ghost">{doc}</span>
+                                                                <span key={doc} className="text-[12px] text-muted bg-base px-2.5 py-1 rounded-xl border border-ghost">{doc}</span>
                                                             ))}
                                                         </div>
                                                     </div>
@@ -195,7 +195,7 @@ export default function EscalationsPage() {
 
                                                 {/* Right: AI Assist */}
                                                 <div className="space-y-4">
-                                                    <div className="bg-surface border border-ghost rounded-sm p-5 shadow-sm relative overflow-hidden">
+                                                    <div className="bg-surface border border-ghost rounded-xl p-5 shadow-sm relative overflow-hidden">
                                                         <div className="absolute top-0 left-0 w-1 h-full bg-emerald-500/50" />
                                                         <div className="flex items-center gap-2 mb-3">
                                                             <CheckCircle size={14} className="text-emerald-500" />
@@ -203,7 +203,7 @@ export default function EscalationsPage() {
                                                         </div>
                                                         <p className="text-[13px] text-foreground leading-relaxed">{esc.suggestedResponse}</p>
                                                     </div>
-                                                    <div className="bg-surface border border-ghost rounded-sm p-5 shadow-sm">
+                                                    <div className="bg-surface border border-ghost rounded-xl p-5 shadow-sm">
                                                         <div className="flex items-center gap-2 mb-3">
                                                             <ExternalLink size={14} className="text-muted" />
                                                             <h4 className="text-[11px] font-bold text-muted uppercase tracking-wider">Similar Resolved Tickets</h4>
@@ -219,13 +219,13 @@ export default function EscalationsPage() {
 
                                             {/* Action buttons */}
                                             <div className="flex items-center gap-3 mt-5 pt-4 border-t border-ghost">
-                                                <button className="px-5 py-2.5 bg-button text-button-text rounded-sm text-[13px] font-medium hover:opacity-90 transition-colors">
+                                                <button className="px-5 py-2.5 bg-button text-button-text rounded-xl text-[13px] font-medium hover:opacity-90 transition-colors">
                                                     Resolve & Close
                                                 </button>
-                                                <button className="px-5 py-2.5 bg-surface text-foreground border border-ghost rounded-sm text-[13px] font-medium hover:bg-surface-hover transition-colors shadow-sm">
+                                                <button className="px-5 py-2.5 bg-surface text-foreground border border-ghost rounded-xl text-[13px] font-medium hover:bg-surface-hover transition-colors shadow-sm">
                                                     Convert to Knowledge
                                                 </button>
-                                                <button className="px-5 py-2.5 bg-surface text-foreground border border-ghost rounded-sm text-[13px] font-medium hover:bg-surface-hover transition-colors shadow-sm">
+                                                <button className="px-5 py-2.5 bg-surface text-foreground border border-ghost rounded-xl text-[13px] font-medium hover:bg-surface-hover transition-colors shadow-sm">
                                                     Assign
                                                 </button>
                                             </div>
