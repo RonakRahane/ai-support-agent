@@ -2,7 +2,7 @@
 
 import { ThemeToggle } from "./ThemeToggle";
 import { useSidebar } from "./SidebarContext";
-import { PanelLeft } from "lucide-react";
+import { PanelLeft, Menu } from "lucide-react";
 
 interface TopBarProps {
     title: string;
@@ -11,15 +11,23 @@ interface TopBarProps {
 }
 
 export default function TopBar({ title, subtitle, actions }: TopBarProps) {
-    const { toggleCollapsed, collapsed } = useSidebar();
+    const { toggleCollapsed, collapsed, setMobileOpen } = useSidebar();
 
     return (
-        <header className="flex items-center justify-between px-6 h-14 bg-surface border-b border-ghost shrink-0 sticky top-0 z-40">
+        <header className="flex items-center justify-between px-4 md:px-6 h-14 bg-surface/70 backdrop-blur-xl border-b border-ghost shrink-0 sticky top-0 z-40 transition-colors duration-300">
             <div className="flex items-center gap-3 flex-1">
-                {/* Sidebar Toggle */}
+                {/* Mobile Menu Toggle */}
+                <button
+                    onClick={() => setMobileOpen(true)}
+                    className="flex md:hidden items-center justify-center w-8 h-8 rounded-xl text-muted hover:text-foreground hover:bg-surface-hover transition-colors"
+                >
+                    <Menu size={18} strokeWidth={1.5} />
+                </button>
+
+                {/* Desktop Sidebar Toggle */}
                 <button
                     onClick={toggleCollapsed}
-                    className="flex items-center justify-center w-8 h-8 rounded-sm text-muted hover:text-foreground hover:bg-surface-hover transition-colors"
+                    className="hidden md:flex items-center justify-center w-8 h-8 rounded-xl text-muted hover:text-foreground hover:bg-surface-hover transition-colors"
                     title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
                 >
                     <PanelLeft size={18} strokeWidth={1.5} />
