@@ -26,8 +26,8 @@
     --bg-surface-hover: #F4F4F5;
     --border-ghost: #E4E4E7;
     --border-subtle: #F4F4F5;
-    --text-foreground: #09090B;
-    --text-muted: #71717A;
+    --text-foreground: #000000;
+    --text-muted: #52525B;
     --brand-primary: #09090B;
     --brand-primary-hover: #18181B;
     --button-bg: #18181B;
@@ -36,10 +36,10 @@
 
   .dark {
     --bg-base: #0A0A0B;
-    --bg-surface: #0A0A0B;
-    --bg-surface-hover: #111111;
-    --border-ghost: #222222;
-    --border-subtle: #1C1C1C;
+    --bg-surface: #0F0F11;
+    --bg-surface-hover: #18181A;
+    --border-ghost: #1F1F22;
+    --border-subtle: #141416;
     --text-foreground: #EDEDED;
     --text-muted: #888888;
     --brand-primary: #EDEDED;
