@@ -42,7 +42,7 @@ export default function LandingPage() {
         <div style={{ minHeight: '100vh', background: '#fafaf9' }}>
             {/* ─── Navbar ─── */}
             <nav
-                className="flex items-center justify-between px-8 py-3.5 sticky top-0 z-50"
+                className="flex items-center justify-between px-4 md:px-8 py-3.5 sticky top-0 z-50"
                 style={{ background: 'rgba(250,250,249,0.92)', backdropFilter: 'blur(12px)', borderBottom: '1px solid #e7e5e4' }}
             >
                 <div className="flex items-center gap-2.5">
@@ -69,14 +69,14 @@ export default function LandingPage() {
                     <SignedOut>
                         <div className="flex items-center gap-3 ml-2">
                             <Link href="/sign-in" className="text-xs font-semibold text-muted hover:text-foreground transition-colors">Sign In</Link>
-                            <Link href="/sign-up" className="px-4 py-2 bg-foreground hover:opacity-90 text-base rounded-sm text-xs font-semibold hover:opacity-100 transition-colors">
+                            <Link href="/sign-up" className="px-4 py-2 bg-foreground hover:opacity-90 text-base rounded-xl text-xs font-semibold hover:opacity-100 transition-colors">
                                 Sign Up
                             </Link>
                         </div>
                     </SignedOut>
 
                     <SignedIn>
-                        <a href="/dashboard" className="px-4 py-2 bg-foreground hover:opacity-90 text-base rounded-sm text-xs font-semibold hover:opacity-100 transition-colors ml-2">
+                        <a href="/dashboard" className="px-4 py-2 bg-foreground hover:opacity-90 text-base rounded-xl text-xs font-semibold hover:opacity-100 transition-colors ml-2">
                             Dashboard →
                         </a>
                     </SignedIn>
@@ -103,21 +103,21 @@ export default function LandingPage() {
             </div>
 
             {/* ─── Hero Product Screenshot ─── */}
-            <section className="px-8 pt-4 pb-6">
-                <div className="max-w-4xl mx-auto rounded-sm overflow-hidden border border-ghost shadow-xl" style={{ background: '#f5f5f4' }}>
-                    <div className="px-8 py-10 flex items-center justify-center gap-6">
+            <section className="px-4 md:px-8 pt-4 pb-6">
+                <div className="max-w-4xl mx-auto rounded-xl overflow-hidden border border-ghost shadow-xl" style={{ background: '#f5f5f4' }}>
+                    <div className="px-4 md:px-8 py-10 flex items-center justify-center gap-6">
                         {/* Dashboard preview - left */}
-                        <div className="flex-1 bg-surface rounded-sm border border-ghost shadow-sm overflow-hidden" style={{ maxWidth: 260 }}>
+                        <div className="flex-1 bg-surface rounded-xl border border-ghost shadow-sm overflow-hidden" style={{ maxWidth: 260 }}>
                             <div className="px-4 py-2.5 border-b border-ghost flex items-center gap-2">
                                 <div className="flex gap-1"><span className="w-2 h-2 rounded-full bg-red-400" /><span className="w-2 h-2 rounded-full bg-amber-400" /><span className="w-2 h-2 rounded-full bg-emerald-400" /></div>
                                 <span className="text-[9px] text-muted ml-1">Dashboard</span>
                             </div>
                             <div className="p-3 space-y-2">
                                 <div className="grid grid-cols-2 gap-1.5">
-                                    <div className="bg-surface-hover rounded-sm p-2"><p className="text-[8px] text-muted mb-0.5">Answer Rate</p><p className="text-xs font-bold text-foreground">87.4%</p></div>
-                                    <div className="bg-surface-hover rounded-sm p-2"><p className="text-[8px] text-muted mb-0.5">Escalations</p><p className="text-xs font-bold text-foreground">8.1%</p></div>
+                                    <div className="bg-surface-hover rounded-xl p-2"><p className="text-[8px] text-muted mb-0.5">Answer Rate</p><p className="text-xs font-bold text-foreground">87.4%</p></div>
+                                    <div className="bg-surface-hover rounded-xl p-2"><p className="text-[8px] text-muted mb-0.5">Escalations</p><p className="text-xs font-bold text-foreground">8.1%</p></div>
                                 </div>
-                                <div className="bg-surface-hover rounded-sm p-2">
+                                <div className="bg-surface-hover rounded-xl p-2">
                                     <p className="text-[8px] text-muted mb-1.5">Confidence</p>
                                     <div className="flex gap-0.5">
                                         <div className="h-1.5 rounded-full bg-emerald-500" style={{ width: '65%' }} />
@@ -129,21 +129,21 @@ export default function LandingPage() {
                         </div>
 
                         {/* Widget preview - center */}
-                        <div className="bg-surface rounded-sm border border-ghost shadow-lg overflow-hidden" style={{ width: 240 }}>
+                        <div className="bg-surface rounded-xl border border-ghost shadow-lg overflow-hidden" style={{ width: 240 }}>
                             <div className="px-4 py-3" style={{ background: '#1a1a2e' }}>
                                 <div className="flex items-center gap-2 mb-3">
-                                    <div className="w-5 h-5 rounded-sm" style={{ background: '#2a2a3e' }} />
+                                    <div className="w-5 h-5 rounded-xl" style={{ background: '#2a2a3e' }} />
                                     <span className="text-[10px] text-base font-semibold">AI Support</span>
                                 </div>
-                                <div className="px-3 py-2 rounded-sm mb-2" style={{ background: 'rgba(255,255,255,0.08)' }}>
+                                <div className="px-3 py-2 rounded-xl mb-2" style={{ background: 'rgba(255,255,255,0.08)' }}>
                                     <p className="text-[9px] text-muted">Hi! How can I help?</p>
                                 </div>
                                 <div className="flex justify-end mb-2">
-                                    <div className="px-3 py-2 rounded-sm" style={{ background: '#3b82f6' }}>
+                                    <div className="px-3 py-2 rounded-xl" style={{ background: '#3b82f6' }}>
                                         <p className="text-[9px] text-base">How many API calls can I make each month?</p>
                                     </div>
                                 </div>
-                                <div className="px-3 py-2 rounded-sm" style={{ background: 'rgba(255,255,255,0.08)' }}>
+                                <div className="px-3 py-2 rounded-xl" style={{ background: 'rgba(255,255,255,0.08)' }}>
                                     <p className="text-[9px] text-muted leading-relaxed">Since you&apos;re on the Premium Plan, 10K API requests are included in your plan each month.</p>
                                     <div className="flex items-center gap-1 mt-1.5">
                                         <span className="text-[7px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-semibold">92% confident</span>
@@ -154,17 +154,17 @@ export default function LandingPage() {
                         </div>
 
                         {/* Escalation preview - right */}
-                        <div className="flex-1 bg-surface rounded-sm border border-ghost shadow-sm overflow-hidden" style={{ maxWidth: 260 }}>
+                        <div className="flex-1 bg-surface rounded-xl border border-ghost shadow-sm overflow-hidden" style={{ maxWidth: 260 }}>
                             <div className="px-4 py-2.5 border-b border-ghost flex items-center gap-2">
                                 <div className="flex gap-1"><span className="w-2 h-2 rounded-full bg-red-400" /><span className="w-2 h-2 rounded-full bg-amber-400" /><span className="w-2 h-2 rounded-full bg-emerald-400" /></div>
                                 <span className="text-[9px] text-muted ml-1">Escalation Detail</span>
                             </div>
                             <div className="p-3 space-y-2">
-                                <div className="bg-red-50 rounded-sm p-2 border border-red-100">
+                                <div className="bg-red-50 rounded-xl p-2 border border-red-100">
                                     <div className="flex items-center gap-1.5 mb-1"><span className="text-[7px] font-bold text-red-600 bg-red-100 px-1.5 py-0.5 rounded-full">ESC-1047</span><span className="text-[7px] text-red-500">High</span></div>
                                     <p className="text-[8px] text-muted">Refund request beyond policy window</p>
                                 </div>
-                                <div className="bg-emerald-50 rounded-sm p-2 border border-emerald-100">
+                                <div className="bg-emerald-50 rounded-xl p-2 border border-emerald-100">
                                     <p className="text-[7px] font-bold text-emerald-600 mb-0.5">AI Suggested Response</p>
                                     <p className="text-[8px] text-muted">Offer prorated credit for remaining months...</p>
                                 </div>
@@ -175,7 +175,7 @@ export default function LandingPage() {
             </section>
 
             {/* ─── Headline + CTA ─── */}
-            <section className="px-8 pt-8 pb-16">
+            <section className="px-4 md:px-8 pt-8 pb-16">
                 <div className="max-w-2xl mx-auto text-center">
                     <h1 className="text-4xl font-extrabold text-foreground leading-tight tracking-tight mb-5" style={{ fontFamily: 'Georgia, serif' }}>
                         Get the #1 AI Agent with<br />
@@ -187,7 +187,7 @@ export default function LandingPage() {
                         The highest-performing AI Agent in customer service, combining confidence-aware answering with the patented multi-factor scoring engine to instantly resolve 87% of your support volume.
                     </p>
                     <div className="flex items-center justify-center gap-3">
-                        <Link href="/sign-up" className="px-6 py-3 bg-foreground hover:opacity-90 text-base rounded-sm text-sm font-semibold hover:opacity-100 transition-colors shadow-md">
+                        <Link href="/sign-up" className="px-6 py-3 bg-foreground hover:opacity-90 text-base rounded-xl text-sm font-semibold hover:opacity-100 transition-colors shadow-md">
                             Start free trial
                         </Link>
                         <a href="#features" className="text-sm text-muted font-medium hover:text-foreground transition-colors flex items-center gap-1">
@@ -201,7 +201,7 @@ export default function LandingPage() {
             <div className="max-w-4xl mx-auto border-t border-dashed border-ghost" />
 
             {/* ─── Setup Section ─── */}
-            <section id="setup" className="px-8 py-20">
+            <section id="setup" className="px-4 md:px-8 py-20">
                 <div className="max-w-3xl mx-auto">
                     {setupSteps.map((step, i) => (
                         <div key={step.num} className={`flex gap-12 ${i < setupSteps.length - 1 ? 'pb-14 mb-14 border-b border-dashed border-ghost' : ''}`}>
@@ -250,7 +250,7 @@ export default function LandingPage() {
             <div className="max-w-4xl mx-auto border-t border-dashed border-ghost" />
 
             {/* ─── Pricing Section ─── */}
-            <section id="pricing" className="px-8 py-20">
+            <section id="pricing" className="px-4 md:px-8 py-20">
                 <div className="max-w-3xl mx-auto flex gap-12">
                     <div className="w-48 shrink-0">
                         <p className="text-[10px] font-bold text-muted uppercase tracking-widest">Priced per resolution</p>
@@ -275,8 +275,8 @@ export default function LandingPage() {
             <div className="max-w-4xl mx-auto border-t border-dashed border-ghost" />
 
             {/* ─── Stats Bar ─── */}
-            <section className="px-8 py-16">
-                <div className="max-w-3xl mx-auto grid grid-cols-4 gap-6">
+            <section className="px-4 md:px-8 py-16">
+                <div className="max-w-3xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                     {stats.map((s) => (
                         <div key={s.label} className="text-center">
                             <p className="text-3xl font-extrabold text-foreground mb-1" style={{ fontFamily: 'Georgia, serif' }}>{s.value}</p>
@@ -290,7 +290,7 @@ export default function LandingPage() {
             <div className="max-w-4xl mx-auto border-t border-dashed border-ghost" />
 
             {/* ─── Features Grid ─── */}
-            <section id="features" className="px-8 py-20" style={{ background: '#f5f5f4' }}>
+            <section id="features" className="px-4 md:px-8 py-20" style={{ background: '#f5f5f4' }}>
                 <div className="max-w-4xl mx-auto">
                     <h2 className="text-2xl font-bold text-foreground text-center mb-2" style={{ fontFamily: 'Georgia, serif' }}>Built for reliability, not just speed</h2>
                     <p className="text-sm text-muted text-center mb-12 max-w-md mx-auto">
@@ -299,7 +299,7 @@ export default function LandingPage() {
 
                     <div className="grid grid-cols-3 gap-5">
                         {features.map((f) => (
-                            <div key={f.title} className="bg-surface border border-ghost rounded-sm p-6 hover:shadow-md hover:-translate-y-0.5 transition-all">
+                            <div key={f.title} className="bg-surface border border-ghost rounded-xl p-6 hover:shadow-md hover:-translate-y-0.5 transition-all">
                                 <span className="text-2xl mb-3 block">{f.icon}</span>
                                 <h3 className="text-sm font-semibold text-foreground mb-1.5">{f.title}</h3>
                                 <p className="text-xs text-muted leading-relaxed">{f.desc}</p>
@@ -310,7 +310,7 @@ export default function LandingPage() {
             </section>
 
             {/* ─── Live Demo Section ─── */}
-            <section id="demo" className="px-8 py-20">
+            <section id="demo" className="px-4 md:px-8 py-20">
                 <div className="max-w-6xl mx-auto flex items-start justify-between gap-16">
                     <div className="flex-1 pt-8 max-w-lg">
                         <h2 className="text-3xl font-bold text-foreground mb-4" style={{ fontFamily: 'Georgia, serif' }}>
@@ -345,7 +345,7 @@ export default function LandingPage() {
             </section>
 
             {/* ─── CTA Section ─── */}
-            <section className="px-8 py-20" style={{ background: '#1a1a2e' }}>
+            <section className="px-4 md:px-8 py-20" style={{ background: '#1a1a2e' }}>
                 <div className="max-w-xl mx-auto text-center">
                     <h2 className="text-3xl font-bold text-base mb-4" style={{ fontFamily: 'Georgia, serif' }}>
                         Ready to stop guessing?
@@ -354,10 +354,10 @@ export default function LandingPage() {
                         Deploy an AI agent that knows what it knows, admits what it doesn&apos;t, and gets smarter every week.
                     </p>
                     <div className="flex items-center justify-center gap-3">
-                        <Link href="/sign-up" className="px-6 py-3 bg-surface text-foreground rounded-sm text-sm font-semibold hover:bg-base transition-colors">
+                        <Link href="/sign-up" className="px-6 py-3 bg-surface text-foreground rounded-xl text-sm font-semibold hover:bg-base transition-colors">
                             Start free trial
                         </Link>
-                        <a href="#features" className="px-6 py-3 bg-transparent text-muted text-sm font-medium hover:text-base transition-colors border border-stone-600 rounded-sm">
+                        <a href="#features" className="px-6 py-3 bg-transparent text-muted text-sm font-medium hover:text-base transition-colors border border-stone-600 rounded-xl">
                             See features
                         </a>
                     </div>
@@ -365,7 +365,7 @@ export default function LandingPage() {
             </section>
 
             {/* ─── Footer ─── */}
-            <footer className="px-8 py-8 border-t border-ghost" style={{ background: '#fafaf9' }}>
+            <footer className="px-4 md:px-8 py-8 border-t border-ghost" style={{ background: '#fafaf9' }}>
                 <div className="max-w-5xl mx-auto flex items-center justify-between">
                     <span className="text-xs text-muted">© 2026 AI Support Agent. Built with LangGraph, Cohere & PgVector.</span>
                     <div className="flex items-center gap-4">
