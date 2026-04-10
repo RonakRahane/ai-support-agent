@@ -33,29 +33,29 @@ export default function UsagePage() {
     return (
         <>
             <TopBar title="" subtitle="" />
-            <div className="px-8 pb-12 pt-6 max-w-[1400px] mx-auto space-y-6">
+            <div className="px-4 md:px-8 pb-12 pt-6 max-w-[1400px] mx-auto space-y-6">
                 {/* Midday Header */}
                 <div className="mb-6 pt-2">
-                    <h1 className="text-[32px] text-foreground font-serif tracking-tight leading-tight">
+                    <h1 className="text-2xl md:text-[32px] text-foreground font-serif tracking-tight leading-tight">
                         Usage Metrics
                     </h1>
                     <p className="text-[13px] text-muted mt-1 font-medium">Monitor your agent's performance and consumption.</p>
                 </div>
 
-                <div className="grid grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                     {usageStats.map((stat) => (
-                        <div key={stat.label} className="bg-surface border border-ghost rounded-sm p-6 shadow-sm">
+                        <div key={stat.label} className="bg-surface border border-ghost rounded-xl p-6 shadow-sm">
                             <p className="text-xs text-muted font-medium uppercase tracking-wider mb-2">{stat.label}</p>
                             <div className="flex items-baseline gap-2">
                                 <p className="text-[28px] font-medium tracking-tight text-foreground">{stat.value}</p>
-                                <span className={`text-[12px] font-medium ${stat.up ? 'text-emerald-500 bg-emerald-500/10' : 'text-blue-500 bg-blue-500/10'} px-1.5 py-0.5 rounded-sm`}>{stat.change}</span>
+                                <span className={`text-[12px] font-medium ${stat.up ? 'text-emerald-500 bg-emerald-500/10' : 'text-blue-500 bg-blue-500/10'} px-1.5 py-0.5 rounded-xl`}>{stat.change}</span>
                             </div>
                         </div>
                     ))}
                 </div>
 
-                <div className="grid grid-cols-5 gap-6 mt-8">
-                    <div className="col-span-3 bg-surface border border-ghost rounded-sm p-8 shadow-sm">
+                <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 mt-8">
+                    <div className="col-span-1 lg:col-span-3 bg-surface border border-ghost rounded-xl p-8 shadow-sm">
                         <h3 className="text-sm font-medium tracking-tight text-foreground mb-8">Messages per day</h3>
                         <div className="flex items-end gap-3 h-48 border-b border-ghost pb-px">
                             {dailyUsage.map((d) => (
@@ -68,7 +68,7 @@ export default function UsagePage() {
                         </div>
                     </div>
 
-                    <div className="col-span-2 bg-surface border border-ghost rounded-sm p-8 shadow-sm">
+                    <div className="col-span-1 lg:col-span-2 bg-surface border border-ghost rounded-xl p-8 shadow-sm">
                         <h3 className="text-sm font-medium tracking-tight text-foreground mb-6">Top queries</h3>
                         <div className="space-y-4">
                             {topQueries.map((q, i) => (
