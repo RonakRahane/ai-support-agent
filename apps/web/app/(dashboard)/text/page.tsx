@@ -53,16 +53,16 @@ export default function TextPage() {
     return (
         <>
             <TopBar title="" subtitle="" />
-            <div className="px-8 pb-12 pt-6 max-w-4xl mx-auto space-y-6">
+            <div className="px-4 md:px-8 pb-12 pt-6 max-w-4xl mx-auto space-y-6">
                 {/* Midday Header */}
                 <div className="mb-8 pt-2">
-                    <h1 className="text-[32px] text-foreground font-serif tracking-tight leading-tight">
+                    <h1 className="text-2xl md:text-[32px] text-foreground font-serif tracking-tight leading-tight">
                         Text Data
                     </h1>
                     <p className="text-[13px] text-muted mt-1 font-medium">Paste custom text to train your AI agent.</p>
                 </div>
 
-                <div className="bg-surface border border-ghost rounded-sm p-8 max-w-3xl">
+                <div className="bg-surface border border-ghost rounded-xl p-8 max-w-3xl">
                     <h2 className="text-sm font-medium tracking-tight text-foreground mb-1">Add text data</h2>
                     <p className="text-[13px] text-muted mb-6 leading-relaxed">
                         Paste any relevant text content such as FAQs, knowledge base articles, or support documentation.
@@ -75,12 +75,12 @@ export default function TextPage() {
                             placeholder="e.g., Refund Policy, Product FAQ..."
                             value={title}
                             onChange={(e) => setTitle(e.target.value)}
-                            className="w-full px-3 py-2 border border-ghost rounded-sm bg-base text-[13px] text-foreground outline-none transition-all focus:border-subtle focus:bg-surface-hover placeholder:text-muted"
+                            className="w-full px-3 py-2 border border-ghost rounded-xl bg-base text-[13px] text-foreground outline-none transition-all focus:border-subtle focus:bg-surface-hover placeholder:text-muted"
                         />
                     </div>
 
                     <textarea
-                        className="w-full px-3.5 py-3 border border-ghost rounded-sm bg-base text-[13px] text-foreground outline-none resize-y leading-relaxed transition-colors focus:border-subtle focus:bg-surface-hover placeholder:text-muted"
+                        className="w-full px-3.5 py-3 border border-ghost rounded-xl bg-base text-[13px] text-foreground outline-none resize-y leading-relaxed transition-colors focus:border-subtle focus:bg-surface-hover placeholder:text-muted"
                         placeholder="Paste your text here..."
                         value={text}
                         onChange={(e) => setText(e.target.value)}
@@ -91,7 +91,7 @@ export default function TextPage() {
                         <span className="text-[12px] text-muted">{text.length} characters</span>
                         <button
                             onClick={handleSave}
-                            className="flex items-center gap-1.5 px-4 py-2 bg-button text-button-text rounded-sm text-[13px] font-medium hover:opacity-90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                            className="flex items-center gap-1.5 px-4 py-2 bg-button text-button-text rounded-xl text-[13px] font-medium hover:opacity-90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                             disabled={!text.trim() || saving}
                         >
                             {saving ? (
@@ -106,7 +106,7 @@ export default function TextPage() {
                     </div>
 
                     {status && (
-                        <div className={`mt-3 px-3 py-2 rounded-sm text-xs ${status.type === 'success'
+                        <div className={`mt-3 px-3 py-2 rounded-xl text-xs ${status.type === 'success'
                             ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                             : 'bg-red-50 text-red-700 border border-red-200'
                             }`}>
