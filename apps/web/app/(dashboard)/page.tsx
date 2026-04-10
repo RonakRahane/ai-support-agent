@@ -101,20 +101,20 @@ export default function FilesPage() {
         <>
             <TopBar title="" subtitle="" />
 
-            <div className="flex flex-1 px-8 pb-12 pt-6 max-w-[1400px] mx-auto w-full gap-8">
+            <div className="flex flex-1 px-4 md:px-8 pb-12 pt-6 max-w-[1400px] mx-auto w-full gap-8">
                 <div className="flex-1 min-w-0 flex flex-col gap-6">
                     {/* Midday Header */}
                     <div className="mb-2 pt-2">
-                        <h1 className="text-[32px] text-foreground font-serif tracking-tight leading-tight">
+                        <h1 className="text-2xl md:text-[32px] text-foreground font-serif tracking-tight leading-tight">
                             Files
                         </h1>
                         <p className="text-[13px] text-muted mt-1 font-medium">Upload documents to train your AI.</p>
                     </div>
                     {/* Upload */}
-                    <section className="bg-surface border border-ghost rounded-sm p-8">
+                    <section className="bg-surface border border-ghost rounded-xl p-8">
                         <h2 className="text-sm font-medium tracking-tight text-foreground mb-4">Add files</h2>
 
-                        <div className="flex items-center gap-2 px-3 py-2 mb-4 bg-orange-500/10 border border-orange-500/20 rounded-sm text-xs text-orange-600 dark:text-orange-400">
+                        <div className="flex items-center gap-2 px-3 py-2 mb-4 bg-orange-500/10 border border-orange-500/20 rounded-xl text-xs text-orange-600 dark:text-orange-400">
                             <AlertCircle size={14} className="shrink-0" />
                             <span>If you are uploading a PDF, make sure you can select/highlight the text.</span>
                         </div>
@@ -129,7 +129,7 @@ export default function FilesPage() {
                         />
 
                         <div
-                            className={`border border-dashed rounded-sm py-16 flex flex-col items-center gap-3 cursor-pointer transition-all duration-300 ${dragActive
+                            className={`border border-dashed rounded-xl py-16 flex flex-col items-center gap-3 cursor-pointer transition-all duration-300 ${dragActive
                                 ? 'border-foreground bg-surface-hover'
                                 : 'border-ghost bg-surface hover:border-subtle hover:bg-surface-hover/50'
                                 }`}
@@ -152,17 +152,17 @@ export default function FilesPage() {
                         </div>
 
                         {uploadStatus && (
-                            <div className={`mt-3 px-3 py-2 rounded-sm text-xs ${uploadStatus.startsWith('✓') ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-red-50 text-red-700 border border-red-200'}`}>
+                            <div className={`mt-3 px-3 py-2 rounded-xl text-xs ${uploadStatus.startsWith('✓') ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-red-50 text-red-700 border border-red-200'}`}>
                                 {uploadStatus}
                             </div>
                         )}
                     </section>
 
                     {/* Document List */}
-                    <section className="bg-surface border border-ghost rounded-sm p-8">
+                    <section className="bg-surface border border-ghost rounded-xl p-8">
                         <div className="flex items-center justify-between mb-6">
                             <h2 className="text-sm font-medium tracking-tight text-foreground">Uploaded documents</h2>
-                            <div className="flex items-center gap-2 px-3 py-1.5 border border-ghost rounded-sm bg-surface-hover text-muted transition-colors focus-within:border-subtle focus-within:bg-surface">
+                            <div className="flex items-center gap-2 px-3 py-1.5 border border-ghost rounded-xl bg-surface-hover text-muted transition-colors focus-within:border-subtle focus-within:bg-surface">
                                 <Search size={14} />
                                 <input
                                     type="text"
@@ -175,20 +175,20 @@ export default function FilesPage() {
                         </div>
 
                         {filteredDocs.length === 0 ? (
-                            <div className="text-center py-12 border border-dashed border-ghost rounded-sm bg-base">
+                            <div className="text-center py-12 border border-dashed border-ghost rounded-xl bg-base">
                                 <FileText size={24} className="text-muted/50 mx-auto mb-3" />
                                 <p className="text-sm font-medium text-foreground tracking-tight">No documents uploaded</p>
                                 <p className="text-xs text-muted mt-1">Upload a PDF or text file above to get started.</p>
                             </div>
                         ) : (
-                            <div className="border border-ghost rounded-sm overflow-hidden divide-y divide-ghost">
+                            <div className="border border-ghost rounded-xl overflow-hidden divide-y divide-ghost">
                                 {filteredDocs.map((doc) => (
                                     <div
                                         key={doc.id}
                                         className="flex items-center justify-between px-5 py-3.5 bg-surface hover:bg-surface-hover transition-colors duration-200"
                                     >
                                         <div className="flex items-center gap-4 min-w-0 flex-1">
-                                            <div className="w-8 h-8 rounded-sm bg-base flex flex-col items-center justify-center border border-ghost shrink-0">
+                                            <div className="w-8 h-8 rounded-xl bg-base flex flex-col items-center justify-center border border-ghost shrink-0">
                                                 <FileText size={14} className="text-muted" />
                                             </div>
                                             <div className="min-w-0 flex-1">
@@ -202,7 +202,7 @@ export default function FilesPage() {
                                             </span>
                                             <button
                                                 onClick={() => handleDelete(doc.id)}
-                                                className="p-1.5 text-muted rounded-sm hover:bg-red-500/10 hover:text-red-500 transition-colors duration-200"
+                                                className="p-1.5 text-muted rounded-xl hover:bg-red-500/10 hover:text-red-500 transition-colors duration-200"
                                             >
                                                 <Trash2 size={14} />
                                             </button>
@@ -216,7 +216,7 @@ export default function FilesPage() {
 
                 {/* Right Panel */}
                 <div className="w-64 shrink-0 mt-[116px]">
-                    <div className="bg-surface border border-ghost rounded-sm p-6 sticky top-24">
+                    <div className="bg-surface border border-ghost rounded-xl p-6 sticky top-24">
                         <h3 className="text-sm font-medium tracking-tight text-foreground mb-4">Sources</h3>
                         <div className="flex items-center gap-2.5 text-xs text-foreground">
                             <div className="w-6 h-6 rounded bg-surface-hover flex items-center justify-center">

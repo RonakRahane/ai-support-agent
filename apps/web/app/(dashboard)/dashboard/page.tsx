@@ -58,22 +58,22 @@ export default function DashboardPage() {
     return (
         <>
             <TopBar title="" subtitle="" />
-            <div className="px-8 pb-12 pt-6 max-w-[1400px] mx-auto space-y-6">
+            <div className="px-4 md:px-8 pb-12 pt-6 max-w-[1400px] mx-auto space-y-6">
                 
                 {/* Midday Greeting */}
                 <div className="mb-8 pt-2">
-                    <h1 className="text-[32px] text-foreground font-serif tracking-tight leading-tight">
+                    <h1 className="text-2xl md:text-[32px] text-foreground font-serif tracking-tight leading-tight">
                         Evening Anonymous,
                     </h1>
                     <p className="text-[13px] text-muted mt-1 font-medium">here's a quick look at how things are going.</p>
                 </div>
 
                 {/* KPI Row */}
-                <div className="grid grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                     {kpis.map((kpi) => {
                         const Icon = kpi.icon;
                         return (
-                            <div key={kpi.label} className="bg-surface border border-ghost rounded-sm p-5 flex flex-col justify-between h-40 relative group">
+                            <div key={kpi.label} className="bg-surface border border-ghost rounded-xl p-5 flex flex-col justify-between h-40 relative group">
                                 <div className="flex items-center gap-2 text-muted mb-6">
                                     <Icon size={14} strokeWidth={1.5} />
                                     <span className="text-xs font-medium">{kpi.label}</span>
@@ -96,7 +96,7 @@ export default function DashboardPage() {
                 <div className="grid grid-cols-2 gap-6">
 
                     {/* Monthly Forecast (Replacing Confidence) */}
-                    <div className="bg-surface border border-ghost rounded-sm p-6 h-[260px] flex flex-col">
+                    <div className="bg-surface border border-ghost rounded-xl p-6 h-[260px] flex flex-col">
                         <div className="flex items-center gap-2 text-muted mb-4">
                             <TrendingUp size={13} strokeWidth={1.5} />
                             <h3 className="text-xs font-medium tracking-tight">Forecast</h3>
@@ -117,7 +117,7 @@ export default function DashboardPage() {
                     </div>
 
                     {/* Outcome Breakdown */}
-                    <div className="bg-surface border border-ghost rounded-sm p-6 h-[260px] flex flex-col">
+                    <div className="bg-surface border border-ghost rounded-xl p-6 h-[260px] flex flex-col">
                         <div className="flex items-center gap-2 text-muted mb-4">
                             <BarChart3 size={13} strokeWidth={1.5} />
                             <h3 className="text-xs font-medium tracking-tight">Resolution Outcomes</h3>
@@ -140,10 +140,10 @@ export default function DashboardPage() {
                 </div>
 
                 {/* Bottom row: Weekly Trend + Top Escalation Reasons */}
-                <div className="grid grid-cols-5 gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
 
                     {/* Weekly Trend */}
-                    <div className="col-span-3 bg-surface border border-ghost rounded-sm p-6">
+                    <div className="col-span-1 lg:col-span-3 bg-surface border border-ghost rounded-xl p-6">
                         <div className="flex items-center gap-2 text-muted mb-4">
                             <BarChart3 size={13} strokeWidth={1.5} />
                             <h3 className="text-xs font-medium tracking-tight">Weekly Volume</h3>
@@ -167,7 +167,7 @@ export default function DashboardPage() {
                     </div>
 
                     {/* Top Escalation Reasons */}
-                    <div className="col-span-2 bg-surface border border-ghost rounded-sm p-6">
+                    <div className="col-span-1 lg:col-span-2 bg-surface border border-ghost rounded-xl p-6">
                         <div className="flex items-center gap-2 text-muted mb-4">
                             <AlertTriangle size={13} strokeWidth={1.5} />
                             <h3 className="text-xs font-medium tracking-tight">Top Escalation Reasons</h3>
