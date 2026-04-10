@@ -242,7 +242,7 @@ export default function PlaygroundPage() {
     const GridBtn = ({ active, onClick, children, className = '' }: { active: boolean; onClick: () => void; children: React.ReactNode; className?: string }) => (
         <button
             onClick={onClick}
-            className={`px-2.5 py-[7px] rounded-sm text-[11.5px] uppercase tracking-wide border transition-all font-medium ${className} ${active
+            className={`px-2.5 py-[7px] rounded-xl text-[11.5px] uppercase tracking-wide border transition-all font-medium ${className} ${active
                 ? 'bg-surface-hover text-foreground border-subtle shadow-sm shadow-black/5'
                 : 'bg-surface text-muted border-ghost hover:border-subtle hover:text-foreground'
                 }`}
@@ -269,10 +269,10 @@ export default function PlaygroundPage() {
             <TopBar title="" subtitle="" />
             <NoiseFilter />
 
-            <div className="flex flex-col flex-1 px-8 pb-12 pt-6 max-w-5xl mx-auto w-full h-full">
+            <div className="flex flex-col flex-1 px-4 md:px-8 pb-12 pt-6 max-w-5xl mx-auto w-full h-full">
                 {/* Midday Header */}
                 <div className="mb-6 pt-2 shrink-0">
-                    <h1 className="text-[32px] text-foreground font-serif tracking-tight leading-tight">
+                    <h1 className="text-2xl md:text-[32px] text-foreground font-serif tracking-tight leading-tight">
                         Playground
                     </h1>
                     <p className="text-[13px] text-muted mt-1 font-medium">Design and personalize your support widget.</p>
@@ -280,7 +280,7 @@ export default function PlaygroundPage() {
 
                 <div className="grid grid-cols-12 gap-6 flex-1 min-h-0">
                     {/* ─── Left Panel: Controls ──────────────────────── */}
-                    <div className="col-span-12 lg:col-span-4 bg-surface border border-ghost rounded-sm flex flex-col shadow-sm overflow-hidden min-h-0">
+                    <div className="col-span-12 lg:col-span-4 bg-surface border border-ghost rounded-xl flex flex-col shadow-sm overflow-hidden min-h-0">
                         <div className="p-6 space-y-8 flex-1 overflow-y-auto">
 
                         {/* Shape */}
@@ -300,7 +300,7 @@ export default function PlaygroundPage() {
                                 ))}
                             </div>
                             {style === 'image' && (
-                                <label className="flex items-center justify-center w-full px-3 py-2 text-[11px] border border-dashed border-ghost rounded-sm cursor-pointer hover:bg-surface-hover transition-colors mt-2">
+                                <label className="flex items-center justify-center w-full px-3 py-2 text-[11px] border border-dashed border-ghost rounded-xl cursor-pointer hover:bg-surface-hover transition-colors mt-2">
                                     <Upload size={13} className="mr-1.5 text-muted" />
                                     <span className="text-muted">{customBgUrl ? 'Change Image' : 'Upload Background'}</span>
                                     <input type="file" accept="image/*" className="hidden" onChange={handleBgUpload} />
@@ -332,7 +332,7 @@ export default function PlaygroundPage() {
 
                         {/* Icon */}
                         <Section icon={ImageIcon} label="Icon">
-                            <div className="grid grid-cols-4 gap-1.5">
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-1.5">
                                 {(['smiley', 'arrow-up', 'chat', 'grid', 'lines', 'custom', 'none'] as IconType[]).map(i => (
                                     <GridBtn key={i} active={icon === i} onClick={() => setIcon(i)} className="flex items-center justify-center !px-1">
                                         {i === 'smiley' && <Smile size={14} />}
@@ -354,7 +354,7 @@ export default function PlaygroundPage() {
                             </div>
 
                             {icon === 'custom' && (
-                                <label className="flex items-center justify-center w-full px-3 py-2 text-[11px] border border-dashed border-ghost rounded-sm cursor-pointer hover:bg-surface-hover transition-colors mt-2">
+                                <label className="flex items-center justify-center w-full px-3 py-2 text-[11px] border border-dashed border-ghost rounded-xl cursor-pointer hover:bg-surface-hover transition-colors mt-2">
                                     <Upload size={13} className="mr-1.5 text-muted" />
                                     <span className="text-muted">{customIconUrl ? 'Change Icon' : 'Upload Icon'}</span>
                                     <input type="file" accept="image/*" className="hidden" onChange={handleIconUpload} />
@@ -400,7 +400,7 @@ export default function PlaygroundPage() {
                 </div>
 
                 {/* ─── Right Panel: Preview + Embed ──────────────── */}
-                <div className="col-span-12 lg:col-span-8 bg-surface border border-ghost rounded-sm flex flex-col min-w-0 shadow-sm overflow-hidden">
+                <div className="col-span-12 lg:col-span-8 bg-surface border border-ghost rounded-xl flex flex-col min-w-0 shadow-sm overflow-hidden">
                     {/* Tab bar */}
                     <div className="flex border-b border-ghost bg-surface px-6 pt-2 shrink-0">
                         <button
@@ -451,7 +451,7 @@ export default function PlaygroundPage() {
                                 </div>
 
                                 {!showChat ? (
-                                    <div className={`flex items-center justify-center w-56 h-56 rounded-sm border transition-colors duration-500 ${previewBg === 'dark' ? 'bg-stone-800/40 border-stone-700/50' :
+                                    <div className={`flex items-center justify-center w-56 h-56 rounded-xl border transition-colors duration-500 ${previewBg === 'dark' ? 'bg-stone-800/40 border-stone-700/50' :
                                         previewBg === 'mesh' ? 'bg-surface/30 border-white/40 backdrop-blur-sm' :
                                             'bg-surface/80 border-ghost/60'
                                         }`}>
@@ -494,12 +494,12 @@ export default function PlaygroundPage() {
                                 </div>
 
                                 <div className="relative">
-                                    <pre className="bg-zinc-950 text-zinc-300 border border-zinc-800 rounded-sm p-5 text-[11px] leading-relaxed font-mono overflow-x-auto whitespace-pre">
+                                    <pre className="bg-zinc-950 text-zinc-300 border border-zinc-800 rounded-xl p-5 text-[11px] leading-relaxed font-mono overflow-x-auto whitespace-pre">
                                         {embedCode}
                                     </pre>
                                     <button
                                         onClick={copyEmbed}
-                                        className="absolute top-3 right-3 flex items-center gap-1.5 px-3 py-1.5 bg-surface/10 hover:bg-surface/20 text-base rounded-sm text-[11px] font-medium transition-colors backdrop-blur-sm"
+                                        className="absolute top-3 right-3 flex items-center gap-1.5 px-3 py-1.5 bg-surface/10 hover:bg-surface/20 text-base rounded-xl text-[11px] font-medium transition-colors backdrop-blur-sm"
                                     >
                                         {copied ? <Check size={13} /> : <Copy size={13} />}
                                         {copied ? 'Copied!' : 'Copy'}
@@ -507,7 +507,7 @@ export default function PlaygroundPage() {
                                 </div>
 
                                 {/* Instructions */}
-                                <div className="bg-surface border border-ghost rounded-sm p-6 space-y-3">
+                                <div className="bg-surface border border-ghost rounded-xl p-6 space-y-3">
                                     <h4 className="text-sm font-medium tracking-tight text-foreground">Quick Start</h4>
                                     <ol className="text-xs text-muted space-y-2 list-decimal list-inside">
                                         <li>Replace <code className="bg-surface-hover border border-ghost px-1 py-0.5 rounded text-[10px] font-mono">YOUR_AGENT_ID</code> with your agent ID from Settings.</li>
