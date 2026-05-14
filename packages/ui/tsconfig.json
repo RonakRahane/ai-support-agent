@@ -1,0 +1,15 @@
+{
+  "extends": "@repo/typescript-config/react-library.json",
+  "compilerOptions": {
+    // Bundler resolution, not NodeNext: this package ships TypeScript source
+    // and is compiled by whichever Next app imports it. NodeNext would demand
+    // `./cn.js` specifiers for files that are `.ts` and never emitted, which
+    // is a fiction maintained purely to satisfy a resolver we do not use.
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "noEmit": true,
+    "strictNullChecks": true
+  },
+  "include": ["src"],
+  "exclude": ["node_modules", "dist"]
+}
