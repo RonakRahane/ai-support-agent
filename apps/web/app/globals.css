@@ -1,0 +1,392 @@
+@import "tailwindcss";
+
+/* Tailwind scans only this app; @source adds the shared UI kit so its classes compile. */
+@source "../../../packages/ui/src";
+
+@theme {
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-mono), "SFMono-Regular", Consolas, monospace;
+  --font-brand: var(--font-archivo), var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-3xl: 32px;
+
+  --color-page: var(--bg-page);
+  --color-base: var(--bg-base);
+  --color-sidebar: var(--bg-sidebar);
+  --color-surface: var(--bg-surface);
+  --color-card: var(--bg-card);
+  --color-surface-hover: var(--bg-surface-hover);
+  --color-accent: var(--accent);
+  --color-ghost: var(--border-ghost);
+  --color-subtle: var(--border-subtle);
+  --color-foreground: var(--text-foreground);
+  --color-muted: var(--text-muted);
+  --color-primary: var(--brand-primary);
+  --color-button: var(--button-bg);
+  --color-button-text: var(--button-text);
+
+  --color-success: var(--status-success);
+  --color-warning: var(--status-warning);
+  --color-danger: var(--status-danger);
+  --color-info: var(--status-info);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-7: var(--chart-7);
+  --color-chart-8: var(--chart-8);
+}
+
+@layer base {
+  *, ::before, ::after { border-color: var(--border-ghost); }
+
+  :root {
+    --bg-page: #F3F2EF;
+    --bg-base: #FDFDFD;
+    --bg-sidebar: #FDFDFD;
+    --bg-surface: #FDFDFD;
+    --bg-card: #FFFFFF;
+    --bg-surface-hover: #F0EFEC;
+    --border-ghost: #E6E5E1;
+    --border-subtle: #D3D2CD;
+    --text-foreground: #1B1A18;
+    --text-muted: #67655F;
+    --brand-primary: #1B1A18;
+    --button-bg: #1B1A18;
+    --button-text: #FFFFFF;
+    --accent: #1B1A18;
+
+    --status-success: #046B4F;
+    --status-warning: #A34A08;
+    --status-danger: #B91C1C;
+    --status-info: #1D4ED8;
+
+    --chart-1: #3a63c9;
+    --chart-2: #d96b3a;
+    --chart-3: #22907a;
+    --chart-4: #b8800f;
+    --chart-5: #bf4f86;
+    --chart-6: #5b8a2e;
+    --chart-7: #8c5fc4;
+    --chart-8: #cc4346;
+  }
+
+  .dark {
+    --bg-page: #141414;
+    --bg-base: #1A1A1A;
+    --bg-sidebar: #1A1A1A;
+    --bg-surface: #1A1A1A;
+    --bg-card: #212121;
+    --bg-surface-hover: #2A2A2A;
+    --border-ghost: #262626;
+    --border-subtle: #363636;
+    --text-foreground: #F5F5F5;
+    --text-muted: #A1A1A1;
+    --brand-primary: #F5F5F5;
+    --button-bg: #F5F5F5;
+    --button-text: #111111;
+    --accent: #F5F5F5;
+
+    --status-success: #34D399;
+    --status-warning: #FBBF24;
+    --status-danger: #F87171;
+    --status-info: #60A5FA;
+
+    --chart-1: #5f86e3;
+    --chart-2: #dc7442;
+    --chart-3: #2aa284;
+    --chart-4: #bd8412;
+    --chart-5: #cc6194;
+    --chart-6: #6ea238;
+    --chart-7: #9877d6;
+    --chart-8: #d9555a;
+  }
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--text-foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01";
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-ghost);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-subtle);
+  border-radius: 4px;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes shimmer {
+  0% { background-position: 0% 0; }
+  100% { background-position: 100% 0; }
+}
+.shimmer-text {
+  color: transparent;
+  background: linear-gradient(90deg, var(--text-muted) 0%, var(--text-muted) 35%, var(--text-foreground) 50%, var(--text-muted) 65%, var(--text-muted) 100%);
+  background-size: 300% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+/* Working indicator shared with the widget; under reduced motion the dots hold still and the grid pulses. */
+.dot-matrix { display: inline-grid; grid-template-columns: repeat(3, 3px); gap: 2px; flex-shrink: 0; }
+.dot-matrix i { width: 3px; height: 3px; border-radius: 9999px; background: currentColor; opacity: 0.2; animation: dot-matrix 1.2s ease-in-out infinite; }
+.dot-matrix i:nth-child(2), .dot-matrix i:nth-child(4) { animation-delay: 0.12s; }
+.dot-matrix i:nth-child(3), .dot-matrix i:nth-child(5), .dot-matrix i:nth-child(7) { animation-delay: 0.24s; }
+.dot-matrix i:nth-child(6), .dot-matrix i:nth-child(8) { animation-delay: 0.36s; }
+.dot-matrix i:nth-child(9) { animation-delay: 0.48s; }
+@keyframes dot-matrix { 30% { opacity: 1; } 60% { opacity: 0.2; } }
+@keyframes dot-matrix-pulse { 50% { opacity: 0.4; } }
+@media (prefers-reduced-motion: reduce) {
+  .dot-matrix { animation: dot-matrix-pulse 2.4s ease-in-out infinite; }
+  .dot-matrix i { animation: none; opacity: 0.45; }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes drawerIn { from { transform: translateX(-100%); } }
+@keyframes backdropIn { from { opacity: 0; } }
+.animate-drawer-in { animation: drawerIn 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+.animate-backdrop-in { animation: backdropIn 0.2s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-drawer-in, .animate-backdrop-in { animation: none; }
+}
+
+/* Phones: 16px fields stop iOS Safari zooming on focus; unlayered so it beats the text-size utilities. */
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+.auth-sso-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-ghost);
+  background: transparent;
+  color: var(--text-foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.auth-sso-btn:hover {
+  background: var(--bg-surface-hover);
+  border-color: var(--text-muted);
+}
+.auth-sso-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.5rem 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-ghost);
+}
+
+.auth-error {
+  padding: 0.625rem 0.875rem;
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--status-danger) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--status-danger) 20%, transparent);
+}
+.auth-error p {
+  color: var(--status-danger);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.auth-label {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-foreground);
+  margin-bottom: 0.375rem;
+}
+
+.auth-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.auth-input-icon {
+  position: absolute;
+  left: 0.75rem;
+  width: 1rem;
+  height: 1rem;
+  color: var(--text-muted);
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+.auth-input {
+  width: 100%;
+  padding: 0.625rem 0.75rem 0.625rem 2.25rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-ghost);
+  background: var(--bg-surface-hover);
+  color: var(--text-foreground);
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.auth-input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.5;
+}
+.auth-input:focus {
+  border-color: var(--text-muted);
+  box-shadow: 0 0 0 2px rgba(136, 136, 136, 0.1);
+}
+
+.auth-input-standalone {
+  width: 100%;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-ghost);
+  background: var(--bg-surface-hover);
+  color: var(--text-foreground);
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.auth-input-standalone::placeholder {
+  color: var(--text-muted);
+  opacity: 0.5;
+}
+.auth-input-standalone:focus {
+  border-color: var(--text-muted);
+  box-shadow: 0 0 0 2px rgba(136, 136, 136, 0.1);
+}
+
+.auth-eye-btn {
+  position: absolute;
+  right: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  opacity: 0.5;
+  cursor: pointer;
+  padding: 0.25rem;
+  border-radius: 0.375rem;
+  transition: opacity 0.15s ease;
+}
+.auth-eye-btn:hover {
+  opacity: 1;
+}
+
+.auth-submit-btn {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.625rem 1rem;
+  margin-top: 0.5rem;
+  border-radius: 0.5rem;
+  border: none;
+  background: var(--text-foreground);
+  color: var(--bg-base);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.auth-submit-btn:hover {
+  opacity: 0.9;
+}
+.auth-submit-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.auth-link {
+  color: var(--text-foreground);
+  font-weight: 600;
+  text-decoration: none;
+  transition: opacity 0.15s ease;
+}
+.auth-link:hover {
+  opacity: 0.8;
+}
+
+@layer components {
+  .sidebar-item {
+    display: flex; align-items: center; gap: 0.75rem;
+    padding: 0.5rem 0.75rem; border-radius: var(--radius-lg);
+    font-size: 0.875rem; font-weight: 500; color: var(--text-muted);
+    transition: background-color 150ms ease, color 150ms ease; cursor: pointer;
+    width: 100%;
+  }
+  .sidebar-item:hover { color: var(--text-foreground); background: color-mix(in oklab, var(--text-foreground) 5%, transparent); }
+  .sidebar-item-active { color: var(--text-foreground); background: color-mix(in oklab, var(--text-foreground) 7%, transparent); }
+  .sidebar-item-active:hover { color: var(--text-foreground); background: color-mix(in oklab, var(--text-foreground) 10%, transparent); }
+}

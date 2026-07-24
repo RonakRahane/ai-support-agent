@@ -1,0 +1,48 @@
+import type { Metadata } from "next";
+import { Archivo, Inter, JetBrains_Mono } from 'next/font/google';
+import "./globals.css";
+import { ClerkProvider } from '@clerk/nextjs';
+import { ThemeProvider } from "./components/theme-provider";
+import { BRAND } from './lib/brand';
+
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-inter',
+  display: 'swap',
+});
+
+const archivo = Archivo({
+  subsets: ['latin'],
+  weight: '500',
+  variable: '--font-archivo',
+  display: 'swap',
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  variable: '--font-mono',
+  display: 'swap',
+});
+
+export const metadata: Metadata = {
+  title: BRAND,
+  description: 'Support AI that refuses to guess: it answers only from your store\'s own knowledge.',
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <ClerkProvider>
+      <html lang="en" suppressHydrationWarning className={`${inter.variable} ${archivo.variable} ${jetbrainsMono.variable}`}>
+        <body className="bg-base text-foreground antialiased transition-colors duration-300 font-sans tracking-normal selection:bg-foreground selection:text-base">
+          <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+            {children}
+          </ThemeProvider>
+        </body>
+      </html>
+    </ClerkProvider>
+  );
+}
