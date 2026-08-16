@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "@repo/typescript-config/base.json",
+  "compilerOptions": {
+    // Bundler resolution rather than the base config's NodeNext. Every consumer
+    // of this package is a bundler — Vite for the embedded widget, Next for the
+    // playground — and NodeNext would demand a `.js` extension on every relative
+    // import of a `.ts` file, which is a lie the bundlers then have to unpick.
+    // The test runner resolves the same specifiers through `tests/ts-resolve.mjs`.
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "noEmit": true,
+    // The tests run on Node's own runner with --experimental-transform-types,
+    // whose resolver needs the real `.ts` specifier. Legal because `noEmit` is
+    // set above; `apps/web/tsconfig.json` does the same for the same reason.
+    "allowImportingTsExtensions": true,
+    "declaration": false,
+    "declarationMap": false,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node"]
+  },
+  "include": ["src", "tests"]
+}

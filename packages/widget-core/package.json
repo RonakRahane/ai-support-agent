@@ -1,0 +1,24 @@
+{
+  "name": "@repo/widget-core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./config": "./src/config.ts",
+    "./styles": "./src/styles/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint . --max-warnings 6",
+    "check-types": "tsc --noEmit",
+    "test": "node --experimental-transform-types --import ./tests/register.mjs --test tests/*.test.ts",
+    "test:archive": "node --experimental-transform-types --import ./tests/register.mjs --test tests/archive/*.test.ts"
+  },
+  "devDependencies": {
+    "@repo/eslint-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
+    "@types/node": "^22.15.3",
+    "eslint": "^9.39.1",
+    "typescript": "5.9.2"
+  }
+}
