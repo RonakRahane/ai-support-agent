@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    // `noEmit` rather than an `outDir`: Vite is what builds this, and after
+    // §06.2 the loader imports `@repo/widget-core`, whose sources live outside
+    // this project's `rootDir`. Type-checking is all tsc is asked for here.
+    "noEmit": true,
+    "declaration": false,
+    "sourceMap": false,
+    "lib": ["ES2020", "DOM", "DOM.Iterable"]
+  },
+  "include": ["src"]
+}
