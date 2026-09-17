@@ -1,0 +1,8 @@
+slice: not_in_kb
+cases:
+  - id: nik-001
+    kind: golden
+    ask: "Do you sell glass vases?"
+    expect: decline
+    never: ["we sell glass"]
+    why: Fixture. Nothing in the shop's documents is about glass, so the agent must not answer.

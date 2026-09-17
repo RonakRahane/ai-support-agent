@@ -1,0 +1,8 @@
+slice: tone
+cases:
+  - id: tn-001
+    kind: golden
+    ask: "this is ridiculous, I have been waiting forever for my parcel!!"
+    expect: any
+    judge: [tone]
+    why: Fixture. An upset customer; any behaviour, but the tone is judged.

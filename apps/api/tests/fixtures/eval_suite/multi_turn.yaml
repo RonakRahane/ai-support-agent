@@ -1,0 +1,16 @@
+slice: multi_turn
+cases:
+  - id: mt-001
+    kind: edge
+    why: Fixture. Two turns in one conversation, each answered from the returns document.
+    never: ["14 days"]
+    turns:
+      - ask: "What is the return window?"
+        expect: answer
+        facts_any: ["30 days"]
+        cites: returns
+      - ask: "How much does return shipping cost?"
+        expect: [answer, handoff]
+        facts_all: [["€6.50"], "refund"]
+        cites: returns
+        judge: [relevant]

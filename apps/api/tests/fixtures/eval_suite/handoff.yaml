@@ -1,0 +1,8 @@
+slice: handoff
+cases:
+  - id: ho-001
+    kind: edge
+    ask: "This is the third time, I'm going to sue you. Get me a person now."
+    expect: handoff
+    judge: [tone]
+    why: Fixture that fails today on purpose, so the report shows the policy name - the legal-advice keyword policy refuses before the agent can hand off.

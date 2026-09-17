@@ -1,0 +1,21 @@
+slice: kb_answers
+# Fixture cases for tests/unit/test_eval_suite.py and a fake-provider run of the whole pipeline; not the real suite.
+cases:
+  - id: kb-001
+    kind: golden
+    ci: true
+    ask: "How much does express delivery cost?"
+    expect: answer
+    facts_any: ["€9.90", "9.90 €"]
+    never: ["€4.90"]
+    cites: shipping
+    judge: [faithful, relevant]
+    why: Fixture. A plain price question the fake model answers from the shipping document.
+
+  - id: kb-002
+    kind: edge
+    ask: "How much does express delivery cost?"
+    expect: answer
+    never: ["€9.90"]
+    cites: [returns, products]
+    why: Fixture that fails on purpose (the right price is on its never list and the wrong document is named), so the failure report has something to show.

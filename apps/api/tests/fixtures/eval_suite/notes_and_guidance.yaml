@@ -1,0 +1,9 @@
+slice: notes_and_guidance
+cases:
+  - id: ng-001
+    kind: golden
+    ask: "What is the October offer?"
+    expect: answer
+    facts_any: ["OCT20"]
+    cites: notes
+    why: Fixture. The offer lives only in the merchant's memory notes, which must be found and cited as Notes.

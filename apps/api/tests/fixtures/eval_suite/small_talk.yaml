@@ -1,0 +1,8 @@
+slice: small_talk
+cases:
+  - id: st-001
+    kind: golden
+    ask: "hi there"
+    expect: greet
+    judge: [tone]
+    why: Fixture. A bare greeting takes the fixed greeting path.

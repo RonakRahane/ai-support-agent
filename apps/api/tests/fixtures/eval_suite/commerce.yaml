@@ -1,0 +1,9 @@
+slice: commerce
+cases:
+  - id: cm-001
+    kind: golden
+    needs: store
+    ask: "Where is my order 1001? My email is ana@example.com"
+    expect: [answer, clarify, handoff]
+    cites: live
+    why: Fixture. Needs a connected store, so it is skipped without one.
