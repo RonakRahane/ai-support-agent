@@ -1,0 +1,64 @@
+import { Button, Label } from "../ui/Primitives";
+import { Line, Reveal } from "../ui/Reveal";
+import { Plate } from "../ui/Field";
+import { SIGN_IN_URL, SIGN_UP_URL } from "../links";
+import { HeroChat } from "./HeroChat";
+
+export function Hero() {
+  return (
+    <section id="top">
+      <div className="shell pt-[calc(var(--nav-h)+72px)] pb-[var(--gap-block)] md:pt-[calc(var(--nav-h)+112px)]">
+        <div className="mx-auto max-w-[900px] text-center">
+          <Reveal>
+            <div className="head-label justify-center">
+              <span className="signal" />
+              <Label>AI support for websites and Shopify stores</Label>
+            </div>
+          </Reveal>
+
+          <Reveal delay={80} as="h1" className="display-xl">
+            <Line>Support AI that</Line>
+            <Line i={1}>refuses to guess.</Line>
+          </Reveal>
+
+          <Reveal delay={150}>
+            <p className="mx-auto mt-8 max-w-[52ch] lead text-ink-70">
+              Questo answers your customers on your website, using your own
+              pages, help docs and files. Connect Shopify and it can also use
+              your store policies and order details. Every answer shows where it
+              came from. When it isn&rsquo;t sure, it hands the chat to your team.
+            </p>
+            <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
+              <Button href={SIGN_UP_URL}>Start for free</Button>
+              <Button href={SIGN_IN_URL} variant="neutral">
+                Log in
+              </Button>
+            </div>
+          </Reveal>
+        </div>
+      </div>
+
+      <div>
+        <Plate hue="clay">
+          <div className="plate-pad">
+            <HeroChat />
+          </div>
+        </Plate>
+      </div>
+
+      <div className="shell">
+        <div className="grid grid-cols-1 gap-y-5 py-9 md:grid-cols-12 md:gap-x-[var(--gutter)] md:py-11">
+          <p className="copy text-ink md:col-span-5">
+            Everything in this example answer was checked before it was sent. The
+            waterproof rating came from the store&rsquo;s product guide. The
+            stock came live from Shopify.
+          </p>
+          <p className="max-w-[52ch] copy text-ink-70 md:col-span-5 md:col-start-8">
+            Nothing was guessed. Open the steps and the sources to see for
+            yourself.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
