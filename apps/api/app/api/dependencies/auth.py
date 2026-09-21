@@ -90,15 +90,18 @@ async def verify_token(credentials: HTTPAuthorizationCredentials | None = Securi
     issuer_str = issuer.rstrip('/') if issuer else ""
 
     token = credentials.credentials
+    audience = (get_settings().CLERK_AUDIENCE or "").strip()
     try:
         signing_key = await _signing_key(jwk_client, token)
 
+        decode_options = {"verify_aud": bool(audience), "require": ["exp", "iss", "sub"]}
         data = jwt.decode(
             token,
             signing_key.key,
             algorithms=["RS256"],
             issuer=issuer_str,
-            options={"verify_aud": False},
+            audience=audience or None,
+            options=decode_options,
         )
         return User(id=data["sub"])
     except (jwt.ExpiredSignatureError, jwt.PyJWKClientError, jwt.InvalidTokenError) as e:

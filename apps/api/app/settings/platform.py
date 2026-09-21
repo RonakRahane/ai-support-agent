@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from pydantic import BaseModel
 
+_RECOGNISED_DEV_ENVS = frozenset({"development", "dev", "local", "test", "ci"})
+
 
 class PlatformSettings(BaseModel):
     DATABASE_URL: str = "postgresql+asyncpg://support_agent:support_agent_dev@localhost:5432/support_agent"
@@ -51,6 +53,9 @@ class PlatformSettings(BaseModel):
 
     CLERK_ISSUER: str | None = None
     CLERK_WEBHOOK_SECRET: str | None = None
+    CLERK_AUDIENCE: str = ""
+
+    WIDGET_SESSION_TTL_SECONDS: int = 900
 
     ENCRYPTION_KEY: str = ""
 
@@ -67,7 +72,7 @@ class PlatformSettings(BaseModel):
 
     @property
     def is_production(self) -> bool:
-        return self.APP_ENV.lower() in ("production", "prod")
+        return self.APP_ENV.strip().lower() not in _RECOGNISED_DEV_ENVS
 
     @property
     def cors_origin_list(self) -> list[str]:

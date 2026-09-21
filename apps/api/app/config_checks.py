@@ -194,6 +194,13 @@ def _is_fernet_key(key: str) -> bool:
 
 def _production_config_warnings(settings: Settings) -> list[str]:
     warnings: list[str] = []
+    if not settings.CLERK_AUDIENCE.strip():
+        warnings.append(
+            "CLERK_AUDIENCE is unset, so dashboard JWTs are accepted without an "
+            "audience check. On a Clerk instance shared with other apps, set it to "
+            "this app's audience so a token minted for another audience on the same "
+            "issuer is not accepted."
+        )
     if settings.RATE_LIMIT_ENABLED and settings.RATE_LIMIT_TRUSTED_PROXY_HOPS <= 0:
         warnings.append(
             "RATE_LIMIT_TRUSTED_PROXY_HOPS is 0, so per-IP rate limits key on the "
