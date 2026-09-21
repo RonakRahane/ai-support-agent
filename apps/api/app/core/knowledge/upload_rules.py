@@ -86,6 +86,16 @@ async def validate_upload_content(file_ext: str, data: bytes) -> None:
 
 
 def _reject_unless_pdf(data: bytes) -> None:
+    leading = _describe_bytes(data)
+    if leading is not None and not data.startswith(b"%PDF-"):
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                f"That file is named .pdf but its contents are {leading}. "
+                "Upload the original PDF."
+            ),
+        )
+
     if b"%PDF-" in data[:1024]:
         return
 
