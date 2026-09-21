@@ -9,7 +9,7 @@ var SupportWidget=function(oe){"use strict";const dt=["light","dark"],V={width:4
 <p>${Et}${t}</p>
 <button type="button" class="sa-fin-privacy-x" title="Dismiss" aria-label="Dismiss">${q.close}</button>
 </div>
-`}const Ae="Continue the conversation";function ce(e){return e.showSuggestions?e.suggestions:[]}const Ct="I'm sorry, I couldn't generate a response. Please try again.";function F(e){return e.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}function At(e){return e.length===0?"":`
+`}const Ae="Continue the conversation";function ce(e){return e.showSuggestions?e.suggestions:[]}const Ct="I'm sorry, I couldn't generate a response. Please try again.";function F(e){return e.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}function At(e){return e.length===0?"":`
 <div class="sa-sb-suggestions" role="list">
 ${e.map(t=>`<button type="button" class="sa-sb-suggestion" role="listitem">${F(t)}</button>`).join("")}
 </div>
