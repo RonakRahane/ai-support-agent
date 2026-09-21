@@ -1,0 +1,73 @@
+// Copied from DEFAULT_PLANS in apps/api/app/core/billing/plans.py; update both together.
+// "Answer details" is how long traces are kept; the chats themselves stay.
+
+export const PLANS = [
+  {
+    name: "Free",
+    price: "$0",
+    credits: "75 credits a month",
+    stores: "No Shopify store",
+    items: [
+      "1 agent",
+      "10 sources",
+      "50 MB of storage",
+      "25 website pages",
+      "1 website",
+      "Answer details kept 7 days",
+      "“Powered by Questo” on the chat",
+    ],
+    cta: "Start free",
+    featured: false,
+  },
+  {
+    name: "Starter",
+    price: "$9",
+    credits: "600 credits a month",
+    stores: "1 Shopify store",
+    items: [
+      "1 agent",
+      "100 sources",
+      "500 MB of storage",
+      "150 website pages",
+      "2 websites",
+      "Answer details kept 30 days",
+      "Learns from your team",
+    ],
+    cta: "Choose Starter",
+    featured: true,
+  },
+  {
+    name: "Growth",
+    price: "$29",
+    credits: "2,000 credits a month",
+    stores: "2 Shopify stores",
+    items: [
+      "3 agents",
+      "500 sources",
+      "2 GB of storage",
+      "500 website pages",
+      "5 websites",
+      "Answer details kept 60 days",
+      "Learns from your team",
+    ],
+    cta: "Choose Growth",
+    featured: false,
+  },
+  {
+    name: "Pro",
+    price: "$49",
+    credits: "3,400 credits a month",
+    stores: "5 Shopify stores",
+    items: [
+      "10 agents",
+      "2,000 sources",
+      "10 GB of storage",
+      "1,500 website pages",
+      "20 websites",
+      "Answer details kept 90 days",
+      "Learns from your team",
+    ],
+    cta: "Choose Pro",
+    featured: false,
+  },
+];
