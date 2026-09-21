@@ -32,6 +32,8 @@ class LimitSettings(BaseModel):
 
     RATE_LIMIT_ENABLED: bool = True
 
+    RATE_LIMIT_LOCAL_FALLBACK: bool = True
+
     RATE_LIMIT_CHAT_SESSION_BURST: int = 8
     RATE_LIMIT_CHAT_SESSION_PER_MINUTE: float = 4.0
     RATE_LIMIT_CHAT_IP_BURST: int = 20

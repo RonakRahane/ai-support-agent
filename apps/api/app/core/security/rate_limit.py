@@ -171,6 +171,36 @@ def _alarm(exc: Exception) -> None:
         )
 
 
+_LOCAL_STATE: dict[str, tuple[float, float]] = {}
+_LOCAL_MAX_KEYS = 50_000
+
+
+def _consume_local(key: str, limit: tuple[int, float], cost: int, now: float | None = None) -> tuple[bool, int]:
+    burst, per_minute = limit
+    refill_per_second = per_minute / 60.0
+    now = time.monotonic() if now is None else now
+
+    tokens, last = _LOCAL_STATE.get(key, (float(burst), now))
+    elapsed = now - last
+    if elapsed > 0:
+        tokens = min(float(burst), tokens + elapsed * refill_per_second)
+
+    if tokens >= cost:
+        tokens -= cost
+        allowed, retry_after = True, 0
+    else:
+        allowed = False
+        retry_after = math.ceil((cost - tokens) / refill_per_second) if refill_per_second > 0 else 1
+
+    _LOCAL_STATE[key] = (tokens, now)
+
+    if len(_LOCAL_STATE) > _LOCAL_MAX_KEYS:
+        for stale in sorted(_LOCAL_STATE, key=lambda k: _LOCAL_STATE[k][1])[: _LOCAL_MAX_KEYS // 2]:
+            _LOCAL_STATE.pop(stale, None)
+
+    return allowed, retry_after
+
+
 async def _consume(key: str, limit: tuple[int, float], cost: int) -> tuple[bool, int]:
     burst, per_minute = limit
     raw = await get_breaker("rate_limit_redis").call(
@@ -193,33 +223,43 @@ async def check(
     buckets: Sequence[Bucket],
     cost: int = 1,
 ) -> Decision:
-    """Fails open if Redis is down: this caps spend, not access; origin and signature checks still hold."""
+    """When Redis is down, falls back to a per-process ceiling (RATE_LIMIT_LOCAL_FALLBACK) so paid
+    endpoints are capped, not unmetered; origin and signature checks still hold either way."""
     global _last_fail_open
-    if not get_settings().RATE_LIMIT_ENABLED:
+    settings = get_settings()
+    if not settings.RATE_LIMIT_ENABLED:
         return Decision(allowed=True)
 
+    degraded = False
     for bucket in buckets:
+        key = bucket_key(endpoint_class, bucket)
         try:
-            allowed, retry_after = await _consume(bucket_key(endpoint_class, bucket), bucket.limit, cost)
-        except Exception as exc:  # noqa: BLE001 - see the fail-open note above
+            allowed, retry_after = await _consume(key, bucket.limit, cost)
+        except Exception as exc:  # noqa: BLE001
             _stats["degraded"] += 1
             _last_fail_open = time.monotonic()
             _alarm(exc)
-            return Decision(allowed=True, degraded=True)
+            degraded = True
+            if not settings.RATE_LIMIT_LOCAL_FALLBACK:
+                continue
+            allowed, retry_after = _consume_local(key, bucket.limit, cost)
 
         if not allowed:
             _stats["limited"] += 1
             logger.info(
-                "Rate limited on %s/%s (%s).", endpoint_class, bucket.dimension, bucket.identity
+                "Rate limited on %s/%s (%s)%s.",
+                endpoint_class, bucket.dimension, bucket.identity,
+                " via the local fallback" if degraded else "",
             )
             return Decision(
                 allowed=False,
                 dimension=bucket.dimension,
                 retry_after_seconds=max(1, retry_after),
+                degraded=degraded,
             )
 
     _stats["allowed"] += 1
-    return Decision(allowed=True)
+    return Decision(allowed=True, degraded=degraded)
 
 
 async def enforce(
