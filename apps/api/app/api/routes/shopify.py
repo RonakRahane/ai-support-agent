@@ -237,7 +237,7 @@ async def complete_install(
             pending.user_id, user.id, pending.shop,
         )
         raise HTTPException(
-            status_code=403, detail="This install was started from a different account."
+            status_code=404, detail="This install link expired. Connect the store again."
         )
 
     service = ShopifyConnectionService(db)

@@ -20,7 +20,8 @@ from app.core.security.origins import _matches, normalise_origin, registered_ori
 logger = logging.getLogger(__name__)
 
 
-SESSION_TTL_SECONDS = 1800
+def session_ttl_seconds() -> int:
+    return get_settings().WIDGET_SESSION_TTL_SECONDS
 
 SESSION_TOKEN_VERSION = "w1"
 
@@ -115,12 +116,13 @@ def issue_session(
     agent, origin: str, *, by_key: bool = True, visitor_id: str | None = None,
 ) -> tuple[str, int]:
     now = int(time.time())
+    ttl = session_ttl_seconds()
     payload = {
         "aid": agent.id,
         "org": origin,
         "sid": secrets.token_urlsafe(12),
         "iat": now,
-        "exp": now + SESSION_TTL_SECONDS,
+        "exp": now + ttl,
     }
     fingerprint = key_fingerprint(getattr(agent, "public_key", None)) if by_key else None
     if fingerprint:
@@ -129,7 +131,7 @@ def issue_session(
     if visitor:
         payload["vid"] = visitor
     encoded = _b64(json.dumps(payload, separators=(",", ":"), sort_keys=True).encode())
-    return f"{SESSION_TOKEN_VERSION}.{encoded}.{_sign(encoded)}", SESSION_TTL_SECONDS
+    return f"{SESSION_TOKEN_VERSION}.{encoded}.{_sign(encoded)}", ttl
 
 
 PUBLIC_KEY_PREFIX = "wk_"
