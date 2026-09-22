@@ -8,6 +8,8 @@ import { Input, Select } from '@repo/ui/field';
 import { MODEL_TIERS, tierLabel } from '../agents/models';
 import { errorMessage, type LLMModelAdmin } from '../../lib/api';
 import { parsePrice, priceText } from './modelPrice';
+import { PlanChecklist } from './ModelPlanAccess';
+import type { PlanChoice } from './planAccess';
 
 export type NewModel = Omit<LLMModelAdmin, 'id' | 'created_at' | 'updated_at'>;
 
@@ -26,6 +28,7 @@ export const BLANK: NewModel = {
     sort_order: 0,
     tier: 'basic',
     credits_per_message: 2,
+    allowed_plans: null,
 };
 
 const PROVIDERS = ['openrouter', 'openai', 'anthropic', 'gemini', 'ollama']
@@ -53,8 +56,9 @@ export function modelChanges(draft: NewModel): Partial<NewModel> {
     return without(draft, ['model_id']);
 }
 
-export function ModelDialog({ model, onClose, onSave }: {
+export function ModelDialog({ model, choices, onClose, onSave }: {
     model?: LLMModelAdmin;
+    choices: PlanChoice[];
     onClose: () => void;
     onSave: (draft: NewModel) => Promise<void>;
 }) {
@@ -107,6 +111,9 @@ export function ModelDialog({ model, onClose, onSave }: {
                 </div>
                 <form onSubmit={submit} className="px-6 py-5 space-y-4">
                     <ModelFields draft={draft} set={set} prices={prices} setPrices={setPrices} editing={editing} />
+                    {choices.length > 0 && (
+                        <PlanChecklist allowed={draft.allowed_plans} choices={choices} onChange={(allowed_plans) => set({ allowed_plans })} />
+                    )}
                     {error && <p className="text-[12px] text-danger">{error}</p>}
                     <div className="pt-4 flex items-center justify-end gap-2 border-t border-ghost">
                         <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>

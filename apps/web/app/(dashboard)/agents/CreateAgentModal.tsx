@@ -6,7 +6,7 @@ import { Button } from '@repo/ui/button';
 import { Dialog } from '@repo/ui/dialog';
 import { Input, Select, Textarea } from '@repo/ui/field';
 import { errorMessage, type AvailableModel } from '../../lib/api';
-import { modelCostNote, modelOptionLabel } from '../../features/agents/models';
+import { modelCostNote, modelOptionLabel, planDefaultModel } from '../../features/agents/models';
 import { useAuth } from '@clerk/nextjs';
 import { useApi } from '../../lib/useApi';
 
@@ -26,8 +26,7 @@ function useAvailableModels(open: boolean, onDefault: (modelId: string) => void)
             .then((list) => {
                 if (!active) return;
                 setModels(list);
-                const fallback = list.find((m) => m.is_default);
-                onDefault(fallback?.model_id || list[0]?.model_id || '');
+                onDefault(planDefaultModel(list)?.model_id || '');
             })
             .catch(() => {
                 if (!active) return;
@@ -135,8 +134,8 @@ function ModelSelect({ open, value, onChange }: { open: boolean; value: string; 
             ? [{ value: '', label: 'Could not load the models — the default will be used', disabled: true }]
             : models.length === 0
             ? [{ value: '', label: 'No models available', disabled: true }]
-            : models.map((m) => ({ value: m.model_id, label: modelOptionLabel(m) }));
-    const chosen = models.find((m) => m.model_id === value) ?? models.find((m) => m.is_default);
+            : models.map((m) => ({ value: m.model_id, label: modelOptionLabel(m), disabled: m.locked }));
+    const chosen = models.find((m) => m.model_id === value) ?? planDefaultModel(models);
 
     return (
         <Select

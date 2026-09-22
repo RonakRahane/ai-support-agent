@@ -60,8 +60,8 @@ const SIDE_EFFECTS: Record<string, readonly string[]> = {
     '/api/v1/conversations': [
         '/api/v1/analytics', '/api/v1/traces', '/api/v1/inbox', '/api/v1/agents', '/api/v1/credits',
     ],
-    // A plan change grants or removes credits.
-    '/api/v1/billing': ['/api/v1/credits'],
+    // A plan change grants or removes credits, and moves agents off models the new plan does not include.
+    '/api/v1/billing': ['/api/v1/credits', '/api/v1/agents'],
     '/api/v1/documents': ['/api/v1/qa', '/api/v1/gaps'],
     // A ticket write moves its chat's status in the conversation lists.
     '/api/v1/inbox': ['/api/v1/analytics'],

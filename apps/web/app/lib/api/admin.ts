@@ -67,6 +67,8 @@ export interface LLMModelAdmin {
     sort_order: number;
     tier: 'basic' | 'pro';
     credits_per_message: number;
+    // Plan slugs that may use the model; null is every plan.
+    allowed_plans: string[] | null;
     created_at: string | null;
     updated_at: string | null;
 }

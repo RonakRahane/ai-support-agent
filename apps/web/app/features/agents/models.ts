@@ -11,6 +11,8 @@ export interface PricedModel {
     tier: string;
     credits_per_message: number;
     is_default?: boolean;
+    locked?: boolean;
+    available_on?: string[];
 }
 
 export function tierLabel(tier: string | null | undefined): string {
@@ -25,7 +27,19 @@ export function creditsPerMessage(credits: number): string {
 export function modelOptionLabel(model: PricedModel): string {
     const parts = [model.display_name, tierLabel(model.tier), creditsPerMessage(model.credits_per_message)];
     if (model.is_default) parts.push('default');
+    if (model.locked) parts.push(plansNote(model.available_on));
     return parts.join(' · ');
+}
+
+export function plansNote(plans: string[] | undefined): string {
+    return plans?.length ? `upgrade to ${plans.join(' or ')}` : 'not on your plan';
+}
+
+// The model a new agent starts on, and the one an agent moves to when its plan loses its model: mirrors
+// first_model_for_plan in apps/api billing/model_access.py.
+export function planDefaultModel<T extends PricedModel>(models: T[]): T | undefined {
+    const open = models.filter((m) => !m.locked);
+    return open.find((m) => m.is_default) ?? open[0] ?? models.find((m) => m.is_default) ?? models[0];
 }
 
 export function modelCostNote(model: PricedModel | undefined): string {

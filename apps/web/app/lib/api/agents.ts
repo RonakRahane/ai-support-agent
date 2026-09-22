@@ -36,6 +36,9 @@ export interface AvailableModel {
     is_default: boolean;
     tier: 'basic' | 'pro';
     credits_per_message: number;
+    // The account's plan may not use it: listed so the merchant sees what an upgrade adds, never selectable.
+    locked: boolean;
+    available_on: string[];
 }
 
 export function createAgentsApi(getToken: TokenGetter) {

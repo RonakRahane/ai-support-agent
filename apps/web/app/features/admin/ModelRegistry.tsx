@@ -11,11 +11,15 @@ import { ModelDialog, modelChanges } from './AddModelDialog';
 import { priceText } from './modelPrice';
 import { creditsPerMessage, tierLabel } from '../agents/models';
 import { useApi } from '../../lib/useApi';
+import { ModelAccessSection } from './ModelPlanAccess';
+import { planChoices, type PlanChoice } from './planAccess';
 
 function useRegistry() {
     const api = useApi();
 
     const [models, setModels] = useState<LLMModelAdmin[] | null>(null);
+    // null when the plans could not be read: the models still list, but access cannot be edited.
+    const [choices, setChoices] = useState<PlanChoice[] | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [busyId, setBusyId] = useState<string | null>(null);
@@ -24,7 +28,9 @@ function useRegistry() {
         setLoading(true);
         setError(null);
         try {
-            setModels(await api.listAdminModels());
+            const [list, plans] = await Promise.all([api.listAdminModels(), api.listAdminPlans().catch(() => null)]);
+            setModels(list);
+            setChoices(plans ? planChoices(plans.plans) : null);
         } catch (err) {
             setError(errorMessage(err));
             setModels(null);
@@ -48,11 +54,11 @@ function useRegistry() {
         }
     }, [load]);
 
-    return { api, models, loading, error, busyId, load, mutate };
+    return { api, models, choices, loading, error, busyId, load, mutate };
 }
 
 export function ModelRegistry() {
-    const { api, models, loading, error, busyId, load, mutate } = useRegistry();
+    const { api, models, choices, loading, error, busyId, load, mutate } = useRegistry();
     const [confirmId, setConfirmId] = useState<string | null>(null);
     const [adding, setAdding] = useState(false);
     const [editing, setEditing] = useState<LLMModelAdmin | null>(null);
@@ -95,8 +101,19 @@ export function ModelRegistry() {
                 </ul>
             )}
 
+            {models.length > 0 && (
+                <ModelAccessSection
+                    models={models}
+                    choices={choices}
+                    busyId={busyId}
+                    onRetry={() => void load()}
+                    onChange={(model, allowed) => void mutate(model.id, async () => { await api.updateAdminModel(model.id, { allowed_plans: allowed }); })}
+                />
+            )}
+
             {adding && (
                 <ModelDialog
+                    choices={choices ?? []}
                     onClose={() => setAdding(false)}
                     onSave={async (draft) => {
                         await api.createAdminModel(draft);
@@ -108,6 +125,7 @@ export function ModelRegistry() {
             {editing && (
                 <ModelDialog
                     model={editing}
+                    choices={choices ?? []}
                     onClose={() => setEditing(null)}
                     onSave={async (draft) => {
                         await api.updateAdminModel(editing.id, modelChanges(draft));
