@@ -148,6 +148,13 @@ body {
   line-height: 1.04;
 }
 
+/* On phones each designed line of a d0 heading stays on one row instead of breaking into three. */
+@media (max-width: 639px) {
+  .d0 {
+    font-size: min(2.75rem, 10.2vw);
+  }
+}
+
 .d1 {
   font-size: clamp(2.25rem, 4.4vw, 3.55rem);
   letter-spacing: -0.032em;
@@ -178,6 +185,7 @@ body {
   font-size: 17.5px;
   line-height: 1.55;
   letter-spacing: -0.008em;
+  text-wrap: pretty;
 }
 
 .copy {
@@ -220,6 +228,7 @@ body {
 p,
 li {
   letter-spacing: -0.005em;
+  text-wrap: pretty;
 }
 
 .eyebrow {
@@ -1275,6 +1284,33 @@ html:not(.intro-go) .intro-name {
   animation-play-state: paused;
 }
 
+/* The Q is an svg, which the text shine cannot reach: it gets the same unlit, white, ink pass,
+   at the moment the sweep crosses its slot (25% of the word). */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .intro-name .q-letter {
+    color: var(--intro-unlit);
+    animation: introQ 660ms linear 800ms forwards;
+  }
+}
+
+html:not(.intro-go) .intro-name .q-letter {
+  animation-play-state: paused;
+}
+
+@keyframes introQ {
+  0%,
+  28% {
+    color: var(--intro-unlit);
+  }
+  36% {
+    color: #fff;
+  }
+  44%,
+  100% {
+    color: var(--color-panel-ink);
+  }
+}
+
 @keyframes introShine {
   to {
     background-position: 0 0;
@@ -1286,19 +1322,19 @@ html:not(.intro-go) .intro-name {
     width: 0%;
   }
   16.66% {
-    width: 22.94%;
+    width: 25.13%;
   }
   33.33% {
-    width: 44.47%;
+    width: 42.17%;
   }
   50% {
-    width: 60.22%;
+    width: 58.62%;
   }
   66.66% {
-    width: 75.13%;
+    width: 74.13%;
   }
   83.33% {
-    width: 83.29%;
+    width: 82.63%;
   }
   100% {
     width: 100%;

@@ -16,7 +16,7 @@ export function Hero() {
             </div>
           </Reveal>
 
-          <Reveal delay={80} as="h1" className="display-xl">
+          <Reveal delay={80} as="h1" className="display-xl mt-[var(--gap-label)]">
             <Line>Support AI that</Line>
             <Line i={1}>refuses to guess.</Line>
           </Reveal>
@@ -47,13 +47,13 @@ export function Hero() {
       </div>
 
       <div className="shell">
-        <div className="grid grid-cols-1 gap-y-5 py-9 md:grid-cols-12 md:gap-x-[var(--gutter)] md:py-11">
-          <p className="copy text-ink md:col-span-5">
+        <div className="grid grid-cols-1 gap-y-5 py-9 text-center md:grid-cols-12 md:gap-x-[var(--gutter)] md:py-11 md:text-left">
+          <p className="mx-auto max-w-[44ch] copy text-ink md:col-span-5 md:mx-0 md:max-w-none">
             Everything in this example answer was checked before it was sent. The
             waterproof rating came from the store&rsquo;s product guide. The
             stock came live from Shopify.
           </p>
-          <p className="max-w-[52ch] copy text-ink-70 md:col-span-5 md:col-start-8">
+          <p className="mx-auto max-w-[44ch] copy text-ink-70 md:col-span-5 md:col-start-8 md:mx-0 md:max-w-[52ch]">
             Nothing was guessed. Open the steps and the sources to see for
             yourself.
           </p>
