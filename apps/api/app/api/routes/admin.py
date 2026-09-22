@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies.auth import User, require_admin
 from app.core.billing import pricing
+from app.core.billing.plans import plan_catalogue
 from app.core.llm.availability import is_permanent_failure, probe_models
 from app.core.security import rate_limit, rate_limit_http
 from app.db.base import get_db
@@ -46,6 +47,8 @@ class ModelCreateRequest(BaseModel):
     sort_order: int = 0
     tier: ModelTier = "basic"
     credits_per_message: int = Field(default=2, ge=0, le=MAX_CREDITS_PER_MESSAGE)
+    # Plan slugs that may use the model; null is every plan, including plans added later.
+    allowed_plans: list[str] | None = None
 
 
 class ModelUpdateRequest(BaseModel):
@@ -59,6 +62,7 @@ class ModelUpdateRequest(BaseModel):
     sort_order: int | None = None
     tier: ModelTier | None = None
     credits_per_message: int | None = Field(default=None, ge=0, le=MAX_CREDITS_PER_MESSAGE)
+    allowed_plans: list[str] | None = None
 
 
 # Columns that cannot be NULL: an explicit null in an update means "leave it", not a refused write.
@@ -86,9 +90,28 @@ def _model_dict(model: LLMModel) -> dict:
         "sort_order": model.sort_order,
         "tier": model.tier,
         "credits_per_message": model.credits_per_message,
+        "allowed_plans": model.allowed_plans,
         "created_at": model.created_at.isoformat() if model.created_at else None,
         "updated_at": model.updated_at.isoformat() if model.updated_at else None,
     }
+
+async def _checked_plans(db: AsyncSession, slugs: list[str] | None) -> list[str] | None:
+    """Refuses an empty checklist and a slug that names no plan; null stays null, every plan."""
+    if slugs is None:
+        return None
+    chosen = list(dict.fromkeys(slug.strip() for slug in slugs if slug.strip()))
+    if not chosen:
+        raise HTTPException(
+            status_code=422,
+            detail="Tick at least one plan. To take the model away from everyone, disable it instead.",
+        )
+    # Retired plans count: their subscribers keep the models they were given.
+    known = {slug for slug, _ in (await db.execute(plan_catalogue(on_sale_only=False))).all()}
+    unknown = [slug for slug in chosen if slug not in known]
+    if unknown:
+        raise HTTPException(status_code=422, detail=f"No plan is called {', '.join(map(repr, unknown))}.")
+    return chosen
+
 
 @router.get("/credit-prices")
 async def list_credit_prices(
@@ -142,6 +165,7 @@ async def create_model(
     )
     if existing.scalar_one_or_none():
         raise HTTPException(status_code=409, detail=f"Model '{body.model_id}' already exists")
+    allowed_plans = await _checked_plans(db, body.allowed_plans)
 
     if body.is_default:
         await db.execute(
@@ -160,6 +184,7 @@ async def create_model(
         sort_order=body.sort_order,
         tier=body.tier,
         credits_per_message=body.credits_per_message,
+        allowed_plans=allowed_plans,
     )
     db.add(model)
     await db.commit()
@@ -193,6 +218,8 @@ async def update_model(
         )
 
     update_fields = body.model_dump(exclude_unset=True)
+    if "allowed_plans" in update_fields:
+        update_fields["allowed_plans"] = await _checked_plans(db, update_fields["allowed_plans"])
     for field, value in update_fields.items():
         if value is None and field in _REQUIRED_MODEL_FIELDS:
             continue

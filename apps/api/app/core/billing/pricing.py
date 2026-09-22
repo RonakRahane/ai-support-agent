@@ -45,10 +45,22 @@ class MessagePrice:
 
 
 @dataclass(frozen=True)
+class RegisteredModel:
+    """A registry row as model access needs it; allowed_plans None is every plan."""
+    model_id: str
+    display_name: str
+    enabled: bool
+    is_default: bool
+    allowed_plans: frozenset[str] | None
+
+
+@dataclass(frozen=True)
 class _Registry:
     prices: dict[str, MessagePrice]
     default: MessagePrice | None
     loaded_at: float
+    # In the order the model pickers list them.
+    models: tuple[RegisteredModel, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -75,6 +87,7 @@ def _fresh(cached: _Registry | _Operations | None) -> bool:
 _REGISTRY_COLUMNS = (
     LLMModel.model_id, LLMModel.tier, LLMModel.credits_per_message,
     LLMModel.input_cost_per_1m, LLMModel.output_cost_per_1m, LLMModel.is_default,
+    LLMModel.display_name, LLMModel.is_enabled, LLMModel.sort_order, LLMModel.allowed_plans,
 )
 
 
@@ -117,8 +130,29 @@ def _store_registry(rows) -> _Registry:
         prices[row.model_id] = price
         if row.is_default:
             default = price
-    _registry = _Registry(prices=prices, default=default, loaded_at=time.monotonic())
+    _registry = _Registry(
+        prices=prices, default=default, loaded_at=time.monotonic(), models=_registered(rows),
+    )
     return _registry
+
+
+def _registered(rows) -> tuple[RegisteredModel, ...]:
+    ordered = sorted(rows, key=lambda row: (row.sort_order or 0, row.display_name or row.model_id))
+    return tuple(
+        RegisteredModel(
+            model_id=row.model_id,
+            display_name=row.display_name or row.model_id,
+            enabled=row.is_enabled is not False,
+            is_default=bool(row.is_default),
+            allowed_plans=None if row.allowed_plans is None else frozenset(row.allowed_plans),
+        )
+        for row in ordered
+    )
+
+
+async def registered_models(db: AsyncSession) -> tuple[RegisteredModel, ...]:
+    """Every registry row, cached like the prices; raises when the registry cannot be read."""
+    return (await _registry_of(db)).models
 
 
 def _rate(value: object, fallback: float) -> float:
@@ -153,11 +187,16 @@ async def message_price(db: AsyncSession, model: str | None) -> MessagePrice:
 
 
 async def agent_message_price(db: AsyncSession, *, user_id: str, agent_id: str) -> MessagePrice:
-    """The price of a message on this agent's current model, for estimates made before a run."""
+    """The price of a message on the model this agent will answer on, for estimates made before a run:
+    its own model, or its plan's default when the plan may not use it (as preflight decides)."""
     from app.core.agent.tuning import load_agent_tuning
+    from app.core.billing import model_access
+    from app.core.billing.limits import plan_slug_for
 
     tuning = await load_agent_tuning(db, user_id=user_id, agent_id=agent_id)
-    return await message_price(db, tuning.model)
+    plan_slug = await plan_slug_for(db, user_id)
+    replacement = await model_access.replacement_model(db, tuning.model, plan_slug) if plan_slug else None
+    return await message_price(db, replacement or tuning.model)
 
 
 async def read_operation_prices(db: AsyncSession) -> dict[str, Decimal]:

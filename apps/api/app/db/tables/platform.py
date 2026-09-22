@@ -9,7 +9,7 @@ from sqlalchemy import (
     String,
     Text,
 )
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import JSONB, UUID
 
 from app.core.time import utc_now
 from app.db.base import Base
@@ -32,6 +32,8 @@ class LLMModel(Base):
     # Set by the platform admin: the label merchants see and the credits one answered message on this model costs.
     tier = Column(String(10), nullable=False, default="basic", server_default="basic")
     credits_per_message = Column(Integer, nullable=False, default=2, server_default="2")
+    # Plan slugs that may answer on this model; NULL is every plan. The internal plan is never refused.
+    allowed_plans = Column(JSONB(none_as_null=True))
     created_at = Column(TIMESTAMPTZ, nullable=False, default=utc_now)
     updated_at = Column(TIMESTAMPTZ, default=utc_now, onupdate=utc_now)
 

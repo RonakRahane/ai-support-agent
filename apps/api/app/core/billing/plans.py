@@ -236,19 +236,26 @@ def is_within_limit(used: int, limit: int) -> bool:
     return used < limit
 
 
-async def plan_slugs_on_sale(db: AsyncSession) -> list[str]:
+def plan_catalogue(*, on_sale_only: bool = True):
+    """Subscription plans (never packs) as (slug, name), in price order."""
+    statement = select(Plan.slug, Plan.name).where(Plan.kind == "plan")
+    if on_sale_only:
+        statement = statement.where(Plan.is_active.is_(True))
+    return statement.order_by(Plan.sort_order.nulls_last(), Plan.price_usd_month)
+
+
+async def plan_names_on_sale(db: AsyncSession) -> dict[str, str]:
+    """Slug to name, in price order; the built-in tiers when the catalogue is empty or cannot be read."""
     try:
-        rows = (
-            await db.execute(
-                select(Plan.slug)
-                .where(Plan.kind == "plan", Plan.is_active.is_(True))
-                .order_by(Plan.sort_order.nulls_last(), Plan.price_usd_month)
-            )
-        ).scalars().all()
+        rows = (await db.execute(plan_catalogue())).all()
     except Exception:  # noqa: BLE001 — the pre-seed case
         logger.warning("Could not read the plan catalogue; using the built-in tiers.", exc_info=True)
-        return [plan.slug for plan in DEFAULT_PLANS]
-    return list(rows) or [plan.slug for plan in DEFAULT_PLANS]
+        rows = []
+    return {slug: name for slug, name in rows} or {plan.slug: plan.name for plan in DEFAULT_PLANS}
+
+
+async def plan_slugs_on_sale(db: AsyncSession) -> list[str]:
+    return list(await plan_names_on_sale(db))
 
 
 async def seed_default_plans(db: AsyncSession) -> int:
