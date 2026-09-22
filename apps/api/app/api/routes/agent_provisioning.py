@@ -1,32 +1,25 @@
 import logging
 import uuid
 
-from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.account import known_users
-from app.core.billing.limits import require_room_for_agent
-from app.db.models import Agent, LLMModel
+from app.core.billing import model_access, pricing
+from app.core.billing.limits import plan_slug_for, require_room_for_agent
+from app.db.models import Agent
 from app.db.models import User as UserModel
 
 logger = logging.getLogger(__name__)
 
 
-async def _default_model(db: AsyncSession) -> str:
-    chosen = await db.scalar(
-        select(LLMModel.model_id)
-        .where(LLMModel.is_enabled.is_(True), LLMModel.is_default.is_(True))
-        .limit(1)
-    )
-    if chosen:
-        return chosen
-    chosen = await db.scalar(
-        select(LLMModel.model_id)
-        .where(LLMModel.is_enabled.is_(True))
-        .order_by(LLMModel.sort_order, LLMModel.display_name)
-        .limit(1)
-    )
+async def _default_model(db: AsyncSession, plan_slug: str | None = None) -> str:
+    """The default model when the plan may use it, else the first enabled model it may; None is any plan."""
+    try:
+        chosen = model_access.first_model_for_plan(await pricing.registered_models(db), plan_slug)
+    except Exception:
+        logger.exception("Could not read the model registry for a new agent's model.")
+        chosen = None
     return chosen or "gpt-4o"
 
 
@@ -70,7 +63,7 @@ async def ensure_default_agent(db: AsyncSession, user_id: str) -> Agent:
         user_id=user_id,
         name="Support Agent",
         description="Answers customer questions from your knowledge base.",
-        model=await _default_model(db),
+        model=await _default_model(db, await plan_slug_for(db, user_id)),
         avatar="🤖",
         is_active=True,
         config={},

@@ -22,6 +22,8 @@ class AgentState(TypedDict, total=False):
     agent_snapshot: dict
     # The answering model and its credits per message, priced once at preflight.
     message_price: dict
+    # Set by preflight only when the account's plan may not use the agent's model: the model to answer on instead.
+    answer_model: str
     source: str
     agent_id: str
     visitor_id: str

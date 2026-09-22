@@ -23,6 +23,13 @@ async def plan_for(db: AsyncSession, user_id: str) -> PlanDefinition | None:
     return await UsageService(db).get_plan(user_id)
 
 
+async def plan_slug_for(db: AsyncSession, user_id: str) -> str | None:
+    """plan_for's slug in one read: None when billing is off, so no plan limit applies."""
+    if not get_settings().BILLING_ENABLED:
+        return None
+    return await UsageService(db).get_plan_slug(user_id)
+
+
 async def self_improvement_allowed(db: AsyncSession, user_id: str) -> bool:
     """Fails open when the plan cannot be read: a billing read must not stop the improvement loop."""
     if not get_settings().BILLING_ENABLED:

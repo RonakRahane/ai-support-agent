@@ -9,7 +9,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.dependencies.auth import verify_token, User, require_workspace_admin
 from app.api.dependencies.ownership import owned_agent as _owned_agent, owned_agent_id
 from app.db.base import get_db
-from app.core.billing.limits import require_room_for_agent
+from app.core.billing import model_access
+from app.core.billing.limits import plan_slug_for, require_room_for_agent
+from app.core.billing.plans import plan_names_on_sale
 from app.core.agent.guardrails import normalise as normalise_guardrails
 from app.core.agent.tuning import (
     ESCALATION_THRESHOLD_MAX,
@@ -36,6 +38,8 @@ async def list_available_models(
         .order_by(LLMModel.sort_order, LLMModel.display_name)
     )
     models = result.scalars().all()
+    plan_slug = await plan_slug_for(db, user.id)
+    names = await plan_names_on_sale(db) if plan_slug is not None else {}
     return [
         {
             "model_id": m.model_id,
@@ -44,12 +48,15 @@ async def list_available_models(
             "is_default": m.is_default,
             "tier": m.tier,
             "credits_per_message": m.credits_per_message,
+            # Shown but not selectable, so the merchant sees what an upgrade adds.
+            "locked": plan_slug is not None and not model_access.plan_may_use(m.allowed_plans, plan_slug),
+            "available_on": model_access.available_on(m.allowed_plans, names),
         }
         for m in models
     ]
 
 
-async def _selectable_model(db: AsyncSession, requested: str) -> str:
+async def _selectable_model(db: AsyncSession, requested: str, plan_slug: str | None) -> str:
     row = (
         await db.execute(select(LLMModel).where(LLMModel.model_id == requested))
     ).scalar_one_or_none()
@@ -70,6 +77,9 @@ async def _selectable_model(db: AsyncSession, requested: str) -> str:
                 "and can no longer be selected."
             ),
         )
+    if plan_slug is not None and not model_access.plan_may_use(row.allowed_plans, plan_slug):
+        plans = model_access.available_on(row.allowed_plans, await plan_names_on_sale(db))
+        raise HTTPException(status_code=402, detail=model_access.upgrade_message(row.display_name, plans))
     return row.model_id
 
 
@@ -161,10 +171,11 @@ async def create_agent(
     await _ensure_user_exists(db, current_user.id)
     await require_room_for_agent(db, current_user.id)
 
+    plan_slug = await plan_slug_for(db, current_user.id)
     model = (
-        await _selectable_model(db, req.model)
+        await _selectable_model(db, req.model, plan_slug)
         if "model" in req.model_fields_set
-        else await _default_model(db)
+        else await _default_model(db, plan_slug)
     )
 
     new_id = f"agent_{uuid.uuid4().hex[:12]}"
@@ -217,7 +228,9 @@ async def update_agent(
     if req.system_prompt is not None:
         agent.system_prompt = req.system_prompt
     if req.model is not None and req.model != agent.model:
-        agent.model = await _selectable_model(db, req.model)
+        agent.model = await _selectable_model(
+            db, req.model, await plan_slug_for(db, current_user.id),
+        )
     if req.avatar is not None:
         agent.avatar = req.avatar
     if req.guardrails is not None:

@@ -6,8 +6,10 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.billing import model_access
 from app.core.billing.account_plan import ENTITLED_STATUSES
 from app.core.billing.credits import CreditLedger
+from app.core.billing.limits import plan_slug_for
 from app.core.billing.polar_time import _parse_dt
 from app.core.billing.subscription_plans import _plan_for_event
 from app.core.billing.topups import product_ids_in
@@ -84,6 +86,7 @@ async def apply_subscription_event(
     )
 
     await _grant_plan_allocation(db, user_id)
+    await _reset_models_off_plan(db, user_id)
     return True
 
 
@@ -144,6 +147,24 @@ async def _grant_plan_allocation(db: AsyncSession, user_id: str) -> None:
             "Plan allocation granted on upgrade: user=%s plan=%s credits=%+d",
             user_id, plan.slug, result.entry.amount,
         )
+
+
+async def _reset_models_off_plan(db: AsyncSession, user_id: str) -> None:
+    """A cancelled or changed plan moves its agents off models the new plan may not use, before their next message."""
+    try:
+        async with db.begin_nested():
+            slug = await plan_slug_for(db, user_id)
+            moved = 0 if slug is None else await model_access.reset_agents_off_plan(
+                db, user_id=user_id, plan_slug=slug,
+            )
+    except Exception:
+        logger.exception(
+            "Could not move user %s's agents off models their plan does not include; "
+            "each moves on its next message.", user_id,
+        )
+        return
+    if moved:
+        logger.info("Plan change moved %d agent(s) of user %s to their plan's default model.", moved, user_id)
 
 
 async def _upsert_customer(db: AsyncSession, user_id: str, data: dict) -> None:

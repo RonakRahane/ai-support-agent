@@ -4,6 +4,7 @@ import logging
 from typing import Any
 
 from langchain_core.runnables import RunnableConfig
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
 from app.core.agent.graph_state import NODE_PREFLIGHT, AgentState, _runtime, replaying
@@ -12,8 +13,10 @@ from app.core.agent.handoff_ticket import policy_handoff
 from app.core.agent.nodes import check_policy_node, classify_node
 from app.core.agent.phases import emit_phase
 from app.core.agent.tuning import load_agent_tuning
+from app.core.billing import model_access
 from app.core.billing.metering import is_unbilled
-from app.core.billing.pricing import MessagePrice, message_price
+from app.core.billing.plans import INTERNAL_PLAN_SLUG
+from app.core.billing.pricing import message_price
 from app.core.billing.spend_reads import read_spend_state
 from app.core.billing.usage import FEATURE_CONVERSATIONS
 from app.db.transient import reraise_if_transient
@@ -30,16 +33,53 @@ from app.core.billing.usage import MERCHANT_QUOTA_MESSAGE  # noqa: E402 — besi
 from app.core.billing import ceiling as daily_ceiling  # noqa: E402
 
 
-async def _price_of_this_message(runtime: Any, state: AgentState) -> MessagePrice:
-    """Prices by the model the loop will use: the snapshot's when one was passed, else the agent row's."""
+async def _agent_model(runtime: Any, state: AgentState) -> str | None:
+    """The agent's own model: the snapshot's when one was passed, else the agent row's."""
     snapshot = state.get("agent_snapshot")
     if snapshot is not None:
-        model = snapshot.get("model")
-    else:
-        model = (await load_agent_tuning(
-            runtime._db, user_id=state["user_id"], agent_id=state["agent_id"],
-        )).model
-    return await message_price(runtime._db, model)
+        return snapshot.get("model")
+    return (await load_agent_tuning(
+        runtime._db, user_id=state["user_id"], agent_id=state["agent_id"],
+    )).model
+
+
+async def _model_off_plan(runtime: Any, state: AgentState, account, model: str | None) -> dict | None:
+    """When the account's plan may not use the agent's model: the trace entry for the switch, and the
+    agent's stored model reset to the plan's default, so a downgrade never keeps a model it no longer pays for."""
+    if not get_settings().BILLING_ENABLED:
+        return None
+    try:
+        plan_slug = account.plan.slug if account is not None else await runtime._usage.get_plan_slug(state["user_id"])
+    except Exception as exc:
+        reraise_if_transient(exc)
+        logger.exception("Could not read the plan for %s — not checking its model.", state["user_id"])
+        return None
+    if plan_slug == INTERNAL_PLAN_SLUG:
+        return None
+    replacement = await model_access.replacement_model(runtime._db, model, plan_slug)
+    if replacement is None:
+        return None
+    if not replaying(runtime) and state.get("agent_id") and isinstance(runtime._db, AsyncSession):
+        try:
+            async with runtime._db.begin_nested():
+                await model_access.reset_agent_model(
+                    runtime._db, user_id=state["user_id"], agent_id=state["agent_id"],
+                    disallowed=model, replacement=replacement,
+                )
+        except Exception as exc:
+            reraise_if_transient(exc)
+            logger.exception("Could not store the reset model for agent %s.", state.get("agent_id"))
+    return {
+        "model": replacement,
+        "entry": {
+            "action": "model_reset",
+            "reasoning": (
+                f"The {plan_slug} plan may not use {model or 'the deployment model'}, so this message was "
+                f"answered on {replacement} and the agent was moved to it."
+            ),
+            "output_data": {"from": model, "to": replacement, "plan": plan_slug},
+        },
+    }
 
 
 async def preflight(state: AgentState, config: RunnableConfig) -> dict:
@@ -87,8 +127,13 @@ async def preflight(state: AgentState, config: RunnableConfig) -> dict:
             "trace_entries": entries,
         }
 
+    model = await _agent_model(runtime, state)
+    off_plan = await _model_off_plan(runtime, state, account, model)
+    if off_plan is not None:
+        model = off_plan["model"]
+        entries.append(off_plan["entry"])
     # Priced up front and recorded on the run, so a model switched mid-conversation cannot change this answer's cost.
-    price = await _price_of_this_message(runtime, state)
+    price = await message_price(runtime._db, model)
     # A free improvement check spends no credit, so an empty balance must not refuse it.
     quota = None if is_unbilled() else await runtime._usage.check_quota(
         state["user_id"], FEATURE_CONVERSATIONS, credits=price.credits, account=account,
@@ -168,6 +213,8 @@ async def preflight(state: AgentState, config: RunnableConfig) -> dict:
         "guardrails": work.get("guardrails"),
         "message_price": price.to_state(),
     }
+    if off_plan is not None:
+        update["answer_model"] = off_plan["model"]
     if work.get("keyword_hit"):
         update["keyword_hit"] = work["keyword_hit"]
     if classification_inline is not None:

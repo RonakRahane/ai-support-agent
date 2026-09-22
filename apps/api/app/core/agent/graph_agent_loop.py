@@ -151,7 +151,7 @@ async def agent_loop(state: AgentState, config: RunnableConfig) -> dict:
             agent_id=state["agent_id"],
             learned_guidance=learned_guidance,
             temperature=tuning.temperature,
-            model=tuning.model,
+            model=state.get("answer_model") or tuning.model,
             agent_instructions=agent_instructions,
             seed=seed,
             extra_seeds=[s for s in (product_seed, state.get("order_seed")) if s] or None,
