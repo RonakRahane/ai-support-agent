@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { Label, cx } from "../ui/Primitives";
 import { Field } from "../ui/Field";
 
-// Full class strings, so Tailwind can see every class it has to generate.
 const MD = { 3: "md:col-span-3", 6: "md:col-span-6" } as const;
 const LG = {
   4: "lg:col-span-4",
@@ -62,7 +61,6 @@ export function BentoCard({
         className,
       )}
     >
-      {/* z-[4] keeps the card text and drawing above the tile's grain layers (z 2 and 3). */}
       <div className="relative z-[4] px-5 pt-6 sm:px-7 sm:pt-7">
         <div className="flex items-center justify-between gap-3">
           <Label>{label}</Label>
@@ -81,8 +79,6 @@ export function BentoCard({
   );
 }
 
-// Slate ends dark, so its text is white; clay ends light, so its text is ink.
-// Moss is pale at the edges, so its white text sits on a dark scrim.
 const TEXT_ON = {
   slate: { soft: "text-white/60", title: "text-white", body: "text-white/80", scrim: false },
   clay: { soft: "text-ink-55", title: "text-ink", body: "text-ink-80", scrim: false },

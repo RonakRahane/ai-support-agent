@@ -6,8 +6,6 @@ import { Boundary, SectionRules } from "../ui/Grid";
 import { SIGN_UP_URL } from "../links";
 import { HeroOrb } from "./HeroOrb";
 
-// Top values are measured off the rendered arc (heroTop in the taller hero frame); re-measure if --orb-cap changes.
-// Bubbles must sit clear of the halo, or the page-coloured tail notch shows as a bite.
 const BUBBLES = [
   {
     side: "left" as const,

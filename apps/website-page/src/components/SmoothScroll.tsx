@@ -2,8 +2,6 @@
 
 import { useEffect } from "react";
 
-// Lenis is stopped during the intro, or it would scroll the locked page under the panel.
-
 export function SmoothScroll() {
   useEffect(() => {
     const fine = window.matchMedia("(pointer: fine)").matches;

@@ -1,5 +1,3 @@
-// The navbar and footer are left out because their links only work on the home page.
-
 import Link from "next/link";
 import { Button } from "@/components/ui/Primitives";
 import { Logo } from "@/components/ui/Logo";

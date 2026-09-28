@@ -1,5 +1,3 @@
-// No key means no widget, never another environment's agent.
-
 import { APP_URL } from "../components/links";
 
 const key = (process.env.NEXT_PUBLIC_DEMO_WIDGET_KEY || "").trim();

@@ -1,7 +1,5 @@
 import { cx } from "./Primitives";
 
-// splits are fractions of the content width and must land in a grid gap; they apply at lg only.
-// Drawn at z-index -1 so any solid background inside the section covers the lines.
 export function SectionRules({ splits = [] }: { splits?: number[] }) {
   return (
     <div className="frame hidden lg:block" aria-hidden>

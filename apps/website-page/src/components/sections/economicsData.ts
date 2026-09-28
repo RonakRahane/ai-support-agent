@@ -1,6 +1,3 @@
-// Copied from DEFAULT_PLANS in apps/api/app/core/billing/plans.py; update both together.
-// "Answer details" is how long traces are kept; the chats themselves stay.
-
 export const PLANS = [
   {
     name: "Free",

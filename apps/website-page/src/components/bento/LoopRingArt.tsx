@@ -18,12 +18,10 @@ const STEPS = [
 ];
 const N = STEPS.length;
 
-// Each item runs the same cycle, started (N - s) steps early, so step s lights s steps after the first.
 function phase(s: number): CSSProperties {
   return { ["--n" as string]: N, ["--d" as string]: (N - s) % N };
 }
 
-// Where step s sits on the ring, clockwise from the top, as a share of the ring's box.
 function spot(s: number): CSSProperties {
   const a = (s / N) * 2 * Math.PI;
   return {

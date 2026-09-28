@@ -1,13 +1,11 @@
 import { Roll } from "../ui/Primitives";
 import { BRAND } from "../../lib/brand";
+import { Q_MARK } from "../ui/QMark";
 import { PRIVACY_URL, TERMS_URL } from "../links";
 
-// Inline SVG: a CSS mask-image data URI cannot use the page's webfonts.
-// BOX is the measured glyph box of Archivo 600 at size 1000, tracking -45; re-measure if those change.
+const BOX = { x: 0, y: 122, w: 3327, h: 1088 } as const;
+const Q_SLOT = { x: 45, top: 302, scale: 728.6 / Q_MARK.w, rest: 773.6 } as const;
 
-const BOX = { x: 0, y: 122, w: 3290, h: 1088 } as const;
-
-// Archivo advances about 0.4365em per character; one size cannot work at every width.
 const DESKTOP = { micro: 22, leading: 23 };
 const MOBILE = { micro: 36, leading: 39 };
 
@@ -52,7 +50,6 @@ const QUERIES = [
   "can I speak to a person",
 ];
 
-// No randomness: the server and the client must render identical text.
 function row(seed: number, chars: number) {
   let out = "";
   let i = seed;
@@ -153,8 +150,13 @@ function QueryMark({
             width={BOX.w}
             height={BOX.h}
           >
+            <path
+              transform={`translate(${Q_SLOT.x} ${Q_SLOT.top}) scale(${Q_SLOT.scale})`}
+              d={Q_MARK.d}
+              fill="#fff"
+            />
             <text
-              x="0"
+              x={Q_SLOT.rest}
               y="1000"
               fontFamily="Archivo, sans-serif"
               fontSize="1000"
@@ -162,7 +164,7 @@ function QueryMark({
               letterSpacing="-45"
               fill="#fff"
             >
-              {BRAND}
+              {BRAND.slice(1)}
             </text>
           </mask>
         </defs>

@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { INTRO_KEY } from "./introKey";
 import { BRAND } from "../lib/brand";
+import { QLetter } from "./ui/QMark";
 
 const HOLD = 300;
-// Must match the .intro translate transition in the stylesheet.
 const LIFT = 820;
 const RELEASE = 300;
 
@@ -29,7 +29,6 @@ export function Intro() {
   const name = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    // Check the document too: the hydration pass has the server's answer, which would replay the intro.
     if (skip || shouldSkip()) return;
 
     const root = document.documentElement;
@@ -37,9 +36,7 @@ export function Intro() {
     root.dataset.intro = "playing";
     try {
       sessionStorage.setItem(INTRO_KEY, "1");
-    } catch {
-      // Storage blocked: the intro plays on every visit.
-    }
+    } catch {}
 
     const timers: number[] = [];
     let cancelled = false;
@@ -50,7 +47,6 @@ export function Intro() {
       window.dispatchEvent(new Event("qwesto:intro-done"));
     };
 
-    // Wait on the name's animations: paint timing is sometimes not recorded yet at hydration.
     const anims = name.current?.getAnimations?.() ?? [];
     const done = anims.length
       ? Promise.all(anims.map((a) => a.finished.catch(() => undefined)))
@@ -87,7 +83,8 @@ export function Intro() {
     >
       <div className="intro-mark">
         <span ref={name} className="intro-name">
-          {BRAND}
+          <QLetter tracking={-0.04} />
+          {BRAND.slice(1)}
         </span>
       </div>
     </div>

@@ -5,7 +5,6 @@ import { ChecksArt, DesignArt, OrderArt, SourcesArt } from "./featuresArt";
 import { KnowledgeOrbArt } from "./KnowledgeOrbArt";
 import { SectionHead } from "./SectionHead";
 
-// id "evidence" keeps the footer's "Grounding" link working.
 export function FeaturesBento() {
   return (
     <section id="evidence" className="relative isolate section-open">

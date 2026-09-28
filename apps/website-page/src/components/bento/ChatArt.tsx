@@ -10,7 +10,6 @@ const ANSWER =
   "The carrier marked #1001 as delivered today at 11:04. Parcels marked delivered but missing are covered for 14 days, so if it still hasn’t turned up, our team can open a claim for you.";
 const WORDS = ANSWER.split(" ");
 
-// One loop's timeline in ms; the labels are the widget's real wording.
 const TYPE_START = 400;
 const CHAR_MS = 24;
 const SEND = TYPE_START + QUESTION.length * CHAR_MS + 250;
@@ -33,7 +32,6 @@ const DONE = WORK + 5100;
 const SOURCES = DONE + 350;
 const END = DONE + 5200;
 const FADE = 450;
-// The summary line reads 3.4s, so the working clock is scaled to land on it.
 const SECONDS = 3.4;
 
 const ENTER = "animate-[seqIn_420ms_var(--ease-out-quint)_both]";
@@ -51,7 +49,6 @@ function Chip({ icon, children }: { icon: IconName; children: string }) {
 
 export function ChatArt() {
   const ref = useRef<HTMLDivElement | null>(null);
-  // null is the finished chat; a number is the time into the current loop.
   const [t, setT] = useState<number | null>(null);
 
   useEffect(() => {
@@ -71,7 +68,6 @@ export function ChatArt() {
         start = now;
         elapsed = 0;
       }
-      // About 30 frames a second is plenty for typing and streaming.
       if (now - last > 32) {
         last = now;
         setT(elapsed);
@@ -79,7 +75,6 @@ export function ChatArt() {
       raf = requestAnimationFrame(frame);
     };
 
-    // Starts a little before the card is visible, so the reset to an empty chat happens off screen.
     const io = new IntersectionObserver(
       (entries) => {
         const visible = entries.some((e) => e.isIntersecting);
@@ -107,7 +102,6 @@ export function ChatArt() {
 
   return (
     <div ref={ref} className="grid w-full max-w-[540px]">
-      {/* An invisible copy of the finished chat holds the height, so the live chat grows without moving anything. */}
       <div aria-hidden className="invisible [grid-area:1/1]">
         <Messages now={Infinity} live={false} />
       </div>

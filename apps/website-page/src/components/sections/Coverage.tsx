@@ -36,20 +36,20 @@ export function Coverage() {
     <section aria-label="Question volume" className="section-t pb-[var(--gap-block)]">
       <div className="shell">
         <Reveal>
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-baseline lg:justify-between">
-            <div className="head-label">
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-baseline lg:gap-x-10">
+            <div className="head-label lg:col-start-1 lg:row-start-1">
               <Marker />
               <Label>The queue</Label>
             </div>
-            <p className="max-w-[46ch] copy text-ink-70 lg:text-right">
+            <h2 className="d2 max-w-[26ch] lg:col-span-2 lg:row-start-2">
+              Every one of these arrives at 2am{" "}
+              <span className="quiet">and expects an answer.</span>
+            </h2>
+            <p className="mt-5 max-w-[46ch] copy text-ink-70 lg:col-start-2 lg:row-start-1 lg:mt-0 lg:text-right">
               Most of it is the same few questions, over and over. The rest is
               why you still need people.
             </p>
           </div>
-          <h2 className="d2 max-w-[26ch]">
-            Every one of these arrives at 2am{" "}
-            <span className="quiet">and expects an answer.</span>
-          </h2>
         </Reveal>
       </div>
 
@@ -73,7 +73,6 @@ export function Coverage() {
   );
 }
 
-// The track is drawn twice so the loop restarts without a jump.
 function Row({
   items,
   dur,

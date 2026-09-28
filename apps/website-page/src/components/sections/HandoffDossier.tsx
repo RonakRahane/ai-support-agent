@@ -3,8 +3,6 @@ import { Status } from "../ui/Primitives";
 export function Dossier() {
   return (
     <div className="lift-3 overflow-hidden rounded-[8px] bg-surface">
-      <div className="flex items-center justify-between gap-3 border-b border-[color:var(--color-line)] px-6 py-4">
-        {/* Not head-label: its "+ *" margin rule would push the status chips down. */}
         <div className="flex items-center gap-3">
           <span className="eyebrow text-ink-55">Ticket</span>
           <span className="m2 text-ink-55">ESC-2F19A4</span>

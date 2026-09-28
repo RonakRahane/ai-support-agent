@@ -6,7 +6,6 @@ import { Logo } from "./ui/Logo";
 import { SIGN_IN_URL, SIGN_UP_URL } from "./links";
 import { BRAND } from "../lib/brand";
 
-// "evidence" is the features section and "gate" the setup steps; the footer links use these ids too.
 const LINKS = [
   { label: "Features", href: "#evidence" },
   { label: "How it learns", href: "#learning" },

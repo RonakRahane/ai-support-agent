@@ -1,7 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { cx } from "../ui/Primitives";
 
-// s is when a step appears and e when it gives way (see .seq in the stylesheet).
 export function at(s: number, e?: number): CSSProperties {
   return {
     ["--s" as string]: s,
@@ -160,7 +159,6 @@ export function SourceTag({
   );
 }
 
-// With tickAt, an empty ring shows first and the tick lands at that point in the sequence.
 export function CheckLine({
   children,
   state = "pass",

@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState, type ElementType, type ReactNode } from "react";
 import { cx } from "./Primitives";
 
-// Text only: fading a card repaints its gradient and grain on every frame and lags.
 export function Reveal({
   children,
   as: Tag = "div",
@@ -21,7 +20,6 @@ export function Reveal({
   useEffect(() => {
     const node = ref.current;
     if (!node) return;
-    // Reduced motion: the stylesheet already shows every block, so nothing is revealed.
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const io = new IntersectionObserver(
       (entries) => {

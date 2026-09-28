@@ -1,5 +1,3 @@
-// id "gate" keeps the footer's "How it works" link working.
-
 import { Boundary, SectionRules } from "../ui/Grid";
 import { BentoCard, BentoGrid, Stage } from "../bento/Bento";
 import { SectionHead } from "../bento/SectionHead";

@@ -10,7 +10,6 @@ const ANSWER =
   "Yes. The Ridge rain jacket is fully waterproof, with taped seams and a 10,000 mm rating. A medium is in stock in Olive and Navy, at $128. Black is sold out in medium right now.";
 const WORDS = ANSWER.split(" ");
 
-// The widget's real wording for phases, steps and sources.
 const TYPE_START = 250;
 const CHAR_MS = 22;
 const SEND = TYPE_START + QUESTION.length * CHAR_MS + 250;
@@ -33,7 +32,6 @@ const WORD_MS = 32;
 const DONE = WORK + 4300;
 const SOURCES = DONE + 300;
 const END = SOURCES + 500;
-// The summary line reads 2.8s, so the working clock is scaled to land on it.
 const SECONDS = 2.8;
 const SUMMARY = `Checked ${STEPS.length} things · ${SECONDS}s`;
 
@@ -70,7 +68,6 @@ const SOURCE_LIST: Source[] = [
 ];
 
 const ENTER = "animate-[seqIn_420ms_var(--ease-out-quint)_both]";
-// Mono lines set their own size: the page's .m1/.m2 classes are unlayered and would beat these.
 const MONO =
   "font-mono text-[12px] leading-[1.5] tracking-[-0.01em] sm:text-[13px]";
 const MONO_SMALL =
@@ -83,7 +80,6 @@ export function HeroChat() {
   const [t, setT] = useState(0);
   const [stepsOpen, setStepsOpen] = useState(false);
   const [openSource, setOpenSource] = useState<string | null>(null);
-  // The panel keeps the last opened source, so its content stays while it slides shut.
   const [panelSource, setPanelSource] = useState<string | null>(null);
 
   useEffect(() => {
@@ -132,7 +128,6 @@ export function HeroChat() {
       io.observe(node);
     };
 
-    // On a first visit the intro covers the page, so start watching once it has lifted.
     if (document.documentElement.dataset.intro === "playing") {
       window.addEventListener("qwesto:intro-done", watch, { once: true });
     } else {
@@ -163,7 +158,6 @@ export function HeroChat() {
         }
       }}
     >
-      {/* An invisible copy of the finished chat holds the height, so the live chat grows without moving the page. */}
       <div aria-hidden inert className="invisible [grid-area:1/1]">
         <Conversation now={Infinity} playing={false} />
       </div>
@@ -286,7 +280,6 @@ function Conversation({
               )}
             />
           </button>
-          {/* Rendered in the invisible copy too, so both layers keep the same gaps and height. */}
           <div
             id={live ? "hero-chat-steps" : undefined}
             className={cx(

@@ -1,5 +1,3 @@
-// "<" is escaped so the JSON cannot close the script tag.
-
 import { BRAND } from "../lib/brand";
 import { DEFINITION, SITE_URL } from "../lib/site";
 import { PLANS } from "./sections/economicsData";

@@ -5,7 +5,6 @@ type Source = {
   icon: IconName;
   title: string;
   meta: string;
-  // Where the line meets the source, as a share of the drawing.
   x: number;
   y: number;
   below?: boolean;

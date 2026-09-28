@@ -8,7 +8,6 @@ const GRID: Record<Columns, string> = {
   4: "sm:grid-cols-2 lg:grid-cols-4",
 };
 
-// Where each cell shows its left (v) and top (h) dividers, and its gap from the cell before.
 function edges(columns: Columns, i: number) {
   if (i === 0) return { v: "hidden", h: "hidden", pad: "" };
   if (columns === 3 || i === 1) return { v: "hidden sm:block", h: "sm:hidden", pad: "sm:pl-8" };

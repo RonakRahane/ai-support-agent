@@ -5,10 +5,8 @@ import { BRAND } from "../lib/brand";
 import { DEMO_WIDGET } from "../lib/demoWidget";
 import { DESCRIPTION, SITE_URL } from "../lib/site";
 
-// Escapes "<" so an env value can never close the inline script tag.
 const inline = (value: string) => JSON.stringify(value).replace(/</g, "\\u003c");
 
-// Loads the chat widget: at once on repeat visits, 2 s into the intro on a first visit.
 const widgetLoader = DEMO_WIDGET && `
 (function () {
   var key = "qwesto-widget-visited";
@@ -56,7 +54,6 @@ const widgetLoader = DEMO_WIDGET && `
     }
   }
 
-  // Reloads and repeat visits: load immediately.
   if (
     !firstVisit ||
     document.documentElement.dataset.intro === "seen"
@@ -65,14 +62,12 @@ const widgetLoader = DEMO_WIDGET && `
     return;
   }
 
-  // Download the code early, but do not execute or mount the widget yet.
   var preload = document.createElement("link");
   preload.rel = "preload";
   preload.as = "script";
   preload.href = src;
   document.head.appendChild(preload);
 
-  // Start counting only when the intro actually starts.
   function onIntroStart() {
     window.setTimeout(loadWhenBodyReady, 2000);
   }
@@ -117,7 +112,6 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-// Runs before first paint, so a repeat visit never flashes the intro panel.
 const introSeen = `try{if(sessionStorage.getItem(${JSON.stringify(
   INTRO_KEY
 )})&&!/[?&]intro\\b/.test(location.search))document.documentElement.dataset.intro="seen"}catch(e){}`;
@@ -129,7 +123,6 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    // The head script writes data-intro before React hydrates, hence suppressHydrationWarning.
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: introSeen }} />
