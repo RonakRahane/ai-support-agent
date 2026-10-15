@@ -9,7 +9,8 @@
   },
   "scripts": {
     "lint": "eslint . --max-warnings 0",
-    "test": "vitest run",
+    "test": "vitest run --exclude 'src/archive/**'",
+    "test:archive": "vitest run src/archive",
     "check-types": "tsc --noEmit"
   },
   "devDependencies": {
