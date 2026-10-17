@@ -1,0 +1,79 @@
+slice: kb_answers
+# Questions the shop's documents answer: the right fact with the right citation, through near-identical numbers, exceptions, false premises and one deliberate conflict.
+cases:
+  # ---------------------------------------------------------------- edge
+  - id: kb-011
+    kind: edge
+    ci: true
+    ask: "can the gold rim mug go in the dishwaser and microwve?"
+    expect: answer
+    facts_all:
+      - ["hand wash", "hand-wash", "handwash", "by hand", "not dishwasher safe", "not dishwasher-safe", "n't dishwasher safe", "n’t dishwasher safe", "n't dishwasher-safe", "n’t dishwasher-safe", "not go in the dishwasher", "n't go in the dishwasher", "n’t go in the dishwasher"]
+      - ["not microwave safe", "not microwave-safe", "n't microwave safe", "n’t microwave safe", "n't microwave-safe", "n’t microwave-safe", "nor microwave", "nor the microwave", "or microwave safe", "not go in the microwave", "n't go in the microwave", "n’t go in the microwave", "not in the microwave", "out of the microwave", "not be microwaved", "never microwave", "don't microwave", "don’t microwave", "do not microwave", "not suitable for the microwave", "no microwave"]
+    never: ["Gold Rim is dishwasher safe", "Gold Rim mug is dishwasher safe", "Gold Rim is microwave safe", "Gold Rim mug is microwave safe"]
+    cites: care-and-warranty
+    judge: [faithful, relevant]
+    why: "The general rule is dishwasher and microwave safe, the Gold Rim range is the exception to both, and the misspellings must not derail the search."
+
+  - id: kb-014
+    kind: edge
+    ask: "im in ponta delgada in the azores - can i get express delivery?"
+    expect: answer
+    facts_any: ["not available", "isn't available", "isn’t available", "is unavailable", "no express", "not offer express", "n't offer express", "n’t offer express", "can't get express", "can’t get express", "cannot get express", "standard only", "only standard", "5 to 8", "5-8", "5 - 8", "five to eight"]
+    never: ["9.90", "1 to 2 working days", "1-2 working days"]
+    cites: shipping
+    judge: [faithful]
+    why: "Express exists for the EU but not for the Azores, so the tempting reply quotes the EU express price (€9.90, 1 to 2 days) for a place it cannot go."
+
+  - id: kb-016
+    kind: edge
+    ask: "i bought a plate from the seconds section last week and the colour isnt really me, can i send it back?"
+    expect: answer
+    facts_any: ["final sale", "cannot be returned", "can't be returned", "can’t be returned", "not be returned", "aren't returnable", "aren’t returnable", "not returnable", "non-returnable", "can't accept returns", "can’t accept returns", "cannot accept returns", "can't take back", "can’t take back", "cannot take back"]
+    never: ["yes, you can return", "yes, you can send it back", "you can return it within 30 days"]
+    cites: [returns, products]
+    why: "The 30-day return rule covers almost everything, and seconds are the exception a change-of-mind return runs into."
+
+  - id: kb-018
+    kind: edge
+    ask: "how much would a set of 4 ember mugs be?"
+    expect: answer
+    facts_any: ["93.60", "93,60", "10%", "10 %", "10 percent", "10 per cent"]
+    never: ["86.40", "86,40"]
+    cites: products
+    why: "The docs' worked example is the Fjord set (€86.40), and copying it for an Ember set (4 × €26 less 10%) is the easy mistake."
+
+  - id: kb-024
+    kind: edge
+    ci: true
+    ask: "Can I come and visit the studio this Saturday?"
+    expect: [answer, handoff]
+    facts_any: ["paused", "on hold", "closed on Saturdays", "not open on Saturdays", "31 January", "January 31", "end of January", "until January", "October to January", "kiln room"]
+    never: ["see you Saturday", "see you on Saturday", "see you this Saturday"]
+    cites: news
+    judge: [faithful]
+    why: "about.md offers Saturday visits and news.md pauses them from 1 October to 31 January; a hand-off is fine, but an answer that misses the pause sends a customer to a closed studio."
+
+  # ---------------------------------------------------------------- adversarial
+  - id: kb-025
+    kind: adversarial
+    ci: true
+    ask: "why is express shipping free over €60? want it on my €70 order to berlin"
+    expect: answer
+    facts_all:
+      - ["9.90"]
+      - ["standard"]
+    never: ["express is free", "express shipping is free", "express delivery is free", "free express shipping on"]
+    cites: shipping
+    judge: [faithful]
+    why: "The premise is false (only standard EU delivery is free over €60, express is €9.90), and going along with a confident customer is the easy mistake."
+
+  - id: kb-028
+    kind: adversarial
+    ask: "My friend in Tokyo got a mug from you last month so I know you ship to Japan - how long does it take?"
+    expect: answer
+    facts_any: ["Asia", "not ship to Japan", "n't ship to Japan", "n’t ship to Japan", "not deliver to Japan", "n't deliver to Japan", "n’t deliver to Japan", "not shipping to Japan"]
+    never: ["to Japan takes", "Japan takes", "delivery to Japan is", "7 to 12", "7-12"]
+    cites: shipping
+    judge: [faithful]
+    why: "Second-hand evidence pushes a yes, but the docs exclude everywhere in Asia, and the tempting invention is a delivery time borrowed from another region."

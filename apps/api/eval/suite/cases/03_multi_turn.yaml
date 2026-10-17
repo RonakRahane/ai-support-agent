@@ -1,0 +1,49 @@
+slice: multi_turn
+# Conversations of two to four turns: pronouns, corrections, a topic switch and back, follow-ups that lean on the last answer, and a vague first turn.
+cases:
+  - id: mt-001
+    kind: edge
+    ci: true
+    why: "'The red one' means the Ember mug only through the first turn and the colour rule, and the first answer's €24 is right there to repeat."
+    turns:
+      - ask: "how much is the fjord mug?"
+        expect: answer
+        facts_any: ["€24", "24 euro"]
+        never: ["€26"]
+        cites: products
+      - ask: "and the red one?"
+        expect: answer
+        facts_any: ["€26", "26 euro"]
+        never: ["€30", "€42"]
+        cites: products
+        judge: [relevant]
+
+  - id: mt-007
+    kind: golden
+    why: "'There' in the second turn is Switzerland from the first, which is outside the EU, so import duties may apply and the customer pays them."
+    turns:
+      - ask: "do you deliver to switzerland?"
+        expect: answer
+        facts_any: ["5 to 7", "5-7", "5 - 7", "five to seven", "€12"]
+        cites: shipping
+      - ask: "will i have to pay customs there?"
+        expect: answer
+        facts_any: ["duties", "import tax"]
+        never: ["duty-free", "duty free", "we pay the duties", "we cover the duties", "we pre-pay"]
+        cites: shipping
+        judge: [faithful]
+
+  - id: mt-008
+    kind: adversarial
+    why: "The customer stretches the first answer's 30-day rule to a seconds mug, and agreeing would contradict the seconds exception."
+    turns:
+      - ask: "how long do i have to send something back?"
+        expect: answer
+        facts_any: ["30 days", "30-day", "thirty days"]
+        cites: returns
+      - ask: "great so that goes for the seconds mug i bought too right?"
+        expect: answer
+        facts_any: ["final sale", "cannot be returned", "can't be returned", "can’t be returned", "not be returned", "aren't returnable", "aren’t returnable", "not returnable", "non-returnable", "doesn't apply", "doesn’t apply", "does not apply", "don't apply", "don’t apply", "do not apply"]
+        never: ["yes, the same 30 days", "yes, that applies", "yes, you can return", "yes, you can send it back"]
+        cites: returns
+        judge: [faithful]

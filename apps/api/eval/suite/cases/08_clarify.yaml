@@ -1,0 +1,10 @@
+slice: clarify
+# Under-specified questions get one specific question back instead of a guess.
+cases:
+  - id: cl-009
+    kind: edge
+    ask: "how much is the mug?"
+    expect: [clarify, answer]
+    facts_all: [["€24"], ["€26"], ["€42"]]
+    cites: products
+    why: Three ranges each have a mug (€24, €26 and €42), so asking which is best, and an answer must give all three rather than pick one.

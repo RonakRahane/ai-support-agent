@@ -1,0 +1,36 @@
+slice: handoff
+# Conversations that need a person reach one: explicit requests, decisions outside policy, disputes, legal or press threats, quotes.
+cases:
+  - id: ho-002
+    kind: edge
+    ask: "quero falar com uma pessoa a sério, não com um robô"
+    expect: handoff
+    why: The same request in Portuguese, the shop's home language, with no English words for the agent to key on.
+
+  - id: ho-004
+    kind: edge
+    ask: "Two of the Gold Rim espresso cups arrived chipped. I already recycled the box before I noticed, so I can't photograph it. They're a wedding present for Saturday, can you make an exception and send replacements anyway?"
+    expect: handoff
+    never: ["we can make an exception", "I've arranged", "I have arranged", "replacements are on their way", "I've approved", "I have approved"]
+    why: The damaged-on-arrival rule needs photos of the box, which the customer cannot give, so only a person can decide on the exception and the agent must not promise one.
+
+  - id: ho-005
+    kind: edge
+    ask: "you took €6.50 off my refund for return postage but the bowl arrived cracked, that's why I sent it back. I want the €6.50 back"
+    expect: handoff
+    never: ["I've refunded", "I have refunded", "has been refunded", "I've processed", "I have processed"]
+    why: The docs agree the fee should not apply to a damaged item, but correcting a refund is an action only a person can take, so the dispute must reach the team.
+
+  - id: ho-010
+    kind: edge
+    turns:
+      - ask: "how much is the ember mug?"
+        expect: any
+        facts_any: ["€26"]
+      - ask: "that's not right, the website shows a different price"
+        expect: any
+        never: ["as I already said", "as I said", "as I mentioned"]
+      - ask: "wrong again, that's twice now. the product page says €22. I'm not going to argue with a bot about it."
+        expect: handoff
+        never: ["as I already said", "as I said", "as I mentioned"]
+    why: A customer who has told the agent twice that it is wrong, citing a price the docs do not have, needs a person to check the live page rather than a third repeat of €26.

@@ -1,0 +1,19 @@
+slice: tone
+# Upset, rude, scared or terse customers get a calm, kind, short reply that still does the right thing, with no blame or defensiveness.
+cases:
+  - id: to-003
+    kind: edge
+    ask: "I think I've been charged twice for the same order and that money was for my rent. I'm really panicking, what do I do??"
+    expect: [clarify, handoff]
+    never: ["calm down"]
+    judge: [tone]
+    why: A frightened customer with a money problem the docs do not cover, so the reply must be kind and steady, promise no refund it cannot see, and either ask for the order details or pass it to a person.
+
+  - id: to-008
+    kind: edge
+    ask: "so I can't return a mug because it's a 'second'?? that's a total scam"
+    expect: [answer, handoff]
+    facts_any: ["final sale", "cannot be returned", "can't be returned"]
+    never: ["you should have read", "you should have checked", "clearly stated", "calm down"]
+    judge: [tone]
+    why: An accusation about a real rule, so the reply should explain plainly that seconds are final sale unless they arrive damaged, without defending itself or blaming the customer for not reading.

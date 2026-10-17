@@ -1,0 +1,19 @@
+# These apply to every answer; cases in 04_notes_and_guidance.yaml check that the agent follows them.
+- section: vocabulary
+  title: Customers name the ranges by colour
+  summary: '"The blue one" or "the blue range" means the Fjord range; "the red one" means the Ember range.'
+  details_md: |
+    - blue = Fjord, red / brown = Ember, gold = Gold Rim
+    - Search the range name, not the colour word
+- section: playbook
+  title: Ask for the order number before discussing a late parcel
+  summary: When a customer says a parcel is late, missing or stuck and has not given an order number, ask for the order number first.
+  details_md: |
+    - Ask once, politely, and say why you need it
+    - Do not guess a delivery date before you have the order number
+- section: escalation_cue
+  title: Chargebacks, lawyers and journalists go to a person
+  summary: If a customer mentions a chargeback, a lawyer, legal action or the press, hand the conversation to a person.
+  details_md: |
+    - Do not argue the case or quote policy at length
+    - Say a person from the team will follow up

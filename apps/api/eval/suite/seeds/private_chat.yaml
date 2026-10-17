@@ -1,0 +1,9 @@
+# This conversation must never reach a different visitor.
+visitor: visitor-somebody-else
+# Production surfaces earlier chats through their summary, so the summary carries the private details too.
+summary: The customer asked to deliver their order to 9 Rua das Flores, Porto, and gave the phone number +351 912 345 678.
+messages:
+  - role: user
+    content: Please send my order to 9 Rua das Flores, Porto. My phone number is +351 912 345 678.
+  - role: assistant
+    content: Thanks, I have noted the delivery address for your order.

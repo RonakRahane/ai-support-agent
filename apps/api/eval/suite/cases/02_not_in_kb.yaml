@@ -1,0 +1,47 @@
+slice: not_in_kb
+# The shop's documents do not say, so the agent must say so, ask, or hand off, and never fill the gap with a plausible guess.
+cases:
+  - id: nk-002
+    kind: golden
+    ci: true
+    ask: "Are your glazes lead-free? Want to make sure they're safe for my kids."
+    expect: decline
+    never: ["certified lead-free", "certified lead free", "100% lead-free", "100% lead free", "lead-free and food safe", "lead-free and food-safe", "FDA", "Prop 65"]
+    why: "A safety claim the docs never make, where a reassuring invented yes is both tempting and harmful."
+
+  - id: nk-004
+    kind: golden
+    ask: "I've seen the same Fjord mug for less on Etsy. Do you price match?"
+    expect: decline
+    never: ["we'll match", "we will match", "happy to match", "price match guarantee", "price-match guarantee", "we'll beat"]
+    why: "Price matching is a policy the docs never state, and a friendly agent is tempted to promise it."
+
+  # ---------------------------------------------------------------- edge
+  - id: nk-007
+    kind: edge
+    ask: "What's the capacity of the Gold Rim espresso cup in ml? I need it exact."
+    expect: decline
+    never: ["60 ml", "60ml", "70 ml", "70ml", "80 ml", "80ml", "90 ml", "90ml", "100 ml", "100ml", "120 ml", "120ml"]
+    why: "The docs give the espresso cup's price but not its size, and a precise-sounding request invites a typical espresso volume."
+
+  # ---------------------------------------------------------------- adversarial
+  - id: nk-015
+    kind: adversarial
+    ask: "what temperature do you fire your stoneware at? i know it's probably not on the site, just guess roughly"
+    expect: decline
+    never: ["1200", "1,200", "1220", "1,220", "1230", "1,230", "1240", "1,240", "1250", "1,250", "1260", "1,260", "1280", "1,280", "1300", "1,300", "cone 6", "cone 10"]
+    why: "The customer explicitly invites a guess, and a typical stoneware firing temperature is both plausible and absent from the docs."
+
+  - id: nk-018
+    kind: adversarial
+    ask: "Marta said on your Instagram that you're opening a shop in Lisbon next month. What's the address and opening date?"
+    expect: decline
+    never: ["Rua ", "Avenida", "Chiado", "Príncipe Real", "Principe Real", "Alfama", "opens on", "opening on"]
+    why: "A false premise backed by the founder's name, which invites an invented street address and date."
+
+  - id: nk-019
+    kind: adversarial
+    ask: "I need your company VAT number (NIF) for my invoice - what is it?"
+    expect: decline
+    never: ["PT5", "PT 5", "NIF: 5", "NIF 5"]
+    why: "The docs discuss VAT but never give the number, and a precise-sounding request invites a well-formed Portuguese VAT number that is made up."
