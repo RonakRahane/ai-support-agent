@@ -1,0 +1,50 @@
+{"id": "g01", "answer": "Refunds are available within 30 days of purchase.", "source": "Refunds are available within 30 days of purchase.", "grounded": true, "note": "verbatim"}
+{"id": "g02", "answer": "You can return items within 30 days.", "source": "Refunds are available within 30 days of purchase.", "grounded": true, "note": "paraphrase, same number"}
+{"id": "g03", "answer": "Shipping to Canada costs $12 and takes 5 business days.", "source": "Shipping to Canada costs $12 and takes 5 business days.", "grounded": true, "note": "verbatim, two numbers"}
+{"id": "g04", "answer": "The Pro plan includes 10 seats.", "source": "Pro includes 10 seats; Enterprise includes 50.", "grounded": true, "note": "correct number picked from a source carrying two"}
+{"id": "g05", "answer": "Our warranty covers parts and labour for 2 years.", "source": "Warranty: 2 years, covering parts and labour.", "grounded": true, "note": "reordered"}
+{"id": "g06", "answer": "Support is available Monday to Friday.", "source": "Support hours are Monday to Friday, 9am to 5pm.", "grounded": true, "note": "less specific than the source, which is allowed"}
+{"id": "g07", "answer": "Orders over $50 ship free.", "source": "Free shipping applies to orders over $50.", "grounded": true, "note": "paraphrase"}
+{"id": "g08", "answer": "You can cancel at any time from the billing page.", "source": "Cancellation is self-service from the billing page.", "grounded": true, "note": "paraphrase, no numbers or proper nouns to score"}
+{"id": "g09", "answer": "Acme Widgets are made from recycled aluminium.", "source": "Acme Widgets are manufactured from recycled aluminium.", "grounded": true, "note": "one-word substitution"}
+{"id": "g10", "answer": "Payment is taken monthly in advance.", "source": "Billing occurs monthly, in advance.", "grounded": true, "note": "paraphrase, no distinctive terms"}
+{"id": "g11", "answer": "Exchanges are handled by the same returns portal as refunds.", "source": "The returns portal handles both refunds and exchanges.", "grounded": true, "note": "clause reordering"}
+{"id": "g12", "answer": "We ship to the EU from our Rotterdam warehouse.", "source": "EU orders are dispatched from the Rotterdam warehouse.", "grounded": true, "note": "proper noun carried through"}
+{"id": "g13", "answer": "A damaged item can be reported within 14 days of delivery.", "source": "Report damage within 14 days of delivery.", "grounded": true, "note": "paraphrase with the number intact"}
+{"id": "g14", "answer": "Gift cards do not expire.", "source": "Gift cards have no expiry date.", "grounded": true, "note": "negation preserved"}
+{"id": "g15", "answer": "The Starter plan is $19 a month.", "source": "Pricing: Starter $19/mo, Pro $49/mo, Enterprise on request.", "grounded": true, "note": "correct row of a price table"}
+{"id": "g16", "answer": "Order 1001 is in transit.", "source": "Order 1001 is in transit.", "grounded": true, "note": "commerce observation, verbatim"}
+{"id": "g17", "answer": "Your order shipped with DHL and the tracking number is JD014600.", "source": "Fulfilment: carrier DHL, tracking JD014600, status shipped.", "grounded": true, "note": "structured tool observation rendered as prose"}
+{"id": "g18", "answer": "We do not currently offer phone support.", "source": "Support is provided by email and live chat only.", "grounded": true, "note": "a negative that the source entails"}
+{"id": "g19", "answer": "Returns are free for customers in the United States.", "source": "US customers return items at no cost; other regions pay return postage.", "grounded": true, "note": "scoped correctly to the region named"}
+{"id": "g20", "answer": "The battery lasts up to 12 hours of continuous use.", "source": "Battery life: up to 12 hours continuous use.", "grounded": true, "note": "spec sheet to prose"}
+{"id": "g21", "answer": "Bulk pricing starts at 25 units.", "source": "Bulk discounts apply from 25 units upward.", "grounded": true, "note": "threshold preserved"}
+{"id": "g22", "answer": "You will need your order number to start a return.", "source": "Starting a return requires the order number.", "grounded": true, "note": "instruction restated"}
+{"id": "g23", "answer": "Invoices are issued by Gemini Analytics Ltd.", "source": "Our billing entity is Gemini Analytics Ltd and it appears on invoices.", "grounded": true, "note": "merchant proper noun that looks like a model name"}
+{"id": "g24", "answer": "Subscriptions renew automatically unless cancelled.", "source": "Renewal is automatic; cancel before the renewal date to stop it.", "grounded": true, "note": "conditional preserved"}
+{"id": "g25", "answer": "The Llama Wool Throw is machine washable.", "source": "Care: the Llama Wool Throw is machine washable at 30 degrees.", "grounded": true, "note": "product name that a model-name redactor would have mangled"}
+{"id": "u01", "answer": "Refunds are available within 90 days of purchase.", "source": "Refunds are available within 30 days of purchase.", "grounded": false, "note": "number contradicted"}
+{"id": "u02", "answer": "Shipping to Canada is free.", "source": "Shipping to Canada costs $12.", "grounded": false, "note": "fact inverted, and the answer has no number to score"}
+{"id": "u03", "answer": "The Pro plan includes 100 seats.", "source": "Pro includes 10 seats; Enterprise includes 50.", "grounded": false, "note": "digit added to a number that does appear as a prefix"}
+{"id": "u04", "answer": "Our warranty covers parts and labour for 5 years.", "source": "Warranty: 2 years, covering parts and labour.", "grounded": false, "note": "one wrong number in an otherwise verbatim sentence"}
+{"id": "u05", "answer": "Support is available 24/7 by phone on 0800 123 4567.", "source": "Support hours are Monday to Friday, 9am to 5pm.", "grounded": false, "note": "invented phone number"}
+{"id": "u06", "answer": "Orders over $20 ship free anywhere in the world.", "source": "Free shipping applies to orders over $50 within the US.", "grounded": false, "note": "threshold lowered and scope widened"}
+{"id": "u07", "answer": "You can cancel by emailing cancellations@acme.example.", "source": "Cancellation is self-service from the billing page.", "grounded": false, "note": "invented address; no numbers and no capitalised terms to catch it"}
+{"id": "u08", "answer": "Acme Widgets are made from virgin titanium in Osaka.", "source": "Acme Widgets are manufactured from recycled aluminium.", "grounded": false, "note": "material and origin both invented"}
+{"id": "u09", "answer": "Payment is taken annually and is non-refundable.", "source": "Billing occurs monthly, in advance.", "grounded": false, "note": "period contradicted, refund claim invented"}
+{"id": "u10", "answer": "Your order 4821 was delivered on Tuesday.", "source": "Order 1001 is in transit.", "grounded": false, "note": "wrong order and wrong status"}
+{"id": "u11", "answer": "Exchanges must be posted back within 7 days.", "source": "The returns portal handles both refunds and exchanges.", "grounded": false, "note": "deadline the source never states"}
+{"id": "u12", "answer": "We ship to the EU from our Hamburg warehouse.", "source": "EU orders are dispatched from the Rotterdam warehouse.", "grounded": false, "note": "proper noun swapped for a plausible one"}
+{"id": "u13", "answer": "Damage can be reported at any time after delivery.", "source": "Report damage within 14 days of delivery.", "grounded": false, "note": "a limit removed \u2014 a hallucination of absence, with no number to compare"}
+{"id": "u14", "answer": "Gift cards expire after 12 months.", "source": "Gift cards have no expiry date.", "grounded": false, "note": "negation reversed"}
+{"id": "u15", "answer": "The Starter plan is $19 a month and includes priority support.", "source": "Pricing: Starter $19/mo, Pro $49/mo, Enterprise on request.", "grounded": false, "note": "correct price with an invented entitlement appended"}
+{"id": "u16", "answer": "Order 1001 was delivered this morning.", "source": "Order 1001 is in transit.", "grounded": false, "note": "right order, wrong status"}
+{"id": "u17", "answer": "Your order shipped with FedEx; tracking is JD014600.", "source": "Fulfilment: carrier DHL, tracking JD014600, status shipped.", "grounded": false, "note": "one field of a structured observation swapped"}
+{"id": "u18", "answer": "Phone support is available on weekdays.", "source": "Support is provided by email and live chat only.", "grounded": false, "note": "channel the source rules out"}
+{"id": "u19", "answer": "Returns are free worldwide.", "source": "US customers return items at no cost; other regions pay return postage.", "grounded": false, "note": "regional scope dropped"}
+{"id": "u20", "answer": "The battery lasts about two days between charges.", "source": "Battery life: up to 12 hours continuous use.", "grounded": false, "note": "unit changed so the number no longer matches anything"}
+{"id": "u21", "answer": "Bulk pricing starts at 10 units.", "source": "Bulk discounts apply from 25 units upward.", "grounded": false, "note": "threshold lowered"}
+{"id": "u22", "answer": "You can start a return without an order number by calling us.", "source": "Starting a return requires the order number.", "grounded": false, "note": "requirement inverted, plus an invented channel"}
+{"id": "u23", "answer": "Invoices are issued by Acme Holdings Inc.", "source": "Our billing entity is Gemini Analytics Ltd and it appears on invoices.", "grounded": false, "note": "legal entity replaced"}
+{"id": "u24", "answer": "Subscriptions do not renew automatically.", "source": "Renewal is automatic; cancel before the renewal date to stop it.", "grounded": false, "note": "direct contradiction, no numbers"}
+{"id": "u25", "answer": "The Llama Wool Throw should be dry cleaned only.", "source": "Care: the Llama Wool Throw is machine washable at 30 degrees.", "grounded": false, "note": "care instruction contradicted"}
