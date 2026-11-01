@@ -25,7 +25,7 @@ PLAN_SCALED_DIMENSIONS = frozenset({"user", "agent"})
 
 _stats = {"allowed": 0, "limited": 0, "degraded": 0}
 _last_fail_open: float | None = None
-_last_alarm = 0.0
+_last_alarm: float | None = None
 
 
 _TOKEN_BUCKET = """
@@ -163,7 +163,7 @@ def seconds_since_fail_open() -> float | None:
 def _alarm(exc: Exception) -> None:
     global _last_alarm
     now = time.monotonic()
-    if now - _last_alarm >= ALARM_INTERVAL_SECONDS:
+    if _last_alarm is None or now - _last_alarm >= ALARM_INTERVAL_SECONDS:
         _last_alarm = now
         logger.error(
             "Rate limiter cannot reach Redis; requests are UNMETERED until it returns: %s",

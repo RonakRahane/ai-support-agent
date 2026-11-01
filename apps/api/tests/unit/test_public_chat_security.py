@@ -86,7 +86,7 @@ def redis(monkeypatch):
     reset_all_breakers()
     for key in rate_limit.stats():
         rate_limit._stats[key] = 0
-    monkeypatch.setattr(rate_limit, "_last_alarm", 0.0)
+    monkeypatch.setattr(rate_limit, "_last_alarm", None)
     return client
 
 

@@ -1,0 +1,16 @@
+# The allowlist covers only trees no image contains (tests, evals, docs), where fake credentials live;
+# everything else, including config and the .env examples, is scanned with the default rules.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Trees that no image contains"
+paths = [
+  '''(^|/)apps/api/tests/''',
+  '''(^|/)apps/api/eval/''',
+  '''(^|/)apps/web/tests/''',
+  '''(^|/)packages/[^/]+/tests/''',
+  '''(^|/)packages/ui/src/.*\.test\.tsx?$''',
+  '''(^|/)docs/''',
+]

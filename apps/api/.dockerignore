@@ -1,0 +1,35 @@
+# Excludes secrets (.env), customers' uploaded documents (var/) and the host-built .venv and caches.
+# An image layer is readable by anyone who can pull the image, and rebuilding does not unpublish it.
+
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+.env
+.env.*
+!.env.example
+
+var/
+
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.log
+
+# Tests, evals and dev scripts; scripts/start.sh and worker.sh stay as the entrypoints.
+tests/
+eval/
+scripts/replay_migrations_on_empty_database.py
+
+# Node metadata (Turborepo workspace)
+package.json
+node_modules/
+
+.git/
+.gitignore
+.DS_Store
+Dockerfile
+.dockerignore

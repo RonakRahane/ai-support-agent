@@ -1,9 +1,7 @@
 name: CI
 
 on:
-  # main is absent on purpose: deploy.yml already runs this suite for pushes to main.
-  push:
-    branches: [dev]
+  # Deploy calls this suite on pushes to dev; running it separately would duplicate every job.
   pull_request:
     branches: [main, dev]
   workflow_call:
@@ -30,9 +28,19 @@ jobs:
         working-directory: apps/api
     env:
       # Fake keys and a closed-port base URL make an unmocked model call fail fast, not reach the internet.
-      OPENROUTER_API_KEY: sk-or-ci-not-used
+      OPENROUTER_API_KEY: ci-placeholder-not-a-key
       OPENROUTER_BASE_URL: http://127.0.0.1:9/v1
       COHERE_API_KEY: ci-not-used
+      REDIS_URL: redis://localhost:6379/0
+    services:
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
 
@@ -89,7 +97,7 @@ jobs:
     env:
       DATABASE_URL: postgresql://support_agent:support_agent_test@localhost:5432/support_agent_test
       REDIS_URL: redis://localhost:6379/0
-      OPENROUTER_API_KEY: sk-or-ci-not-used
+      OPENROUTER_API_KEY: ci-placeholder-not-a-key
       OPENROUTER_BASE_URL: http://127.0.0.1:9/v1
       COHERE_API_KEY: ci-not-used
 
@@ -130,7 +138,7 @@ jobs:
     timeout-minutes: 20
     env:
       # next build needs a Clerk publishable key; the fallback belongs to no instance and cannot sign in.
-      NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || 'pk_test_Y2xlcmsuZXhhbXBsZS5jb20k' }}
+      NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || 'pk_test_Y2xlcmsuZXhhbXBsZS5jb20k' }} # gitleaks:allow (public CI-only placeholder)
       NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL || 'http://localhost:8000' }}
       NEXT_TELEMETRY_DISABLED: "1"
     steps:

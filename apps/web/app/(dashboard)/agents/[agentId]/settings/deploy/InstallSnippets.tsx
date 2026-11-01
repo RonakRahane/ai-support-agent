@@ -49,7 +49,7 @@ curl -X POST "${apiBase}/api/v1/public/session" \\
 curl -X POST "${apiBase}/api/v1/public/chat" \\
   -H "Content-Type: application/json" \\
   -H "Origin: https://shop.example.com" \\
-  -H "Authorization: Bearer TOKEN_FROM_ABOVE" \\
+  -H "Authorization: Bearer \${SESSION_TOKEN}" \\
   -d '{"message": "What is your shipping policy?"}'`;
 }
 

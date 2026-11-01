@@ -1,0 +1,103 @@
+# Each env file is read twice: --env-file feeds ${...} interpolation (build args, :? guards), and
+# env_file: hands it to its own services only, so the Clerk secret never enters the API environment.
+
+name: support-agent-prod
+
+x-app-config: &app-config
+  env_file: .env.prod
+  environment: &app-environment
+    APP_ENV: production
+    # Forced to the stack's Redis: inside a container, localhost is the container itself.
+    REDIS_URL: redis://redis:6379/0
+    DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required — this stack has no local Postgres}
+    CORS_ORIGINS: ${CORS_ORIGINS:?set the explicit dashboard origins, not *}
+    ENCRYPTION_KEY: ${ENCRYPTION_KEY:?signs widget sessions and encrypts store tokens}
+    CLERK_ISSUER: ${CLERK_ISSUER:?dashboard tokens cannot be verified without it}
+    CLERK_WEBHOOK_SECRET: ${CLERK_WEBHOOK_SECRET:?every Clerk delivery is refused without it}
+    COHERE_API_KEY: ${COHERE_API_KEY:?embeddings and reranking both fail without this}
+
+services:
+  api:
+    <<: *app-config
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    # API_IMAGE is the CI-built image the EC2 deploy runs; without it, the locally built tag.
+    image: ${API_IMAGE:-support-agent-api:local}
+    environment:
+      <<: *app-environment
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-2}
+      GRACEFUL_TIMEOUT_SECONDS: ${GRACEFUL_TIMEOUT_SECONDS:-30}
+    # Loopback only: Caddy on the host is the public door, and Docker's published ports skip the host firewall.
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/livez"]
+      interval: 15s
+      timeout: 5s
+      start_period: 120s
+      retries: 5
+
+    # stop_grace_period must exceed GRACEFUL_TIMEOUT_SECONDS, or SIGKILL cuts off answers mid-drain.
+    stop_grace_period: 35s
+    stop_signal: SIGTERM
+
+    restart: unless-stopped
+    init: false  # tini is already PID 1 via the image ENTRYPOINT.
+
+  worker:
+    <<: *app-config
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    image: ${API_IMAGE:-support-agent-api:local}
+    command: ["/app/scripts/worker.sh"]
+    environment:
+      <<: *app-environment
+      DB_POOL_SIZE: ${WORKER_DB_POOL_SIZE:-5}
+      DB_MAX_OVERFLOW: ${WORKER_DB_MAX_OVERFLOW:-5}
+
+    # Waits for a healthy API: only start.sh migrates, and the schema must be at head before jobs run.
+    depends_on:
+      api:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+    healthcheck:
+      test: ["CMD", "/app/scripts/worker.sh", "--check"]
+      interval: 60s
+      timeout: 20s
+      start_period: 60s
+      retries: 3
+
+    # Must exceed JOB_COMPLETION_WAIT in app/workers/main.py (30s), or a draining job is killed.
+    stop_grace_period: 40s
+    stop_signal: SIGTERM
+    restart: unless-stopped
+    init: false
+
+  redis:
+    image: redis:7-alpine
+
+    # No published ports on purpose: arq pickles jobs, so write access to Redis is code execution.
+    # Saved to disk (append-only file, flushed every second) so a restart keeps the agent's short-term chat
+    # memory and the job queue; the volume outlives the container.
+    command: ["redis-server", "--save", "", "--appendonly", "yes", "--appendfsync", "everysec"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      start_period: 5s
+      retries: 5
+    stop_grace_period: 10s
+    restart: unless-stopped
+
+volumes:
+  redis-data:
