@@ -155,7 +155,7 @@ def _create_anthropic_client(settings):
     return anthropic.Anthropic(api_key=api_key)
 
 
-def request_options() -> dict:
+def request_options(reasoning_effort: str | None = None) -> dict:
     settings = get_settings()
     if settings.LLM_PROVIDER.lower() != "openrouter":
         return {}
@@ -173,11 +173,15 @@ def request_options() -> dict:
         provider["ignore"] = ignore
     if provider:
         body["provider"] = provider
-    effort = (settings.LLM_REASONING_EFFORT or "").strip().lower()
+    # Per-model override wins; fall back to the server env default.
+    # Any non-empty string is forwarded verbatim so provider-specific values
+    # like "xhigh", "max", or custom names work without an allowlist.
+    effort = (reasoning_effort or settings.LLM_REASONING_EFFORT or "").strip().lower()
     if effort == "none":
         body["reasoning"] = {"enabled": False}
-    elif effort in ("low", "medium", "high"):
+    elif effort:
         body["reasoning"] = {"effort": effort}
+    # Empty effort → omit the key entirely; OpenRouter/model default applies.
     return {"extra_body": body} if body else {}
 
 

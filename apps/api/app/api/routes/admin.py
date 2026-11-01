@@ -49,6 +49,9 @@ class ModelCreateRequest(BaseModel):
     credits_per_message: int = Field(default=2, ge=0, le=MAX_CREDITS_PER_MESSAGE)
     # Plan slugs that may use the model; null is every plan, including plans added later.
     allowed_plans: list[str] | None = None
+    # Reasoning effort sent to OpenRouter. "none" disables thinking; "low"/"medium"/"high"/"xhigh"/"max"
+    # or any provider-specific string is forwarded verbatim. None = server env default.
+    reasoning_effort: str | None = Field(default=None, max_length=50)
 
 
 class ModelUpdateRequest(BaseModel):
@@ -63,6 +66,8 @@ class ModelUpdateRequest(BaseModel):
     tier: ModelTier | None = None
     credits_per_message: int | None = Field(default=None, ge=0, le=MAX_CREDITS_PER_MESSAGE)
     allowed_plans: list[str] | None = None
+    # Reasoning effort for this model; None = leave unchanged.
+    reasoning_effort: str | None = Field(default=None, max_length=50)
 
 
 # Columns that cannot be NULL: an explicit null in an update means "leave it", not a refused write.
@@ -91,6 +96,7 @@ def _model_dict(model: LLMModel) -> dict:
         "tier": model.tier,
         "credits_per_message": model.credits_per_message,
         "allowed_plans": model.allowed_plans,
+        "reasoning_effort": model.reasoning_effort,
         "created_at": model.created_at.isoformat() if model.created_at else None,
         "updated_at": model.updated_at.isoformat() if model.updated_at else None,
     }
@@ -185,6 +191,7 @@ async def create_model(
         tier=body.tier,
         credits_per_message=body.credits_per_message,
         allowed_plans=allowed_plans,
+        reasoning_effort=body.reasoning_effort or None,
     )
     db.add(model)
     await db.commit()

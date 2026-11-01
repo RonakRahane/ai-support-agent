@@ -49,6 +49,9 @@ class ReactDeps:
     logger: logging.Logger
     direct_answer: bool = False
     seed_settles_search: bool = False
+    # Per-model reasoning effort loaded from LLMModel.reasoning_effort.
+    # Passed verbatim to request_options(); None = server env default applies.
+    reasoning_effort: str | None = None
 
 
 def initial_state() -> ReactState:

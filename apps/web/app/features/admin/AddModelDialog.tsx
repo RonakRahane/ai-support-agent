@@ -29,6 +29,7 @@ export const BLANK: NewModel = {
     tier: 'basic',
     credits_per_message: 2,
     allowed_plans: null,
+    reasoning_effort: null,
 };
 
 const PROVIDERS = ['openrouter', 'openai', 'anthropic', 'gemini', 'ollama']
@@ -160,6 +161,7 @@ function ModelFields({ draft, set, prices, setPrices, editing }: {
                 onChange={(e) => set({ provider: e.target.value })}
             />
             <PriceFields draft={draft} set={set} prices={prices} setPrices={setPrices} />
+            <ReasoningEffortField value={draft.reasoning_effort} onChange={(reasoning_effort) => set({ reasoning_effort })} />
             <div className="flex items-center gap-5 pt-1 text-[12px] text-foreground">
                 <label className="flex items-center gap-2">
                     <input type="checkbox" checked={draft.is_enabled} onChange={(e) => set({ is_enabled: e.target.checked })} className="w-4 h-4 rounded accent-foreground" />
@@ -171,6 +173,57 @@ function ModelFields({ draft, set, prices, setPrices, editing }: {
                 </label>
             </div>
         </>
+    );
+}
+
+// Preset options shown in the select; anything not in this list is treated as a custom value.
+const EFFORT_PRESETS = ['none', 'low', 'medium', 'high', 'xhigh', 'max'] as const;
+
+function effortPreset(value: string | null): string {
+    if (value === null) return '';
+    return (EFFORT_PRESETS as readonly string[]).includes(value) ? value : '__custom__';
+}
+
+function ReasoningEffortField({ value, onChange }: {
+    value: string | null;
+    onChange: (value: string | null) => void;
+}) {
+    const preset = effortPreset(value);
+    const isCustom = preset === '__custom__';
+
+    return (
+        <div className="space-y-2">
+            <Select
+                label="Thinking / Reasoning effort"
+                value={preset}
+                hint="Controls how much reasoning OpenRouter sends to the model. 'Server default' follows the deployment's global LLM_REASONING_EFFORT setting."
+                options={[
+                    { value: '', label: 'Server default' },
+                    { value: 'none', label: 'Off' },
+                    { value: 'low', label: 'Low' },
+                    { value: 'medium', label: 'Medium' },
+                    { value: 'high', label: 'High' },
+                    { value: 'xhigh', label: 'Extra High' },
+                    { value: 'max', label: 'Max' },
+                    { value: '__custom__', label: 'Custom…' },
+                ]}
+                onChange={(e) => {
+                    const v = e.target.value;
+                    if (v === '') onChange(null);
+                    else if (v === '__custom__') onChange(value && isCustom ? value : '');
+                    else onChange(v);
+                }}
+            />
+            {isCustom && (
+                <input
+                    type="text"
+                    value={value ?? ''}
+                    placeholder="e.g. thinking-high"
+                    className="w-full rounded-md border border-ghost bg-transparent px-3 py-1.5 text-[12px] font-mono text-foreground placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-foreground"
+                    onChange={(e) => onChange(e.target.value || null)}
+                />
+            )}
+        </div>
     );
 }
 

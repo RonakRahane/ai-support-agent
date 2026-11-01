@@ -34,6 +34,9 @@ class LLMModel(Base):
     credits_per_message = Column(Integer, nullable=False, default=2, server_default="2")
     # Plan slugs that may answer on this model; NULL is every plan. The internal plan is never refused.
     allowed_plans = Column(JSONB(none_as_null=True))
+    # Reasoning effort sent verbatim to OpenRouter: "none", "low", "medium", "high", "xhigh", "max",
+    # or any provider-specific string. NULL = fall back to the LLM_REASONING_EFFORT env default.
+    reasoning_effort = Column(String(50), nullable=True)
     created_at = Column(TIMESTAMPTZ, nullable=False, default=utc_now)
     updated_at = Column(TIMESTAMPTZ, default=utc_now, onupdate=utc_now)
 

@@ -27,7 +27,6 @@ from app.core.memory.schema import AgentMemory
 
 logger = logging.getLogger(__name__)
 
-
 def _screen_started(runtime: Any) -> bool:
     return isinstance(getattr(runtime, "_screen", None), asyncio.Future)
 
@@ -136,6 +135,23 @@ async def agent_loop(state: AgentState, config: RunnableConfig) -> dict:
         enabled=settings.AGENT_EMPTY_SEED_SETTLES,
     )
 
+    # Load the reasoning effort configured for the model this agent will use.
+    # None = column is NULL = server env default applies in request_options().
+    _effective_model_id = (state.get("answer_model") or tuning.model or "").strip()
+    _reasoning_effort: str | None = None
+    if _effective_model_id and runtime._db is not None:
+        try:
+            _reasoning_effort = (
+                await runtime._db.execute(
+                    select(LLMModel.reasoning_effort).where(LLMModel.model_id == _effective_model_id)
+                )
+            ).scalar_one_or_none()
+        except Exception:
+            logger.warning(
+                "Could not load reasoning_effort for model %r — using server default.",
+                _effective_model_id,
+            )
+
     async def run(direct_answer: bool) -> Any:
         budget = BudgetEnforcer()
         return await run_agent_loop(
@@ -159,6 +175,7 @@ async def agent_loop(state: AgentState, config: RunnableConfig) -> dict:
             visitor_id=state.get("visitor_id"),
             direct_answer=direct_answer,
             business_domains=snapshot_domains(state),
+            reasoning_effort=_reasoning_effort,
         )
 
     loop_result = await run(direct)

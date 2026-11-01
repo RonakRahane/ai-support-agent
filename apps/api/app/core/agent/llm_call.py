@@ -30,6 +30,7 @@ async def _call_llm_with_tools(
     temperature: float | None = None,
     model: str = "",
     tool_choice: str | dict = "auto",
+    reasoning_effort: str | None = None,
 ) -> dict:
     """The timeout sits inside the breaker so a stalled provider trips it; failures return an error response."""
     client, deployment_model = get_async_llm_client()
@@ -56,7 +57,7 @@ async def _call_llm_with_tools(
             tool_choice=tool_choice,
             temperature=sampling,
             max_tokens=COMPLETION_TOKEN_CAP,
-            **request_options(),
+            **request_options(reasoning_effort),
         )
 
     async def _plain_call() -> dict:

@@ -31,7 +31,6 @@ if TYPE_CHECKING:
     from app.core.memory.schema import AgentMemory
 
 logger = logging.getLogger(__name__)
-
 UNGROUNDED_FALLBACK_MESSAGE = (
     "I want to make sure you get accurate information. "
     "Let me connect you with our support team."
@@ -52,11 +51,11 @@ class LoopResult:
     completion_tokens: int = 0
 
 
-async def _call_model_releasing(db: Any, *args, **kwargs) -> dict:
+async def _call_model_releasing(db: Any, *args, reasoning_effort: str | None = None, **kwargs) -> dict:
     from app.db.base import release_connection_for_model_call
 
     await release_connection_for_model_call(db)
-    return await _call_llm_with_tools(*args, **kwargs)
+    return await _call_llm_with_tools(*args, reasoning_effort=reasoning_effort, **kwargs)
 
 
 async def run_agent_loop(
@@ -80,6 +79,7 @@ async def run_agent_loop(
     extra_seeds: list[dict] | None = None,
     seed_settles_search: bool = False,
     business_domains: tuple[str, ...] = (),
+    reasoning_effort: str | None = None,
 ) -> LoopResult:
     budget = budget or BudgetEnforcer()
     tool_context = ToolContext(
@@ -111,7 +111,7 @@ async def run_agent_loop(
         query=query,
         system_prompt=system_prompt,
         tool_schemas=registry.list_schemas(),
-        call_llm=lambda *a, **kw: _call_model_releasing(db, *a, **kw),
+        call_llm=lambda *a, **kw: _call_model_releasing(db, *a, reasoning_effort=reasoning_effort, **kw),
         temperature=(
             get_settings().AGENT_TOOL_CHOICE_TEMPERATURE
             if temperature is None else clamp_temperature(temperature)
@@ -121,6 +121,7 @@ async def run_agent_loop(
         direct_answer=bool(direct_answer and seed),
         seed_settles_search=bool(seed_settles_search and seed),
         logger=logger,
+        reasoning_effort=reasoning_effort,
     )
 
     config = {

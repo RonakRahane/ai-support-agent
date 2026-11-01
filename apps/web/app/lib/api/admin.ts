@@ -69,6 +69,8 @@ export interface LLMModelAdmin {
     credits_per_message: number;
     // Plan slugs that may use the model; null is every plan.
     allowed_plans: string[] | null;
+    // Reasoning effort sent to OpenRouter verbatim. null = use server env default.
+    reasoning_effort: string | null;
     created_at: string | null;
     updated_at: string | null;
 }
