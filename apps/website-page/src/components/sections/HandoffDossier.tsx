@@ -2,7 +2,8 @@ import { Status } from "../ui/Primitives";
 
 export function Dossier() {
   return (
-    <div className="lift-3 overflow-hidden rounded-[8px] bg-surface">
+    <div>
+      <div className="lift-3 overflow-hidden rounded-[8px] bg-surface">
         <div className="flex items-center gap-3">
           <span className="eyebrow text-ink-55">Ticket</span>
           <span className="m2 text-ink-55">ESC-2F19A4</span>
@@ -20,8 +21,8 @@ export function Dossier() {
           <p className="m1 text-cite">Sources disagree</p>
           <p className="mt-2 copy text-ink">
             Customer wants to return a holiday-sale gift after 41 days. The
-            returns policy says 30 days and the holiday returns page says 60,
-            so a person needs to decide which applies.
+            returns policy says 30 days and the holiday returns page says 60, so
+            a person needs to decide which applies.
           </p>
         </Field>
 
@@ -39,14 +40,23 @@ export function Dossier() {
                 key={d}
                 className="inline-flex items-center gap-1.5 rounded-[6px] bg-cite-tint px-2 py-[3px] text-[12px] text-cite"
               >
-                <svg aria-hidden viewBox="0 0 10 12" className="h-[11px] w-[11px] shrink-0">
+                <svg
+                  aria-hidden
+                  viewBox="0 0 10 12"
+                  className="h-[11px] w-[11px] shrink-0"
+                >
                   <path
                     d="M1 1.6A.6.6 0 0 1 1.6 1h4.2L9 4.2v6.2a.6.6 0 0 1-.6.6H1.6a.6.6 0 0 1-.6-.6z"
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="1"
                   />
-                  <path d="M5.8 1v3.2H9" fill="none" stroke="currentColor" strokeWidth="1" />
+                  <path
+                    d="M5.8 1v3.2H9"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1"
+                  />
                 </svg>
                 {d}
               </span>
@@ -59,7 +69,9 @@ export function Dossier() {
             <Status tone="hold" dot={false}>
               Getting more upset
             </Status>
-            <span className="small text-ink-70">so the ticket moved up the list</span>
+            <span className="small text-ink-70">
+              so the ticket moved up the list
+            </span>
           </div>
         </Field>
 
