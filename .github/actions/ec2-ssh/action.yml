@@ -1,0 +1,37 @@
+# The host key is pinned, never accepted on first sight: a replaced server must fail the deploy, not receive it.
+
+name: EC2 SSH
+description: Writes the deploy key, the pinned host key and an "app" alias for ssh and scp.
+
+inputs:
+  host:
+    description: Server address (secrets.EC2_HOST).
+    required: true
+  user:
+    description: Login user (secrets.EC2_USER).
+    required: true
+  key:
+    description: Private deploy key (secrets.EC2_SSH_KEY).
+    required: true
+  known_hosts:
+    description: The server's host key line, from ssh-keyscan (secrets.EC2_SSH_KNOWN_HOSTS).
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Write the SSH configuration
+      shell: bash
+      env:
+        HOST: ${{ inputs.host }}
+        LOGIN: ${{ inputs.user }}
+        KEY: ${{ inputs.key }}
+        KNOWN_HOSTS: ${{ inputs.known_hosts }}
+      run: |
+        set -eu
+        install -m 700 -d ~/.ssh
+        printf '%s\n' "$KEY" > ~/.ssh/deploy_key
+        chmod 600 ~/.ssh/deploy_key
+        printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+        printf 'Host app\n  HostName %s\n  User %s\n  IdentityFile ~/.ssh/deploy_key\n  IdentitiesOnly yes\n  StrictHostKeyChecking yes\n  ServerAliveInterval 30\n' \
+          "$HOST" "$LOGIN" > ~/.ssh/config

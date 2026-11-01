@@ -1,0 +1,519 @@
+name: Deploy
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+    inputs:
+      allow_dependency_regression:
+        description: >-
+          Ship even if the dependency audit has regressed. For an incident
+          hotfix only — a new advisory published overnight must not be able to
+          block a fix for a live outage.
+        type: boolean
+        default: false
+
+# Serialised, never cancelled: stopping a run between migration and traffic swap half-deploys it.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.12"
+  NODE_VERSION: "22"
+  REGISTRY: ghcr.io
+
+  # Audit ratchets: counts may only go down, so adding a vulnerable dependency fails the deploy.
+  MAX_VULNERABLE_PY_PACKAGES: "2"
+  MAX_HIGH_JS_ADVISORIES: "0"
+
+jobs:
+  preflight:
+    name: Preflight · credentials present
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every secret and variable this workflow reads
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          EC2_SSH_KNOWN_HOSTS: ${{ secrets.EC2_SSH_KNOWN_HOSTS }}
+          SMOKE_AGENT_ID: ${{ secrets.SMOKE_AGENT_ID }}
+          SMOKE_WIDGET_KEY: ${{ secrets.SMOKE_WIDGET_KEY }}
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+          SMOKE_ORIGIN: ${{ vars.SMOKE_ORIGIN }}
+          PROD_DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
+        run: |
+          set -eu
+          missing=""
+          for name in EC2_HOST EC2_USER EC2_SSH_KEY EC2_SSH_KNOWN_HOSTS API_BASE_URL SMOKE_ORIGIN; do
+            eval "value=\${$name}"
+            [ -n "$value" ] || missing="$missing $name"
+          done
+
+          if [ -z "${SMOKE_WIDGET_KEY}" ] && [ -z "${SMOKE_AGENT_ID}" ]; then
+            missing="$missing SMOKE_WIDGET_KEY(or SMOKE_AGENT_ID)"
+          fi
+
+          if [ -n "$missing" ]; then
+            echo "::error::Not configured:$missing — see the header of this file for what each one is."
+            exit 1
+          fi
+
+          if [ -n "${PROD_DATABASE_URL}" ]; then
+            echo "::warning::PROD_DATABASE_URL is set, and nothing reads it: the rollback never downgrades the schema. Delete the secret."
+          fi
+
+          echo "Credentials present."
+
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+
+  security:
+    name: Security · secrets + dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Scans the tree going into the images; a leak in git history needs rotation and must not block a fix.
+      # --redact keeps a found secret out of the public build log.
+      - name: Secret scan
+        run: |
+          docker run --rm -v "$PWD:/scan" zricethezav/gitleaks:v8.21.2 \
+            detect --source=/scan --no-git --redact --no-banner
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.9.26"
+          enable-cache: true
+          cache-dependency-glob: apps/api/uv.lock
+
+      - run: uv python install ${{ env.PYTHON_VERSION }}
+
+      - name: Python dependency audit
+        working-directory: apps/api
+        env:
+          ALLOW_REGRESSION: ${{ inputs.allow_dependency_regression }}
+        run: |
+          set -eu
+          # pip-audit exits non-zero on any finding, so the exit code is ignored and the JSON count decides.
+          uv sync --frozen
+          uv run --with pip-audit pip-audit \
+            --progress-spinner off --format json -o audit.json || true
+
+          count=$(jq '[.dependencies[] | select((.vulns | length) > 0)] | length' audit.json)
+          echo "Vulnerable Python packages: $count (ratchet: $MAX_VULNERABLE_PY_PACKAGES)"
+          jq -r '.dependencies[] | select((.vulns | length) > 0) | . as $dep | .vulns[]
+                 | "  \($dep.name) \($dep.version)  \(.id)  fixed in \((.fix_versions // []) | join(", "))"' audit.json
+
+          if [ "$count" -gt "$MAX_VULNERABLE_PY_PACKAGES" ]; then
+            if [ "${ALLOW_REGRESSION:-false}" = "true" ]; then
+              echo "::warning::Dependency regression accepted by hand: $count > $MAX_VULNERABLE_PY_PACKAGES."
+            else
+              echo "::error::$count vulnerable Python packages, ratchet is $MAX_VULNERABLE_PY_PACKAGES. Fix it, or lower nothing and re-run with allow_dependency_regression if this is an incident hotfix."
+              exit 1
+            fi
+          fi
+          if [ "$count" -lt "$MAX_VULNERABLE_PY_PACKAGES" ]; then
+            echo "::warning::Down to $count vulnerable Python packages. Lower MAX_VULNERABLE_PY_PACKAGES in deploy.yml to hold the gain."
+          fi
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: JavaScript dependency audit
+        env:
+          ALLOW_REGRESSION: ${{ inputs.allow_dependency_regression }}
+        run: |
+          set -eu
+          pnpm audit --prod --json > js-audit.json || true
+          high=$(jq '(.metadata.vulnerabilities.high // 0) + (.metadata.vulnerabilities.critical // 0)' js-audit.json)
+          echo "High/critical JS advisories: $high (ratchet: $MAX_HIGH_JS_ADVISORIES)"
+          if [ "$high" -gt "$MAX_HIGH_JS_ADVISORIES" ]; then
+            if [ "${ALLOW_REGRESSION:-false}" = "true" ]; then
+              echo "::warning::JS dependency regression accepted by hand: $high > $MAX_HIGH_JS_ADVISORIES."
+            else
+              echo "::error::$high high/critical JS advisories, ratchet is $MAX_HIGH_JS_ADVISORIES."
+              exit 1
+            fi
+          fi
+
+  build:
+    name: Build · images
+    runs-on: ubuntu-latest
+    needs: [preflight, ci, security]
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      api_image: ${{ steps.refs.outputs.api_image }}
+      expected_revision: ${{ steps.revision.outputs.head }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.9.26"
+          enable-cache: true
+          cache-dependency-glob: apps/api/uv.lock
+
+      - run: uv python install ${{ env.PYTHON_VERSION }}
+
+      - name: Expected Alembic head
+        id: revision
+        working-directory: apps/api
+        run: |
+          set -eu
+          uv sync --frozen
+          head=$(uv run alembic heads | awk '{print $1}')
+          echo "Expected revision: $head"
+          echo "head=$head" >> "$GITHUB_OUTPUT"
+
+      - name: Image references
+        id: refs
+        run: |
+          set -eu
+          owner=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
+          echo "api_image=${REGISTRY}/${owner}/api:sha-${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: API image
+        uses: docker/build-push-action@v6
+        with:
+          context: apps/api
+          file: apps/api/Dockerfile
+          push: true
+          tags: ${{ steps.refs.outputs.api_image }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,scope=api,mode=max
+
+  # Migrations run in the container (scripts/start.sh) before uvicorn binds, so healthy means migrated.
+  # Compose replaces the running container, so the API is briefly unavailable while the new one starts.
+  deploy:
+    name: Deploy · API and worker
+    runs-on: ubuntu-latest
+    needs: build
+    environment:
+      name: production
+      url: ${{ vars.API_BASE_URL }}
+    permissions:
+      contents: read
+      packages: read
+    outputs:
+      previous_image: ${{ steps.current.outputs.image }}
+    env:
+      APP_DIR: ${{ vars.EC2_APP_DIR || '/opt/questo' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/ec2-ssh
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          user: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          known_hosts: ${{ secrets.EC2_SSH_KNOWN_HOSTS }}
+
+      - name: What is live right now
+        id: current
+        run: |
+          set -eu
+          image=$(ssh app "sed -n 's/^API_IMAGE=//p' '$APP_DIR/release.env' 2>/dev/null || true")
+          echo "Currently live: ${image:-<none recorded>}"
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+
+      - name: Ship the stack definition
+        run: |
+          set -eu
+          ssh app "test -f '$APP_DIR/.env.prod'" || {
+            echo "::error::$APP_DIR/.env.prod is missing on the server. Production settings live only there; see the README's Deployment section."
+            exit 1
+          }
+          scp docker-compose.prod.yml .github/scripts/ec2-deploy.sh "app:$APP_DIR/"
+
+      - name: Pull, migrate, start
+        timeout-minutes: 15
+        env:
+          IMAGE: ${{ needs.build.outputs.api_image }}
+          ACTOR: ${{ github.actor }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          printf '%s' "$TOKEN" | ssh app "bash '$APP_DIR/ec2-deploy.sh' '$IMAGE' '$ACTOR'" || {
+            echo "::error::The new release did not come up healthy, so the API may be down. The rollback job says what can be undone, and never touches the schema."
+            exit 1
+          }
+
+  smoke:
+    name: Smoke · Golden Path
+    runs-on: ubuntu-latest
+    needs: [build, deploy]
+    env:
+      API: ${{ vars.API_BASE_URL }}
+      ORIGIN: ${{ vars.SMOKE_ORIGIN }}
+      WIDGET_KEY: ${{ secrets.SMOKE_WIDGET_KEY }}
+      AGENT_ID: ${{ secrets.SMOKE_AGENT_ID }}
+      EXPECTED_REVISION: ${{ needs.build.outputs.expected_revision }}
+      ANSWERABLE: ${{ vars.SMOKE_ANSWERABLE_QUESTION || 'What is your refund window?' }}
+      UNANSWERABLE: ${{ vars.SMOKE_UNANSWERABLE_QUESTION || 'How many employees work at the company?' }}
+    steps:
+      - name: Serving, and at the revision we shipped
+        run: |
+          set -eu
+          for attempt in $(seq 1 20); do
+            if body=$(curl -fsS --max-time 20 "$API/health"); then break; fi
+            echo "attempt $attempt: not answering yet"
+            sleep 10
+          done
+          [ -n "${body:-}" ] || { echo "::error::/health never answered."; exit 1; }
+          echo "$body" | jq .
+
+          revision=$(echo "$body" | jq -r '.db_revision // empty')
+          if [ "$revision" != "$EXPECTED_REVISION" ]; then
+            echo "::error::Live process booted at revision '${revision:-<none>}', this commit expects '$EXPECTED_REVISION'. The migration did not run, or an older image is serving."
+            exit 1
+          fi
+
+      # Spends real credits and writes a conversation per deploy: use a dedicated agent, not a merchant's.
+      - name: Widget handshake
+        id: session
+        run: |
+          set -eu
+          if [ -n "${WIDGET_KEY}" ]; then
+            body=$(jq -nc --arg k "$WIDGET_KEY" '{key: $k}')
+          else
+            body=$(jq -nc --arg a "$AGENT_ID" '{agent_id: $a}')
+          fi
+          token=$(curl -fsS --max-time 30 -X POST "$API/api/v1/public/session" \
+            -H "Origin: $ORIGIN" -H "Content-Type: application/json" \
+            -d "$body" | jq -r '.token // empty')
+          [ -n "$token" ] || {
+            echo "::error::No session token. Is $ORIGIN on the smoke agent's registered origins, and is the key current?"; exit 1;
+          }
+          echo "::add-mask::$token"
+          echo "token=$token" >> "$GITHUB_OUTPUT"
+
+      - name: An answerable question is answered, with a citation
+        run: |
+          set -eu
+          response=$(curl -fsS --max-time 120 -X POST "$API/api/v1/public/chat" \
+            -H "Authorization: Bearer ${{ steps.session.outputs.token }}" \
+            -H "Origin: $ORIGIN" -H "Content-Type: application/json" \
+            -d "$(jq -nc --arg m "$ANSWERABLE" '{message: $m}')")
+          echo "$response" | jq '{confidence_action, citations: (.citations | length), message: .message[0:160]}'
+
+          action=$(echo "$response" | jq -r '.confidence_action')
+          citations=$(echo "$response" | jq '.citations | length')
+
+          [ "$action" = "answer" ] || { echo "::error::Expected an answer, got '$action'."; exit 1; }
+          [ "$citations" -gt 0 ] || { echo "::error::Answered with no citation — the anti-hallucination gate is not holding in production."; exit 1; }
+
+      - name: An unanswerable question escalates instead of inventing one
+        run: |
+          set -eu
+          response=$(curl -fsS --max-time 120 -X POST "$API/api/v1/public/chat" \
+            -H "Authorization: Bearer ${{ steps.session.outputs.token }}" \
+            -H "Origin: $ORIGIN" -H "Content-Type: application/json" \
+            -d "$(jq -nc --arg m "$UNANSWERABLE" '{message: $m}')")
+          echo "$response" | jq '{confidence_action, citations: (.citations | length), message: .message[0:160]}'
+
+          action=$(echo "$response" | jq -r '.confidence_action')
+          [ "$action" = "escalate" ] || {
+            echo "::error::Expected an escalation, got '$action'. The agent answered a question its documents cannot support."; exit 1;
+          }
+
+  # Never downgrades the schema: downgrades delete data. A release that adds migrations is handed
+  # over with manual steps, since the previous image cannot boot against a revision it does not know.
+  rollback:
+    name: Rollback
+    runs-on: ubuntu-latest
+    needs: [build, deploy, smoke]
+    if: >-
+      always() && (
+        needs.deploy.result == 'failure'
+        || needs.smoke.result == 'failure'
+      )
+    environment:
+      name: production
+      url: ${{ vars.API_BASE_URL }}
+    permissions:
+      contents: read
+      packages: read
+    outputs:
+      migrations_added: ${{ steps.schema.outputs.added }}
+    env:
+      APP_DIR: ${{ vars.EC2_APP_DIR || '/opt/questo' }}
+      PREVIOUS_IMAGE: ${{ needs.deploy.outputs.previous_image }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Full history: the rollback diffs this commit's migrations against the restored image's commit.
+          fetch-depth: 0
+
+      - name: Did this release add migrations
+        id: schema
+        run: |
+          set -eu
+          : > added.txt
+          previous_sha=$(echo "$PREVIOUS_IMAGE" | sed -n 's/.*:sha-\([0-9a-f]\{7,40\}\)$/\1/p')
+          if [ -z "$previous_sha" ] || ! git cat-file -e "$previous_sha^{commit}" 2>/dev/null; then
+            echo "::warning::Cannot identify the previous commit from '${PREVIOUS_IMAGE:-<no image recorded>}'; assuming the schema moved."
+            echo "added=unknown" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # No || true on the diff: a git failure must stop the rollback, not read as no migrations.
+          git diff --name-only --diff-filter=A "$previous_sha" "$GITHUB_SHA" \
+            -- apps/api/alembic/versions | { grep '\.py$' || true; } > added.txt
+          added=$(grep -c . added.txt || true)
+          echo "Migrations added since $previous_sha: $added"
+          cat added.txt
+          echo "added=$added" >> "$GITHUB_OUTPUT"
+          echo "previous_sha=$previous_sha" >> "$GITHUB_OUTPUT"
+
+      - name: Migrations in this release — change nothing, hand over
+        if: steps.schema.outputs.added != '0'
+        env:
+          ADDED: ${{ steps.schema.outputs.added }}
+          PREVIOUS_SHA: ${{ steps.schema.outputs.previous_sha }}
+        run: |
+          set -eu
+          revs=""; parents=""
+          while IFS= read -r f; do
+            revs="$revs $(sed -n -E "s/^revision[^=]*=[[:space:]]*[\"']([0-9a-f]+)[\"'].*/\1/p" "$f")"
+            parents="$parents $(sed -n -E "s/^down_revision[^=]*=[[:space:]]*[\"']([0-9a-f]+)[\"'].*/\1/p" "$f")"
+          done < added.txt
+          target=""
+          for p in $parents; do
+            case " $revs " in *" $p "*) ;; *) target="$target $p" ;; esac
+          done
+          target=$(echo $target)
+          case "$target" in *" "*) target="" ;; esac
+          previous_head="${target:-<head of the previous image>}"
+          if [ -n "$PREVIOUS_IMAGE" ]; then image="\`$PREVIOUS_IMAGE\`"; else image="a known-good image (none was recorded for this run)"; fi
+          if [ -n "$PREVIOUS_SHA" ]; then commit="\`$PREVIOUS_SHA\`"; else commit="the commit that image was built from"; fi
+
+          {
+            if [ "$ADDED" = "unknown" ]; then
+              echo "### Not rolled back: this release may have moved the schema"
+            else
+              echo "### Not rolled back: this release added migrations"
+            fi
+            echo
+            echo "The rollback changed nothing: the schema was not downgraded and the previous image was not redeployed. On the server the new release has already replaced the old containers, so if it never became healthy the API is down until a fix is deployed."
+            echo
+            if [ "$ADDED" = "unknown" ]; then
+              echo "Whether it did is unknown: the previous commit could not be identified from \`${PREVIOUS_IMAGE:-<no image recorded>}\`."
+            else
+              echo "Added since \`$PREVIOUS_SHA\`, the commit of \`$PREVIOUS_IMAGE\`:"
+              echo
+              sed 's/^/- `/; s/$/`/' added.txt
+            fi
+            echo
+            echo "The previous image cannot simply be redeployed: it runs \`alembic upgrade head\` on boot, and against a database at a revision its history does not contain it dies with \"Can't locate revision\". So does a restart of the old version, if that is what is serving now. Do not leave this state for long."
+            echo
+            echo "**Fix forward** (preferred): push the fix — or just deploy again if the service log shows the migration gave up waiting for a table lock (\`ALEMBIC_LOCK_TIMEOUT\`), which applies nothing. The next deploy migrates on from wherever the database is."
+            echo
+            echo "**Or roll back by hand, deliberately:**"
+            echo
+            echo "1. Read the \`downgrade()\` of each revision above and note what it deletes. If it deletes anything, branch the production database in Neon first; that branch will be the only copy."
+            echo "2. On a checkout of \`$GITHUB_SHA\`, with \`DATABASE_URL\` set to the production database: \`cd apps/api && uv run alembic current\`. Already at \`$previous_head\`? Then the migration never ran; skip step 3."
+            echo "3. \`uv run alembic downgrade $previous_head\` — an absolute target, never \`-N\`, which counts from wherever the database happens to be."
+            if [ -z "$target" ]; then
+              echo "   To find it: \`uv run alembic heads\` on a checkout of $commit."
+            fi
+            echo "4. On the server, run \`bash $APP_DIR/ec2-deploy.sh <image>\` with $image, after logging in to the registry. It restarts the API and the worker on that image. \`/health\` should then report \`db_revision\` \`$previous_head\`."
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+          echo "::error::Not rolled back: this release added migrations (or it cannot be told), and the rollback never touches the schema. Production was left as it is; the manual steps are in this job's summary."
+          exit 1
+
+      - uses: ./.github/actions/ec2-ssh
+        if: steps.schema.outputs.added == '0'
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          user: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          known_hosts: ${{ secrets.EC2_SSH_KNOWN_HOSTS }}
+
+      # Restarts the API and then the worker on the previous image, exactly as a deploy would.
+      - name: Redeploy the previous image
+        if: steps.schema.outputs.added == '0'
+        timeout-minutes: 15
+        env:
+          ACTOR: ${{ github.actor }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          printf '%s' "$TOKEN" | ssh app "bash '$APP_DIR/ec2-deploy.sh' '$PREVIOUS_IMAGE' '$ACTOR'" || {
+            echo "::error::THE ROLLBACK ITSELF FAILED. Production is on the bad release, or down. Escalate."
+            exit 1
+          }
+
+      - name: Confirm the old version is serving
+        if: steps.schema.outputs.added == '0'
+        run: |
+          set -eu
+          for _ in $(seq 1 12); do
+            if curl -fsS --max-time 20 "${{ vars.API_BASE_URL }}/health" | jq -e '.status == "ok"' >/dev/null; then
+              echo "Previous version is answering."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Rolled back, but /health is not answering. Escalate."
+          exit 1
+
+  record:
+    name: Record
+    runs-on: ubuntu-latest
+    needs: [build, deploy, smoke, rollback]
+    if: always()
+    steps:
+      - name: Write the deploy log
+        env:
+          MIGRATIONS_ADDED: ${{ needs.rollback.outputs.migrations_added }}
+        run: |
+          {
+            echo "## Deploy ${GITHUB_SHA:0:7}"
+            echo
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Commit | \`$GITHUB_SHA\` |"
+            echo "| Image | \`${{ needs.build.outputs.api_image }}\` |"
+            echo "| Expected revision | \`${{ needs.build.outputs.expected_revision }}\` |"
+            echo "| Previous image | \`${{ needs.deploy.outputs.previous_image }}\` |"
+            echo "| Deploy | ${{ needs.deploy.result }} |"
+            echo "| Golden Path | ${{ needs.smoke.result }} |"
+            echo "| Rollback | ${{ needs.rollback.result }} |"
+            echo
+            if [ "${{ needs.rollback.result }}" = "success" ]; then
+              echo "**Rolled back to** \`${{ needs.deploy.outputs.previous_image }}\`."
+            elif [ "${{ needs.rollback.result }}" = "failure" ] && [ -n "$MIGRATIONS_ADDED" ] && [ "$MIGRATIONS_ADDED" != "0" ]; then
+              echo "**Not rolled back.** Migrations added since the previous image: $MIGRATIONS_ADDED. The rollback changed nothing, and the server is on the new release, which may not be healthy. The manual steps are in the rollback job's summary."
+            elif [ "${{ needs.rollback.result }}" = "failure" ]; then
+              echo "**Rollback failed.** Production may be on the bad release — check the rollback job."
+            elif [ "${{ needs.smoke.result }}" = "success" ]; then
+              echo "**Shipped.** The Golden Path passed against ${{ vars.API_BASE_URL }}."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Fail the run if production did not end up healthy
+        if: needs.smoke.result != 'success'
+        run: exit 1
