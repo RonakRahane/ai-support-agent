@@ -10,9 +10,14 @@ export function Hero() {
       <div className="shell pt-[calc(var(--nav-h)+72px)] pb-[var(--gap-block)] md:pt-[calc(var(--nav-h)+112px)]">
         <div className="mx-auto max-w-[900px] text-center">
           <Reveal>
-            <div className="head-label justify-center">
-              <span className="signal" />
-              <Label>AI support for websites and Shopify stores</Label>
+            <div className="mx-auto flex w-fit items-start gap-2">
+              <span className="signal mt-[4px]" />
+              <Label className="w-fit">
+                <span className="block whitespace-nowrap text-left">
+                  AI support for websites and
+                </span>
+                <span className="block text-center">Shopify stores</span>
+              </Label>
             </div>
           </Reveal>
 

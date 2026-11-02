@@ -6,7 +6,7 @@ import { SIGN_UP_URL } from "../links";
 import { PLANS } from "./economicsData";
 import { Benchmark } from "./EconomicsFigures";
 
-export function Economics() {
+export function Economics({ compactMobile = false }: { compactMobile?: boolean }) {
   return (
     <section id="pricing" className="relative isolate section-b">
       <SectionRules />
@@ -38,14 +38,25 @@ export function Economics() {
           </div>
         </div>
 
-        <StatBand columns={3} className="block-t">
-          <Benchmark v="7" k="Checks on every answer before it is sent" />
-          <Benchmark v="2–5" k="Credits for an answer on the basic model" />
-          <Benchmark v="0" k="Credits when it hands a chat to your team" />
-        </StatBand>
+        {compactMobile && (
+          <div className="mt-8 md:hidden">
+            <p className="copy text-ink-70">
+              Compare all four plans, monthly credits and included features.
+            </p>
+            <Button href="/pricing" variant="ink" className="mt-5 w-full">
+              View plans and pricing
+            </Button>
+          </div>
+        )}
 
-        <div className="block-t">
-          <ModuleHead meta="prices in USD, per month">Plans</ModuleHead>
+        <div className={compactMobile ? "hidden md:block" : undefined}>
+          <StatBand columns={3} className="block-t">
+            <Benchmark v="7" k="Checks on every answer before it is sent" />
+            <Benchmark v="2–5" k="Credits for an answer on the basic model" />
+            <Benchmark v="0" k="Credits when it hands a chat to your team" />
+          </StatBand>
+          <div className="block-t">
+            <ModuleHead meta="prices in USD, per month">Plans</ModuleHead>
           <div className="grid grid-cols-1 lg:grid-cols-4">
             {PLANS.map((p, i) => (
               <div
@@ -124,6 +135,7 @@ export function Economics() {
             <p className="micro text-ink-70">
               Need more? Credit packs start at $15 for 1,000 credits.
             </p>
+          </div>
           </div>
         </div>
       </div>

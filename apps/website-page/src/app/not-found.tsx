@@ -9,7 +9,7 @@ import { BRAND } from "@/lib/brand";
 const EXISTING = [
   { label: "Home", href: "/" },
   { label: "How it learns", href: "/#learning" },
-  { label: "Pricing", href: "/#pricing" },
+  { label: "Pricing", href: "/pricing" },
   { label: "Questions", href: "/#faq" },
 ];
 

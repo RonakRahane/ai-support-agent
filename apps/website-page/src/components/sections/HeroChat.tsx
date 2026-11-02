@@ -89,7 +89,10 @@ export function HeroChat() {
     let cancelled = false;
     let io: IntersectionObserver | null = null;
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      window.matchMedia("(max-width: 767px)").matches
+    ) {
       raf = requestAnimationFrame(() => setPhase("done"));
       return () => cancelAnimationFrame(raf);
     }

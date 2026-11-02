@@ -61,12 +61,12 @@ function row(seed: number, chars: number) {
 }
 
 const LINKS: [string, string][] = [
-  ["How it works", "#gate"],
-  ["Grounding", "#evidence"],
-  ["Decision traces", "#traces"],
-  ["Pricing", "#pricing"],
-  ["Questions", "#faq"],
-  ["Get started", "#demo"],
+  ["How it works", "/#gate"],
+  ["Grounding", "/#evidence"],
+  ["Decision traces", "/#traces"],
+  ["Pricing", "/pricing"],
+  ["Questions", "/#faq"],
+  ["Get started", "/#demo"],
 ];
 
 export function Footer() {

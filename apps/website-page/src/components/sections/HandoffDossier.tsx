@@ -4,11 +4,11 @@ export function Dossier() {
   return (
     <div>
       <div className="lift-3 overflow-hidden rounded-[8px] bg-surface">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 pt-4">
           <span className="eyebrow text-ink-55">Ticket</span>
           <span className="m2 text-ink-55">ESC-2F19A4</span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 px-5 pb-4 pt-1">
           <Status tone="neutral" dot={false}>
             High
           </Status>
@@ -94,7 +94,7 @@ export function Dossier() {
         </Field>
       </div>
 
-      <div className="flex items-center justify-between gap-3 border-t border-[color:var(--color-line)] px-6 py-3.5">
+      <div className="flex flex-col items-start gap-1 border-t border-[color:var(--color-line)] px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-6">
         <span className="m2 text-ink-55">Nobody has claimed this</span>
         <span className="m2 text-ink-55">opened 2 min ago</span>
       </div>

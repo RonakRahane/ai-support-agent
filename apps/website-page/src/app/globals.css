@@ -1380,6 +1380,45 @@ html:not(.intro-go) .intro-name .q-letter {
   padding: var(--plate-pad-y) var(--plate-pad-x);
 }
 
+@media (max-width: 767px) {
+  /* Procedural noise filters are expensive to rasterize on phones. */
+  .grain::before,
+  .grain::after {
+    display: none;
+  }
+
+  .streaks {
+    filter: blur(24px);
+    opacity: 0.55;
+  }
+
+  /* Keep the examples readable without running decorative loops while scrolling. */
+  .marquee-track,
+  .bubble-float,
+  .ring-anim,
+  .hero-orb-flow,
+  .hero-orb-swell {
+    animation: none !important;
+  }
+
+  .ring-card {
+    opacity: 0;
+  }
+
+  .ring-card.ring-final {
+    opacity: 1;
+  }
+
+  .ring-pill {
+    color: var(--color-ink);
+    background-color: rgba(255, 255, 255, 0.96);
+  }
+
+  .ring-arc {
+    stroke-dashoffset: 0;
+  }
+}
+
 .bubble {
   --bubble: #fbfbf9;
 

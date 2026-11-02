@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Button, Roll, cx } from "./ui/Primitives";
 import { Logo } from "./ui/Logo";
 import { SIGN_IN_URL, SIGN_UP_URL } from "./links";
@@ -10,16 +11,19 @@ const LINKS = [
   { label: "Features", href: "#evidence" },
   { label: "How it learns", href: "#learning" },
   { label: "Setup", href: "#gate" },
-  { label: "Pricing", href: "#pricing" },
+  { label: "Pricing", href: "/pricing" },
   { label: "FAQ", href: "#faq" },
 ];
 
 export function Navbar() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<string | null>(null);
 
   useEffect(() => {
-    const nodes = LINKS.map((l) => document.getElementById(l.href.slice(1)))
+    const nodes = LINKS.filter((l) => l.href.startsWith("#")).map((l) =>
+      document.getElementById(l.href.slice(1))
+    )
       .filter((n): n is HTMLElement => !!n);
     if (!nodes.length) return;
 
@@ -50,7 +54,7 @@ export function Navbar() {
           "shell grid h-[var(--nav-h)] grid-cols-[1fr_auto_1fr] items-center gap-6"
         )}
       >
-        <a href="#top" aria-label={`${BRAND}, home`} className="shrink-0 justify-self-start">
+        <a href={pathname === "/pricing" ? "/" : "#top"} aria-label={`${BRAND}, home`} className="shrink-0 justify-self-start">
           <Logo />
         </a>
 
@@ -58,7 +62,7 @@ export function Navbar() {
           {LINKS.map((l) => (
             <li key={l.href}>
               <a
-                href={l.href}
+                href={pathname === "/pricing" && l.href.startsWith("#") ? `/${l.href}` : l.href}
                 aria-current={active === l.href ? "true" : undefined}
                 className="nav-item eyebrow"
               >
@@ -114,7 +118,7 @@ export function Navbar() {
               className="border-b border-[color:var(--color-line)] last:border-0"
             >
               <a
-                href={l.href}
+                href={pathname === "/pricing" && l.href.startsWith("#") ? `/${l.href}` : l.href}
                 onClick={() => setOpen(false)}
                 className="flex items-center justify-between py-4 lead text-ink"
               >

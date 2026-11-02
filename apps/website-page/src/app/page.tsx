@@ -40,7 +40,7 @@ export default function Page() {
           <Traces />
           <Setup />
 
-          <Economics />
+          <Economics compactMobile />
           <Faq />
           <Cta orb="hero" />
         </main>
