@@ -24,7 +24,7 @@ permissions:
 env:
   PYTHON_VERSION: "3.12"
   NODE_VERSION: "22"
-  REGISTRY: ghcr.io
+  ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY || 'questo-api' }}
 
   # Audit ratchets: counts may only go down, so adding a vulnerable dependency fails the deploy.
   MAX_VULNERABLE_PY_PACKAGES: "2"
@@ -37,10 +37,11 @@ jobs:
     steps:
       - name: Every secret and variable this workflow reads
         env:
-          EC2_HOST: ${{ secrets.EC2_HOST }}
-          EC2_USER: ${{ secrets.EC2_USER }}
-          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
-          EC2_SSH_KNOWN_HOSTS: ${{ secrets.EC2_SSH_KNOWN_HOSTS }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_REGION: ${{ secrets.AWS_REGION }}
+          AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
+          EC2_INSTANCE_ID: ${{ secrets.EC2_INSTANCE_ID }}
           SMOKE_AGENT_ID: ${{ secrets.SMOKE_AGENT_ID }}
           SMOKE_WIDGET_KEY: ${{ secrets.SMOKE_WIDGET_KEY }}
           API_BASE_URL: ${{ vars.API_BASE_URL }}
@@ -49,10 +50,20 @@ jobs:
         run: |
           set -eu
           missing=""
-          for name in EC2_HOST EC2_USER EC2_SSH_KEY EC2_SSH_KNOWN_HOSTS API_BASE_URL SMOKE_ORIGIN; do
+          for name in AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_REGION AWS_ACCOUNT_ID EC2_INSTANCE_ID API_BASE_URL SMOKE_ORIGIN; do
             eval "value=\${$name}"
             [ -n "$value" ] || missing="$missing $name"
           done
+
+          [ "${AWS_REGION:-}" = "ap-southeast-2" ] || {
+            echo "::error::AWS_REGION must be ap-southeast-2 for the Sydney EC2 and ECR resources."
+            exit 1
+          }
+
+          [[ "${AWS_ACCOUNT_ID:-}" =~ ^[0-9]{12}$ ]] || {
+            echo "::error::AWS_ACCOUNT_ID must be the 12-digit AWS account ID."
+            exit 1
+          }
 
           if [ -z "${SMOKE_WIDGET_KEY}" ] && [ -z "${SMOKE_AGENT_ID}" ]; then
             missing="$missing SMOKE_WIDGET_KEY(or SMOKE_AGENT_ID)"
@@ -151,7 +162,6 @@ jobs:
     needs: [preflight, ci, security]
     permissions:
       contents: read
-      packages: write
     outputs:
       api_image: ${{ steps.refs.outputs.api_image }}
       expected_revision: ${{ steps.revision.outputs.head }}
@@ -178,16 +188,35 @@ jobs:
 
       - name: Image references
         id: refs
+        env:
+          AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
+          AWS_REGION: ${{ secrets.AWS_REGION }}
         run: |
           set -eu
-          owner=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
-          echo "api_image=${REGISTRY}/${owner}/api:sha-${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+          echo "api_image=${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/${ECR_REPOSITORY}:sha-${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
 
-      - uses: docker/login-action@v3
+      - uses: aws-actions/configure-aws-credentials@v4
         with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Check ECR repository exists
+        env:
+          AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
+        run: |
+          set -eu
+          caller=$(aws sts get-caller-identity --query Account --output text)
+          [ "$caller" = "$AWS_ACCOUNT_ID" ] || {
+            echo "::error::Configured AWS credentials belong to account $caller, expected $AWS_ACCOUNT_ID."
+            exit 1
+          }
+          aws ecr describe-repositories --repository-names "$ECR_REPOSITORY" >/dev/null || {
+            echo "::error::ECR repository '$ECR_REPOSITORY' was not found in $AWS_REGION. Create it in the Sydney region, or set the ECR_REPOSITORY Actions variable."
+            exit 1
+          }
+
+      - uses: aws-actions/amazon-ecr-login@v2
 
       - uses: docker/setup-buildx-action@v3
 
@@ -215,47 +244,57 @@ jobs:
       url: ${{ vars.API_BASE_URL }}
     permissions:
       contents: read
-      packages: read
     outputs:
       previous_image: ${{ steps.current.outputs.image }}
     env:
       APP_DIR: ${{ vars.EC2_APP_DIR || '/opt/questo' }}
+      EC2_INSTANCE_ID: ${{ secrets.EC2_INSTANCE_ID }}
     steps:
       - uses: actions/checkout@v4
 
-      - uses: ./.github/actions/ec2-ssh
+      - uses: aws-actions/configure-aws-credentials@v4
         with:
-          host: ${{ secrets.EC2_HOST }}
-          user: ${{ secrets.EC2_USER }}
-          key: ${{ secrets.EC2_SSH_KEY }}
-          known_hosts: ${{ secrets.EC2_SSH_KNOWN_HOSTS }}
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
 
       - name: What is live right now
         id: current
         run: |
           set -eu
-          image=$(ssh app "sed -n 's/^API_IMAGE=//p' '$APP_DIR/release.env' 2>/dev/null || true")
+          app_dir_b64=$(printf '%s' "$APP_DIR" | base64 | tr -d '\n')
+          image=$(printf 'APP_DIR="$(printf %%s %s | base64 -d)"\nsed -n "s/^API_IMAGE=//p" "$APP_DIR/release.env" 2>/dev/null || true\n' "$app_dir_b64" | bash .github/scripts/ssm-run-command.sh "$EC2_INSTANCE_ID")
           echo "Currently live: ${image:-<none recorded>}"
           echo "image=$image" >> "$GITHUB_OUTPUT"
 
       - name: Ship the stack definition
         run: |
           set -eu
-          ssh app "test -f '$APP_DIR/.env.prod'" || {
-            echo "::error::$APP_DIR/.env.prod is missing on the server. Production settings live only there; see the README's Deployment section."
-            exit 1
-          }
-          scp docker-compose.prod.yml .github/scripts/ec2-deploy.sh "app:$APP_DIR/"
+          test -f docker-compose.prod.yml
+          test -f .github/scripts/ssm-run-command.sh
 
       - name: Pull, migrate, start
         timeout-minutes: 15
         env:
           IMAGE: ${{ needs.build.outputs.api_image }}
-          ACTOR: ${{ github.actor }}
-          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EC2_INSTANCE_ID: ${{ secrets.EC2_INSTANCE_ID }}
+          APP_DIR: ${{ vars.EC2_APP_DIR || '/opt/questo' }}
         run: |
           set -eu
-          printf '%s' "$TOKEN" | ssh app "bash '$APP_DIR/ec2-deploy.sh' '$IMAGE' '$ACTOR'" || {
+          app_dir_b64=$(printf '%s' "$APP_DIR" | base64 | tr -d '\n')
+          compose_b64=$(base64 < docker-compose.prod.yml | tr -d '\n')
+          deploy_b64=$(base64 < .github/scripts/ec2-deploy.sh | tr -d '\n')
+          image_b64=$(printf '%s' "$IMAGE" | base64 | tr -d '\n')
+          {
+            printf 'set -eu\n'
+            printf 'APP_DIR="$(printf %%s %s | base64 -d)"\n' "$app_dir_b64"
+            printf 'install -d -m 0750 "$APP_DIR"\n'
+            printf 'printf %%s %s | base64 -d > "$APP_DIR/docker-compose.prod.yml"\n' "$compose_b64"
+            printf 'printf %%s %s | base64 -d > "$APP_DIR/ec2-deploy.sh"\n' "$deploy_b64"
+            printf 'chmod 0750 "$APP_DIR/ec2-deploy.sh"\n'
+            printf 'test -f "$APP_DIR/.env.prod" || { echo "Missing $APP_DIR/.env.prod" >&2; exit 1; }\n'
+            printf 'bash "$APP_DIR/ec2-deploy.sh" "$(printf %%s %s | base64 -d)"\n' "$image_b64"
+          } | bash .github/scripts/ssm-run-command.sh "$EC2_INSTANCE_ID" || {
             echo "::error::The new release did not come up healthy, so the API may be down. The rollback job says what can be undone, and never touches the schema."
             exit 1
           }
@@ -354,17 +393,24 @@ jobs:
       url: ${{ vars.API_BASE_URL }}
     permissions:
       contents: read
-      packages: read
     outputs:
       migrations_added: ${{ steps.schema.outputs.added }}
     env:
       APP_DIR: ${{ vars.EC2_APP_DIR || '/opt/questo' }}
+      EC2_INSTANCE_ID: ${{ secrets.EC2_INSTANCE_ID }}
       PREVIOUS_IMAGE: ${{ needs.deploy.outputs.previous_image }}
     steps:
       - uses: actions/checkout@v4
         with:
           # Full history: the rollback diffs this commit's migrations against the restored image's commit.
           fetch-depth: 0
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        if: needs.deploy.result == 'failure' || needs.smoke.result == 'failure'
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
 
       - name: Did this release add migrations
         id: schema
@@ -437,30 +483,26 @@ jobs:
             if [ -z "$target" ]; then
               echo "   To find it: \`uv run alembic heads\` on a checkout of $commit."
             fi
-            echo "4. On the server, run \`bash $APP_DIR/ec2-deploy.sh <image>\` with $image, after logging in to the registry. It restarts the API and the worker on that image. \`/health\` should then report \`db_revision\` \`$previous_head\`."
+            echo "4. On the server, run \`bash $APP_DIR/ec2-deploy.sh <image>\` with $image. The EC2 instance role authenticates to ECR. It restarts the API and the worker on that image. \`/health\` should then report \`db_revision\` \`$previous_head\`."
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
           echo "::error::Not rolled back: this release added migrations (or it cannot be told), and the rollback never touches the schema. Production was left as it is; the manual steps are in this job's summary."
           exit 1
 
-      - uses: ./.github/actions/ec2-ssh
-        if: steps.schema.outputs.added == '0'
-        with:
-          host: ${{ secrets.EC2_HOST }}
-          user: ${{ secrets.EC2_USER }}
-          key: ${{ secrets.EC2_SSH_KEY }}
-          known_hosts: ${{ secrets.EC2_SSH_KNOWN_HOSTS }}
-
-      # Restarts the API and then the worker on the previous image, exactly as a deploy would.
+      # Restarts the API and then the worker on the previous ECR image through SSM.
       - name: Redeploy the previous image
         if: steps.schema.outputs.added == '0'
         timeout-minutes: 15
-        env:
-          ACTOR: ${{ github.actor }}
-          TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -eu
-          printf '%s' "$TOKEN" | ssh app "bash '$APP_DIR/ec2-deploy.sh' '$PREVIOUS_IMAGE' '$ACTOR'" || {
+          app_dir_b64=$(printf '%s' "$APP_DIR" | base64 | tr -d '\n')
+          image_b64=$(printf '%s' "$PREVIOUS_IMAGE" | base64 | tr -d '\n')
+          {
+            printf 'set -eu\n'
+            printf 'APP_DIR="$(printf %%s %s | base64 -d)"\n' "$app_dir_b64"
+            printf 'test -f "$APP_DIR/.env.prod" || { echo "Missing $APP_DIR/.env.prod" >&2; exit 1; }\n'
+            printf 'bash "$APP_DIR/ec2-deploy.sh" "$(printf %%s %s | base64 -d)"\n' "$image_b64"
+          } | bash .github/scripts/ssm-run-command.sh "$EC2_INSTANCE_ID" || {
             echo "::error::THE ROLLBACK ITSELF FAILED. Production is on the bad release, or down. Escalate."
             exit 1
           }
