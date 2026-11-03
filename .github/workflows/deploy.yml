@@ -163,7 +163,6 @@ jobs:
     permissions:
       contents: read
     outputs:
-      api_image: ${{ steps.refs.outputs.api_image }}
       expected_revision: ${{ steps.revision.outputs.head }}
     steps:
       - uses: actions/checkout@v4
@@ -276,7 +275,7 @@ jobs:
       - name: Pull, migrate, start
         timeout-minutes: 15
         env:
-          IMAGE: ${{ needs.build.outputs.api_image }}
+          IMAGE: ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.${{ secrets.AWS_REGION }}.amazonaws.com/${{ vars.ECR_REPOSITORY || 'questo-api' }}:sha-${{ github.sha }}
           EC2_INSTANCE_ID: ${{ secrets.EC2_INSTANCE_ID }}
           APP_DIR: ${{ vars.EC2_APP_DIR || '/opt/questo' }}
         run: |
