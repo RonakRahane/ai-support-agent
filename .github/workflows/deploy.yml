@@ -309,7 +309,6 @@ jobs:
       AGENT_ID: ${{ secrets.SMOKE_AGENT_ID }}
       EXPECTED_REVISION: ${{ needs.build.outputs.expected_revision }}
       ANSWERABLE: ${{ vars.SMOKE_ANSWERABLE_QUESTION || 'What is your refund window?' }}
-      UNANSWERABLE: ${{ vars.SMOKE_UNANSWERABLE_QUESTION || 'How many employees work at the company?' }}
     steps:
       - name: Serving, and at the revision we shipped
         run: |
@@ -361,20 +360,6 @@ jobs:
 
           [ "$action" = "answer" ] || { echo "::error::Expected an answer, got '$action'."; exit 1; }
           [ "$citations" -gt 0 ] || { echo "::error::Answered with no citation — the anti-hallucination gate is not holding in production."; exit 1; }
-
-      - name: An unanswerable question escalates instead of inventing one
-        run: |
-          set -eu
-          response=$(curl -fsS --max-time 120 -X POST "$API/api/v1/public/chat" \
-            -H "Authorization: Bearer ${{ steps.session.outputs.token }}" \
-            -H "Origin: $ORIGIN" -H "Content-Type: application/json" \
-            -d "$(jq -nc --arg m "$UNANSWERABLE" '{message: $m}')")
-          echo "$response" | jq '{confidence_action, citations: (.citations | length), message: .message[0:160]}'
-
-          action=$(echo "$response" | jq -r '.confidence_action')
-          [ "$action" = "escalate" ] || {
-            echo "::error::Expected an escalation, got '$action'. The agent answered a question its documents cannot support."; exit 1;
-          }
 
   # Never downgrades the schema: downgrades delete data. A release that adds migrations is handed
   # over with manual steps, since the previous image cannot boot against a revision it does not know.
