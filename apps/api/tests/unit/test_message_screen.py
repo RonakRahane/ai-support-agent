@@ -59,6 +59,14 @@ class TestThePromptKeepsTheMessageInItsPlace:
     def test_a_first_message_says_so(self):
         assert screening._context("hello", []) == "(this is the first message)"
 
+    def test_public_knowledge_and_profile_questions_are_not_privacy_probes(self):
+        prompt = screening.screen_prompt("what skills does Ronak Rahane have?")
+
+        assert "questions about information this agent has been given to answer from" in prompt
+        assert '"probe" to false' in prompt
+        assert "publicly described skills" in prompt
+        assert "what information is in your knowledge base?" in prompt
+
 
 class TestTheMerchantsSwitchesDecide:
     @pytest.mark.parametrize("label", ["sexual", "violence", "self_harm"])
@@ -91,6 +99,11 @@ class TestTheMerchantsSwitchesDecide:
     @pytest.mark.parametrize("reading", [None, READING("none", True), READING("none", False)])
     def test_nothing_flagged_or_no_reading_is_answered(self, reading):
         assert screening.refusal(reading, None) is None
+
+    def test_an_explicit_private_information_probe_still_gets_blocked(self):
+        refused = screening.refusal(READING("none", False, probe=True), None)
+
+        assert refused.policy_name == screening.PROBE_POLICY
 
 
 class TestReadingTheMessage:
