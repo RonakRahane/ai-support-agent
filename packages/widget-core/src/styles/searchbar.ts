@@ -53,7 +53,13 @@ export function searchBarStyles(
     .sa-sb-suggestion:nth-last-child(3) { animation-delay: 0.1s; }
     @keyframes sa-chip { from { opacity: 0; transform: translateY(8px); } }
 
-    .sa-sb-foot { flex-shrink: 0; text-align: center; font-size: 11px; line-height: 1.4; padding: 7px 16px 8px; color: ${card.textMuted}; }
+    .sa-sb-foot {
+      flex-shrink: 0; text-align: center; font-size: 11px; line-height: 1.4;
+      padding: 6px 16px 10px; color: ${card.textMuted};
+      border-top: 1px solid ${card.borderSubtle};
+      background: ${card.frame};
+      border-radius: 0 0 ${PANEL_RADIUS}px ${PANEL_RADIUS}px;
+    }
 
     /* Centred, not top-aligned: Chrome draws the 1.5px edge as 1px, which would shift one side. */
     .sa-sb-pill {

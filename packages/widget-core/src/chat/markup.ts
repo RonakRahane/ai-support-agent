@@ -90,6 +90,7 @@ export function searchBarMarkup(config: ResolvedWidget): string {
         <p class="sa-sb-foot">${noticeLine(config)}</p>
       </div>
 
+
       ${config.greeting ? `<div class="sa-sb-greet">${esc(config.greeting)}</div>` : ''}
       ${suggestionsMarkup(suggestionsFor(config))}
       <form class="sa-sb-pill">

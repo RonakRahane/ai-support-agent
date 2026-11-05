@@ -24,6 +24,7 @@ ${Ce(e)}
 <p class="sa-sb-foot">${Le(e)}</p>
 </div>
 
+
 ${e.greeting?`<div class="sa-sb-greet">${F(e.greeting)}</div>`:""}
 ${At(ce(e))}
 <form class="sa-sb-pill">
@@ -285,7 +286,13 @@ animation:sa-chip 0.24s cubic-bezier(0.2,0.8,0.2,1) backwards;
 .sa-sb-suggestion:nth-last-child(2){animation-delay:0.05s;}
 .sa-sb-suggestion:nth-last-child(3){animation-delay:0.1s;}
 @keyframes sa-chip{from{opacity:0;transform:translateY(8px);}}
-.sa-sb-foot{flex-shrink:0;text-align:center;font-size:11px;line-height:1.4;padding:7px 16px 8px;color:${t.textMuted};}
+.sa-sb-foot{
+flex-shrink:0;text-align:center;font-size:11px;line-height:1.4;
+padding:6px 16px 10px;color:${t.textMuted};
+border-top:1px solid ${t.borderSubtle};
+background:${t.frame};
+border-radius:0 0 22px 22px;
+}
 .sa-sb-pill{
 width:100%;min-height:${n.barHeight}px;flex-shrink:0;
 padding:${(n.barHeight-35)/2}px ${(n.barHeight-35)/2}px ${(n.barHeight-35)/2}px 20px;
