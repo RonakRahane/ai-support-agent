@@ -218,14 +218,22 @@ export function getBubbleStyles(config: BubbleStyleInput): string {
     #sa-widget-iframe.search-bar-mode.open {
       left: 50%; right: auto;
       width: ${Math.max(config.barWidth + 128, 520)}px; max-width: 90vw;
-      height: ${config.panelHeight}px; max-height: 85vh;
+      height: calc(100vh - 32px);
+      height: calc(100dvh - 32px);
+      max-height: 98dvh;
       border-radius: 0; transform: translateX(-50%);
       background: transparent; box-shadow: none;
     }
     @media (max-width: 900px) {
       #sa-widget-iframe.search-bar-mode { width: calc(92vw + ${2 * STAGE_PAD}px); }
       #sa-widget-iframe.search-bar-mode.primed { width: calc(92vw + ${2 * STAGE_PAD}px); height: ${config.barHeight + 216 + 2 * STAGE_PAD}px; }
-      #sa-widget-iframe.search-bar-mode.open { width: 92vw; height: min(${config.panelHeight}px, 85vh); }
+      #sa-widget-iframe.search-bar-mode.open {
+        bottom: 0px;
+        width: 92vw;
+        height: calc(100vh - 4vw);
+        height: calc(100dvh - 4vw);
+        max-height: calc(100dvh - 4vw);
+      }
     }
     `)}
     ${config.panelSurface === 'glass' ? pinned(glassPageStyles()) : ''}

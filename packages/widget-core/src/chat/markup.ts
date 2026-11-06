@@ -85,9 +85,9 @@ export function searchBarMarkup(config: ResolvedWidget): string {
         <div class="sa-fin-well">
           <div class="sa-fin-messages"></div>
           ${privacyMarkup(config)}
+          <p class="sa-sb-foot">${noticeLine(config)}</p>
         </div>
         <button type="button" class="sa-sb-jump" title="Jump to the latest message" aria-label="Jump to the latest message">${ICONS.chevronDown}</button>
-        <p class="sa-sb-foot">${noticeLine(config)}</p>
       </div>
 
 

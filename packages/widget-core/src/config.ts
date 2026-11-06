@@ -121,7 +121,7 @@ export const DESIGN_LIMITS = {
   suggestions: 3,
   barWidth: { min: 320, max: 900 },
   barHeight: { min: 44, max: 72 },
-  panelHeight: { min: 360, max: 800 },
+  panelHeight: { min: 360, max: 1200 },
   privacyUrl: 300,
 } as const;
 

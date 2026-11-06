@@ -113,6 +113,7 @@ export function mountWidget({ doc, design, agentId, api }: MountOptions): () => 
     }
   }
   function restoreSize() {
+    if (win.innerWidth <= 900) return;
     let stored: string | null = null;
     try { stored = win.localStorage.getItem(SIZE_KEY); } catch { /* unreadable storage: the default size applies */}
     const m = /^(\d+)x(\d+)$/.exec(stored || '');

@@ -27,7 +27,9 @@ export function searchBarStyles(
     .collapsed .sa-sb-suggestions, .expanded .sa-sb-suggestions { display: none !important; }
     .expanded .sa-sb-card { opacity: 1; visibility: visible; transform: none; transition-delay: 0.06s, 0s, 0s; }
     /* Room for the card's shadow, which the frame would otherwise clip. */
-    .expanded { padding: 18px 18px 10px; }
+
+    .expanded { padding: 2px 2px 18px; }
+
     /* The stage is STAGE_PAD larger than the pill on every side, to fit its shadow. */
     .collapsed, .primed { padding: ${STAGE_PAD}px; }
 
@@ -53,20 +55,14 @@ export function searchBarStyles(
     .sa-sb-suggestion:nth-last-child(3) { animation-delay: 0.1s; }
     @keyframes sa-chip { from { opacity: 0; transform: translateY(8px); } }
 
-    .sa-sb-foot {
-      flex-shrink: 0; text-align: center; font-size: 11px; line-height: 1.4;
-      padding: 6px 16px 10px; color: ${card.textMuted};
-      border-top: 1px solid ${card.borderSubtle};
-      background: ${card.frame};
-      border-radius: 0 0 ${PANEL_RADIUS}px ${PANEL_RADIUS}px;
-    }
+    .sa-sb-foot { flex-shrink: 0; text-align: center; font-size: 11px; line-height: 1.4; padding: 6px 12px 6px; color: ${card.textMuted}; }
 
     /* Centred, not top-aligned: Chrome draws the 1.5px edge as 1px, which would shift one side. */
     .sa-sb-pill {
       width: 100%; min-height: ${config.barHeight}px; flex-shrink: 0;
       padding: ${(config.barHeight - 35) / 2}px ${(config.barHeight - 35) / 2}px ${(config.barHeight - 35) / 2}px 20px;
       display: flex; align-items: center; gap: 8px; cursor: pointer;
-      background: ${bar.surface}; border: 1.5px solid ${bar.accent}; border-radius: ${Math.round(config.barHeight / 2) + 1}px;
+      background: ${bar.surface}; border: 1px solid ${bar.accent}; border-top: 1.5px solid ${bar.accent}; border-radius: ${Math.round(config.barHeight / 2) + 1}px;
       /* Sized to fade out within STAGE_PAD. */
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 20px -4px rgba(0, 0, 0, 0.16);
     }
@@ -100,14 +96,14 @@ export function searchBarStyles(
     .sa-sb-multi .sa-fin-prompt { align-self: flex-start; margin-top: 10px; }
 
     .sa-sb-card {
-      flex: 1; min-height: 0; margin-bottom: 12px; padding: 0 6px;
+      flex: 1; min-height: 0; margin-bottom: 12px; padding: 0 6px 7px;
       display: flex; flex-direction: column; position: relative; overflow: hidden;
       background: ${card.frame}; color: ${card.text};
       border: 1px solid ${card.border}; border-radius: ${PANEL_RADIUS}px;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 20px -8px rgba(0, 0, 0, 0.14), 0 16px 36px -16px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04);
     }
     .sa-sb-jump {
-      position: absolute; left: 50%; bottom: 44px; transform: translate(-50%, 8px);
+      position: absolute; left: 50%; bottom: 24px; transform: translate(-50%, 8px);
       width: 32px; height: 32px; border-radius: 50%; border: 1px solid ${card.border};
       background: ${card.surfaceAlt}; color: ${card.textStrong};
       display: flex; align-items: center; justify-content: center;
