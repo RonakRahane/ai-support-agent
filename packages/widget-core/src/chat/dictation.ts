@@ -48,9 +48,7 @@ export function createDictation(
     if (discard) {
       session = null;
       current?.abort();
-    } else {
-      current?.stop();
-    }
+    } else current?.stop();
   };
 
   const hush = () => {
@@ -61,6 +59,10 @@ export function createDictation(
   const listen = () => {
     if (!listening) return;
     hush();
+    if (session) {
+      session.onresult = null;
+      try { session.abort(); } catch {}
+    }
     const rec = new Recognition();
     session = rec;
     rec.lang = lang;
@@ -74,10 +76,13 @@ export function createDictation(
       let mid = '';
       for (let i = 0; i < ev.results.length; i++) {
         const r = ev.results[i];
-        const t = r?.[0]?.transcript || '';
-        if (r.isFinal !== false) fin += t; else mid += t;
+        const t = (r?.[0]?.transcript || '').trim();
+        if (t) {
+          if (r.isFinal !== false) fin = join(fin, t);
+          else mid = join(mid, t);
+        }
       }
-      heard = join(fin, mid).replace(/\s+/g, ' ');
+      heard = join(fin, mid);
       // maxlength does not apply to a value set from code.
       box.value = join(kept, heard).slice(0, 2000);
       onWrite();
@@ -93,7 +98,7 @@ export function createDictation(
       kept = join(kept, heard);
       heard = '';
       if (listening) {
-        timer = setTimeout(listen, 80);
+        timer = setTimeout(listen, 250);
         return;
       }
       session = null;
@@ -104,9 +109,9 @@ export function createDictation(
       rec.start();
       retries = 0;
     } catch {
-      if (listening && retries < 10) {
+      if (listening && retries < 8) {
         retries++;
-        timer = setTimeout(listen, Math.min(100 * 2 ** retries, 1500));
+        timer = setTimeout(listen, 200 * retries);
       } else stop(true);
     }
   };

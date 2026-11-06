@@ -32,7 +32,7 @@ export function buildSearchBar(
   const speech = window as unknown as { SpeechRecognition?: RecognitionCtor; webkitSpeechRecognition?: RecognitionCtor };
   const Recognition = speech.SpeechRecognition || speech.webkitSpeechRecognition;
   const dictation = mic && Recognition
-    ? createDictation(Recognition, pillTextarea, document.documentElement.lang || 'en-US', (on) => mic.classList.toggle('listening', on), () => {
+    ? createDictation(Recognition, pillTextarea, navigator.language || 'en-US', (on) => mic.classList.toggle('listening', on), () => {
       refit();
       pillTextarea.scrollTop = pillTextarea.scrollHeight;
     })
