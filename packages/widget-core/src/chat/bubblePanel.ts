@@ -39,13 +39,13 @@ export function buildBubble(
   inputWrap.className = 'sa-fin-input-container';
   setHTML(inputWrap, bubbleInputMarkup(config));
   bindPrivacyNote(inputWrap);
-  const well = doc.createElement('div');
-  well.className = 'sa-fin-well';
-  well.append(messagesEl, inputWrap);
   const footer = doc.createElement('div');
   footer.className = 'sa-fin-footer-notice';
   setHTML(footer, noticeLine(config));
-  panel.append(well, footer);
+  const well = doc.createElement('div');
+  well.className = 'sa-fin-well';
+  well.append(messagesEl, footer, inputWrap);
+  panel.append(well);
 
   const input = inputWrap.querySelector('input') as HTMLInputElement;
   const sendBtn = inputWrap.querySelector('.sa-fin-send-btn') as HTMLButtonElement;

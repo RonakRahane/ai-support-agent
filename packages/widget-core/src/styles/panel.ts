@@ -33,6 +33,7 @@ export function getWidgetStyles(config: PanelStyleInput): string {
       height: 100%; display: flex; flex-direction: column; position: relative; overflow: hidden;
       background: ${p.frame}; color: ${p.text};
       border: 1px solid ${p.border}; border-radius: ${PANEL_RADIUS}px;
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.04);
       padding: 0 6px 6px;
     }
 

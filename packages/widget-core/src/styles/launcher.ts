@@ -181,7 +181,7 @@ export function getBubbleStyles(config: BubbleStyleInput): string {
       width: min(${BUBBLE_PANEL.width}px, calc(100vw - ${config.offset * 2 + 8}px));
       height: ${BUBBLE_PANEL.height}px; max-height: calc(100vh - ${config.offset * 2 + 8}px);
       border: none; z-index: 2147483647; border-radius: ${PANEL_RADIUS}px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.06), 0 8px 24px -6px rgba(0,0,0,0.14), 0 24px 56px -12px rgba(0,0,0,0.18);
+      box-shadow: 0 4px 24px rgba(0,0,0,0.12), 0 1px 4px rgba(0,0,0,0.06);
       opacity: 0; transform: translateY(8px) scale(0.98);
       transform-origin: ${config.position === 'bottom-left' ? 'left' : 'right'} bottom;
       pointer-events: none;
@@ -195,22 +195,6 @@ export function getBubbleStyles(config: BubbleStyleInput): string {
     }
     #sa-widget-iframe.sa-goo { transform: none; transition: visibility 0s 0.5s, box-shadow 0.3s ease; }
     #sa-widget-iframe.sa-goo.open { transition: visibility 0s, box-shadow 0.3s ease; }
-
-    @media (max-width: 900px) {
-      #sa-widget-iframe:not(.search-bar-mode) {
-        /* On mobile the bubble panel covers nearly the full screen with equal margins on all sides,
-           matching the search-bar widget mobile layout. Animations are untouched. */
-        bottom: 2vw !important;
-        right: 2vw !important;
-        left: 2vw !important;
-        width: auto !important;
-        height: calc(100vh - 4vw) !important;
-        height: calc(100dvh - 4vw) !important;
-        max-height: calc(100dvh - 4vw) !important;
-        border-radius: 22px !important;
-        transform-origin: center bottom !important;
-      }
-    }
 
     /* The search-bar iframe is a transparent stage; the bar and chips draw their own surfaces. */
     #sa-widget-iframe.search-bar-mode {
@@ -252,6 +236,22 @@ export function getBubbleStyles(config: BubbleStyleInput): string {
       }
     }
     `)}
+    /* Bubble widget mobile: same full-screen panel size as the search-bar widget.
+     * These rules must be OUTSIDE pinned() so they override the pinned !important base sizes. */
+    @media (max-width: 900px) {
+      #sa-widget-iframe:not(.search-bar-mode) {
+        left: 4vw !important;
+        right: auto !important;
+        bottom: 2vw !important;
+        width: 92vw !important;
+        height: calc(100vh - 4vw) !important;
+        height: calc(100dvh - 4vw) !important;
+        max-height: calc(100dvh - 4vw) !important;
+        border-radius: 22px !important;
+        transform-origin: center bottom !important;
+      }
+    }
+
     ${config.panelSurface === 'glass' ? pinned(glassPageStyles()) : ''}
 
     @media (prefers-reduced-motion: reduce) {
