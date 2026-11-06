@@ -196,6 +196,22 @@ export function getBubbleStyles(config: BubbleStyleInput): string {
     #sa-widget-iframe.sa-goo { transform: none; transition: visibility 0s 0.5s, box-shadow 0.3s ease; }
     #sa-widget-iframe.sa-goo.open { transition: visibility 0s, box-shadow 0.3s ease; }
 
+    @media (max-width: 900px) {
+      #sa-widget-iframe:not(.search-bar-mode) {
+        /* On mobile the bubble panel covers nearly the full screen with equal margins on all sides,
+           matching the search-bar widget mobile layout. Animations are untouched. */
+        bottom: 2vw !important;
+        right: 2vw !important;
+        left: 2vw !important;
+        width: auto !important;
+        height: calc(100vh - 4vw) !important;
+        height: calc(100dvh - 4vw) !important;
+        max-height: calc(100dvh - 4vw) !important;
+        border-radius: 22px !important;
+        transform-origin: center bottom !important;
+      }
+    }
+
     /* The search-bar iframe is a transparent stage; the bar and chips draw their own surfaces. */
     #sa-widget-iframe.search-bar-mode {
       position: fixed;
