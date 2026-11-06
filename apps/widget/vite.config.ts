@@ -6,7 +6,7 @@ import { defineConfig, type Plugin } from 'vite';
 const OUT_DIR = resolve(__dirname, '../web/public');
 const OUT_FILE = 'widget.js';
 
-const GZIP_BUDGET_BYTES = 27 * 1024;
+const GZIP_BUDGET_BYTES = 28 * 1024;
 
 function sizeBudget(): Plugin {
   return {

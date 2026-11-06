@@ -1,5 +1,5 @@
 import { GREETING_MS } from '../config';
-import { createDictation, type RecognitionCtor } from './dictation';
+import { wireDictation } from './dictation';
 import { CONTINUE_PLACEHOLDER, searchBarMarkup, suggestionsFor } from './markup';
 import type { BarState, ChatConfig, ChatPanel } from './panel';
 import { bindPrivacyNote } from './privacyNote';
@@ -28,15 +28,10 @@ export function buildSearchBar(
   const suggestionButtons = Array.from(
     panel.querySelectorAll<HTMLButtonElement>('.sa-sb-suggestion'),
   );
-  const mic = panel.querySelector('.sa-sb-mic') as HTMLButtonElement | null;
-  const speech = window as unknown as { SpeechRecognition?: RecognitionCtor; webkitSpeechRecognition?: RecognitionCtor };
-  const Recognition = speech.SpeechRecognition || speech.webkitSpeechRecognition;
-  const dictation = mic && Recognition
-    ? createDictation(Recognition, pillTextarea, navigator.language || 'en-US', (on) => mic.classList.toggle('listening', on), () => {
-      refit();
-      pillTextarea.scrollTop = pillTextarea.scrollHeight;
-    })
-    : null;
+  const dictation = wireDictation(panel, pillTextarea, () => {
+    refit();
+    pillTextarea.scrollTop = pillTextarea.scrollHeight;
+  }, prime);
 
   const greet = () => { if (config.greeting) messagesEl.appendChild(transcript.bubble('sa-fin-msg-bot', config.greeting)); };
   greet();
@@ -192,20 +187,6 @@ export function buildSearchBar(
   panel.querySelector('.sa-sb-greet')?.addEventListener('click', prime);
   pillTextarea.addEventListener('focus', prime);
   pillTextarea.addEventListener('input', refit);
-
-  if (mic && dictation) {
-    mic.addEventListener('click', (e) => {
-      e.stopPropagation();
-      prime();
-      dictation.toggle();
-    });
-    // Typing stops dictation without discarding what was already spoken.
-    pillTextarea.addEventListener('input', (e) => {
-      if (e.isTrusted) dictation.stop(false);
-    });
-  } else {
-    mic?.remove();
-  }
 
   const ask = () => {
     if (transcript.busy()) return;

@@ -78,6 +78,8 @@ export function suggestionsMarkup(suggestions: string[]): string {
   `;
 }
 
+const MIC_BTN = `<button type="button" class="sa-sb-tool sa-sb-mic" title="Speak your question" aria-label="Speak your question">${ICONS.mic}</button>`;
+
 export function searchBarMarkup(config: ResolvedWidget): string {
   return `
       <div class="sa-sb-card" role="dialog" aria-label="${esc(config.agentName)}">
@@ -97,7 +99,7 @@ export function searchBarMarkup(config: ResolvedWidget): string {
         ${PROMPT}
         <textarea rows="1" maxlength="2000" placeholder="${esc(config.placeholder)}" class="sa-sb-input" aria-label="Ask a question"></textarea>
         <div class="sa-sb-actions">
-          <button type="button" class="sa-sb-tool sa-sb-mic" title="Speak your question" aria-label="Speak your question">${ICONS.mic}</button>
+          ${MIC_BTN}
           <button type="submit" class="sa-sb-submit" aria-label="Send">${ICONS.arrowUp}</button>
         </div>
       </form>
@@ -182,7 +184,10 @@ export function bubbleInputMarkup(config: ResolvedWidget): string {
     <div class="sa-fin-input-pill">
       ${PROMPT}
       <input type="text" maxlength="2000" placeholder="${esc(config.placeholder)}" aria-label="Ask a question" />
-      <button type="button" class="sa-fin-send-btn inactive" disabled aria-label="Send">${ICONS.arrowUp}</button>
+      <div class="sa-sb-actions">
+        ${MIC_BTN}
+        <button type="button" class="sa-fin-send-btn inactive" disabled aria-label="Send">${ICONS.arrowUp}</button>
+      </div>
     </div>
   `;
 }

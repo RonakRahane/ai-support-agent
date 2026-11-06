@@ -1,4 +1,5 @@
 import { bubbleHeaderMarkup, bubbleInputMarkup, bubbleSuggestionsMarkup, CONTINUE_PLACEHOLDER, noticeLine } from './markup';
+import { wireDictation } from './dictation';
 import type { ChatConfig, ChatPanel } from './panel';
 import { bindPrivacyNote } from './privacyNote';
 import { attachResizeGrip } from './resizeGrip';
@@ -51,6 +52,13 @@ export function buildBubble(
   const sendBtn = inputWrap.querySelector('.sa-fin-send-btn') as HTMLButtonElement;
   if (transcript.hasConversation()) input.placeholder = CONTINUE_PLACEHOLDER;
 
+  const dictation = wireDictation(inputWrap, input, () => {
+    const hasText = input.value.trim().length > 0;
+    sendBtn.classList.toggle('active', hasText);
+    sendBtn.classList.toggle('inactive', !hasText);
+    sendBtn.disabled = !hasText && !transcript.busy();
+  });
+
   if (onSize) attachResizeGrip(doc, panel, config.position === 'bottom-left', onSize);
   footer.querySelector('.sa-fin-person-link')?.addEventListener('click', () => {
     suggestions.remove();
@@ -85,6 +93,7 @@ export function buildBubble(
   const handleSend = () => {
     const text = input.value.trim();
     if (!text || transcript.busy()) return;
+    dictation?.stop(false);
     input.value = '';
     sendBtn.className = 'sa-fin-send-btn inactive';
     sendBtn.disabled = true;

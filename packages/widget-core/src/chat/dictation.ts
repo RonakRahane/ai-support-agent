@@ -132,3 +132,30 @@ export function createDictation(
     stop,
   };
 }
+
+export function wireDictation(
+  panel: HTMLElement,
+  box: HTMLTextAreaElement | HTMLInputElement,
+  onWrite: () => void,
+  onClick?: () => void,
+): Dictation | null {
+  const mic = panel.querySelector('.sa-sb-mic') as HTMLButtonElement | null;
+  const speech = window as unknown as { SpeechRecognition?: RecognitionCtor; webkitSpeechRecognition?: RecognitionCtor };
+  const Recognition = speech.SpeechRecognition || speech.webkitSpeechRecognition;
+  const dictation = mic && Recognition
+    ? createDictation(Recognition, box, navigator.language || 'en-US', (on) => mic.classList.toggle('listening', on), onWrite)
+    : null;
+  if (mic && dictation) {
+    mic.addEventListener('click', (e) => {
+      e.stopPropagation();
+      onClick?.();
+      dictation.toggle();
+    });
+    box.addEventListener('input', (e) => {
+      if (e.isTrusted) dictation.stop(false);
+    });
+  } else {
+    mic?.remove();
+  }
+  return dictation;
+}
