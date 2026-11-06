@@ -28,10 +28,6 @@ export function buildSearchBar(
   const suggestionButtons = Array.from(
     panel.querySelectorAll<HTMLButtonElement>('.sa-sb-suggestion'),
   );
-  const dictation = wireDictation(panel, pillTextarea, () => {
-    refit();
-    pillTextarea.scrollTop = pillTextarea.scrollHeight;
-  }, prime);
 
   const greet = () => { if (config.greeting) messagesEl.appendChild(transcript.bubble('sa-fin-msg-bot', config.greeting)); };
   greet();
@@ -111,6 +107,11 @@ export function buildSearchBar(
     setState('primed');
     pillTextarea.focus();
   };
+
+  const dictation = wireDictation(panel, pillTextarea, () => {
+    refit();
+    pillTextarea.scrollTop = pillTextarea.scrollHeight;
+  }, prime);
 
   // The channel stays open 30 s after closing, so a quick reopen reuses it instead of hitting the server's cap.
   const LIVE_GRACE_MS = 30_000;

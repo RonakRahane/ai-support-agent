@@ -78,7 +78,7 @@ export function createDictation(
         const r = ev.results[i];
         const t = (r?.[0]?.transcript || '').trim();
         if (t) {
-          if (r.isFinal !== false) fin = join(fin, t);
+          if (!r || r.isFinal !== false) fin = join(fin, t);
           else mid = join(mid, t);
         }
       }
