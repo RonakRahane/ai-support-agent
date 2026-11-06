@@ -199,8 +199,10 @@ export function buildSearchBar(
       prime();
       dictation.toggle();
     });
-    // Typing stops dictation, or later words would overwrite what was typed.
-    pillTextarea.addEventListener('input', () => dictation.stop(true));
+    // Typing stops dictation without discarding what was already spoken.
+    pillTextarea.addEventListener('input', (e) => {
+      if (e.isTrusted) dictation.stop(false);
+    });
   } else {
     mic?.remove();
   }
