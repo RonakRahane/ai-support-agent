@@ -38,14 +38,14 @@ export function AgentsToolbar({
     return (
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
             <div className="relative flex-1 max-w-md">
-                <Search size={15} className="absolute left-3 top-1/2 z-10 -translate-y-1/2 text-muted" />
+                <Search size={14} className="absolute left-2.5 sm:left-3 top-1/2 z-10 -translate-y-1/2 text-muted pointer-events-none" />
                 <Input
                     type="text"
                     aria-label="Filter agents"
-                    placeholder="Filter agents by name, model, or description..."
+                    placeholder="Filter agents by name, model..."
                     value={query}
                     onChange={(e) => onQuery(e.target.value)}
-                    inputClassName="pl-9"
+                    inputClassName="pl-8 sm:pl-9"
                 />
             </div>
 

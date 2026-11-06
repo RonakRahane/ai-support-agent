@@ -10,8 +10,8 @@ import { useId } from "react";
 import { cn } from "./cn";
 
 export const FIELD_BASE =
-  "w-full rounded-lg border bg-base px-3 py-1.5 sm:py-2 text-[13px] text-foreground " +
-  "placeholder:text-muted/50 outline-none transition-colors";
+  "w-full rounded-lg border bg-base px-2.5 sm:px-3 py-1.5 sm:py-2 text-[12px] sm:text-[13px] text-foreground " +
+  "placeholder:text-[11px] sm:placeholder:text-[12px] placeholder:text-muted/50 outline-none transition-colors";
 
 const FIELD_TONE = {
   normal: "border-ghost focus:border-subtle",
@@ -112,7 +112,7 @@ export function Input({
         aria-describedby={described}
         className={cn(
           FIELD_BASE,
-          "h-9",
+          "h-8 sm:h-9",
           error ? FIELD_TONE.invalid : FIELD_TONE.normal,
           FIELD_DISABLED,
           inputClassName,
@@ -221,7 +221,7 @@ export function Select({
           aria-describedby={described}
           className={cn(
             FIELD_BASE,
-            "h-9 appearance-none pr-9",
+            "h-8 sm:h-9 appearance-none pr-8 sm:pr-9",
             error ? FIELD_TONE.invalid : FIELD_TONE.normal,
             FIELD_DISABLED,
             selectClassName,
@@ -245,7 +245,7 @@ export function Select({
         <svg
           aria-hidden
           viewBox="0 0 16 16"
-          className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted"
+          className="pointer-events-none absolute right-2.5 sm:right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted"
           fill="none"
           stroke="currentColor"
           strokeWidth="1.5"
