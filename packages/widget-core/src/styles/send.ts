@@ -10,6 +10,6 @@ export function sendStyles(button: string, idle: string, p: Palette): string {
       transition: background-color 0.15s, color 0.15s, opacity 0.15s;
     }
     ${button}:hover { opacity: 0.88; }
-    ${idle}:not(.sa-stop) { background: ${p.raised}; color: ${p.textFaint}; box-shadow: none; opacity: 1; cursor: default; }
+    ${idle}:not(.sa-stop) { background: ${p.send}; color: ${p.onSend}; opacity: 0.6; box-shadow: inset 0 0 0 1px ${p.border}; cursor: default; }
   `;
 }

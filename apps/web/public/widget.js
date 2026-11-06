@@ -246,7 +246,7 @@ animation:sa-caret 1s steps(2,end) infinite;
       transition: background-color 0.15s, color 0.15s, opacity 0.15s;
     }
     ${e}:hover { opacity: 0.88; }
-    ${t}:not(.sa-stop) { background: ${n.raised}; color: ${n.textFaint}; box-shadow: none; opacity: 1; cursor: default; }
+    ${t}:not(.sa-stop) { background: ${n.send}; color: ${n.onSend}; opacity: 0.6; box-shadow: inset 0 0 0 1px ${n.border}; cursor: default; }
   `}function An(e,t,n){return`
 .sa-panel-searchbar{
 height:100%;color:${e.text};
