@@ -90,16 +90,23 @@ function sharedChrome(p: Palette): string {
     .sa-fin-input-container { padding: 4px 8px 8px; flex-shrink: 0; }
     .sa-fin-input-pill {
       display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 3px 0 14px;
-      border: 1px solid ${p.borderStrong}; border-radius: 999px; transition: border-color 0.15s;
+      background: ${p.surface};
+      border: 1px solid ${p.accent}; border-top: 1.5px solid ${p.accent};
+      border-radius: 999px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
-    .sa-fin-input-pill:focus-within { border-color: ${p.accent}; }
-    .sa-fin-prompt { color: ${p.prompt}; font: 600 15px/1 ${MONO}; opacity: 0.75; transition: opacity 0.15s; }
+    .sa-fin-input-pill:focus-within {
+      border-color: ${p.accent};
+      box-shadow: 0 0 0 1.5px ${p.accent}, 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+    .sa-fin-prompt { color: ${p.prompt}; font: 600 15px/1 ${MONO}; opacity: 0.85; transition: opacity 0.15s; }
     .sa-fin-input-pill:focus-within .sa-fin-prompt, .sa-sb-pill:focus-within .sa-fin-prompt { opacity: 1; }
     .sa-fin-input-pill input {
       flex: 1; min-width: 0; background: none; border: 0; outline: none;
-      font: 13.5px/1.4 ${MONO}; letter-spacing: 0; color: ${p.textStrong}; padding: 8px 0;
+      font: 500 14px/1.4 ${FONT_STACK}; letter-spacing: -0.006em; color: ${p.textStrong}; padding: 8px 0;
     }
-    .sa-fin-input-pill input::placeholder { color: ${p.textFaint}; }
+    .sa-fin-input-pill input::placeholder { color: ${p.textMuted}; font-weight: 400; }
 
     ${sendStyles('.sa-fin-send-btn', '.sa-fin-send-btn.inactive', p)}
     .sa-fin-send-btn { width: 36px; height: 36px; }

@@ -1,4 +1,4 @@
-import { bubbleHeaderMarkup, bubbleInputMarkup, bubbleSuggestionsMarkup, noticeLine } from './markup';
+import { bubbleHeaderMarkup, bubbleInputMarkup, bubbleSuggestionsMarkup, CONTINUE_PLACEHOLDER, noticeLine } from './markup';
 import type { ChatConfig, ChatPanel } from './panel';
 import { bindPrivacyNote } from './privacyNote';
 import { attachResizeGrip } from './resizeGrip';
@@ -49,6 +49,7 @@ export function buildBubble(
 
   const input = inputWrap.querySelector('input') as HTMLInputElement;
   const sendBtn = inputWrap.querySelector('.sa-fin-send-btn') as HTMLButtonElement;
+  if (transcript.hasConversation()) input.placeholder = CONTINUE_PLACEHOLDER;
 
   if (onSize) attachResizeGrip(doc, panel, config.position === 'bottom-left', onSize);
   footer.querySelector('.sa-fin-person-link')?.addEventListener('click', () => {
@@ -58,6 +59,7 @@ export function buildBubble(
 
   const send = (text: string) => {
     if (!text || transcript.busy()) return;
+    input.placeholder = CONTINUE_PLACEHOLDER;
     suggestions.remove();
     void transcript.send(text, messagesEl, botMeta);
   };
@@ -68,6 +70,7 @@ export function buildBubble(
 
   header.querySelector('.sa-fin-new')?.addEventListener('click', () => {
     if (!transcript.reset()) return;
+    input.placeholder = config.placeholder;
     fresh();
     input.focus();
   });
