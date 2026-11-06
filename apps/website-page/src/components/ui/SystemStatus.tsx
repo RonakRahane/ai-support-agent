@@ -1,4 +1,4 @@
-import { cx } from "./Primitives";
+import { cx, Roll } from "./Primitives";
 
 export function SystemStatus({ className }: { className?: string }) {
   const statusEnv = (
@@ -34,7 +34,7 @@ export function SystemStatus({ className }: { className?: string }) {
       className={cx(
         "inline-flex items-center gap-2 rounded-full border border-[var(--color-panel-line)] px-2.5 py-1",
         "bg-[rgba(233,234,229,0.03)] hover:bg-[rgba(233,234,229,0.08)] transition-colors duration-200",
-        "panel-link eyebrow text-[11px] tracking-wider",
+        "panel-link text-[11px] tracking-wider text-[var(--color-panel-ink)]",
         className
       )}
       title={
@@ -47,7 +47,9 @@ export function SystemStatus({ className }: { className?: string }) {
         className={isActive ? "signal signal-blink" : "signal-down"}
         aria-hidden="true"
       />
-      <span>{label}</span>
+      <span className="eyebrow text-[var(--color-panel-ink)]">
+        <Roll>{label}</Roll>
+      </span>
     </span>
   );
 

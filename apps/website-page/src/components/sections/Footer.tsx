@@ -96,7 +96,7 @@ export function Footer() {
           </div>
 
           <div className="panel-rule" />
-          <div className="flex flex-col gap-4 pt-6 sm:grid sm:grid-cols-3 sm:items-center">
+          <div className="flex flex-col gap-4 pt-6 sm:flex sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
               <p className="panel-note eyebrow">© 2026 {BRAND}</p>
               <a href={TERMS_URL} className="panel-link eyebrow">
@@ -106,16 +106,11 @@ export function Footer() {
                 <Roll>Privacy</Roll>
               </a>
             </div>
-            <div className="flex sm:justify-center">
+            <div className="flex flex-wrap items-center gap-6 sm:gap-7">
               <SystemStatus />
-            </div>
-            <div className="flex flex-wrap items-baseline justify-between gap-6 sm:justify-end">
-              <p className="panel-note eyebrow hidden lg:block">
-                Product panels are examples
-              </p>
               <a
                 href="#top"
-                className="panel-link eyebrow inline-flex items-center gap-3 sm:justify-self-end"
+                className="panel-link eyebrow inline-flex items-center gap-3"
               >
                 <Roll>Back to top</Roll>
                 <span aria-hidden>↑</span>
