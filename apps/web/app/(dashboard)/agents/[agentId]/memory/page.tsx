@@ -92,7 +92,7 @@ function TabIntro({ tab }: { tab: MemoryTabId }) {
 
 function AgentPicker({ agents, agentId, onChange }: { agents: readonly { id: string; name: string }[]; agentId: string; onChange: (id: string) => void }) {
     return (
-        <Card padding="none" className="p-4 flex flex-wrap items-center gap-3">
+        <Card padding="none" className="p-3 sm:p-4 flex flex-wrap items-center gap-2 sm:gap-3">
             <Bot size={15} className="text-muted" />
             <label htmlFor="memory-agent" className="text-[13px] font-medium text-foreground">Agent</label>
             <Select
@@ -100,8 +100,9 @@ function AgentPicker({ agents, agentId, onChange }: { agents: readonly { id: str
                 value={agentId}
                 onChange={(e) => onChange(e.target.value)}
                 options={agents.map((a) => ({ value: a.id, label: a.name }))}
+                selectClassName="min-w-0 max-w-[200px]"
             />
-            <p className="text-xs text-muted">Each agent has its own notes and guidance — what Returns knows, Pre-Sales does not.</p>
+            <p className="text-xs text-muted hidden sm:block">Each agent has its own notes and guidance — what Returns knows, Pre-Sales does not.</p>
         </Card>
     );
 }

@@ -2,14 +2,14 @@ import type { ReactNode } from 'react';
 
 export function PageTitle({ children }: { children: ReactNode }) {
     return (
-        <h1 className="text-[24px] md:text-[28px] font-semibold text-foreground tracking-[-0.02em] leading-tight">
+        <h1 className="text-[20px] md:text-[26px] font-semibold text-foreground tracking-[-0.02em] leading-tight">
             {children}
         </h1>
     );
 }
 
 export function PageDescription({ children }: { children: ReactNode }) {
-    return <p className="text-[14px] text-muted mt-1.5">{children}</p>;
+    return <p className="text-[13px] md:text-[14px] text-muted mt-1.5 leading-relaxed">{children}</p>;
 }
 
 export interface PageHeaderProps {

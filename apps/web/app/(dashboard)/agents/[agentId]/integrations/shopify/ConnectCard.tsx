@@ -30,9 +30,9 @@ export function ConnectCard({
                 You&apos;ll be taken to Shopify to approve read-only access.
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-2">
+            <div className="flex flex-col gap-2.5">
                 <Input
-                    className="flex-1"
+                    className="w-full"
                     type="text"
                     value={shopDomain}
                     onChange={(e) => setShopDomain(e.target.value)}

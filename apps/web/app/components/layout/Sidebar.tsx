@@ -117,7 +117,7 @@ function useDrawer(pathname: string, open: boolean, setOpen: (open: boolean) => 
 function DrawerHeader({ buttonRef, onClose }: { buttonRef: React.RefObject<HTMLButtonElement | null>; onClose: () => void }) {
     return (
         <div className="flex items-center justify-between h-16 shrink-0 px-4 border-b border-ghost">
-            <span className="text-[16px] font-semibold text-foreground">Menu</span>
+            <Wordmark className="text-[16px] leading-none text-foreground/80" />
             <button
                 ref={buttonRef}
                 type="button"

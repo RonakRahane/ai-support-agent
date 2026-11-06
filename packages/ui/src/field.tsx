@@ -10,8 +10,8 @@ import { useId } from "react";
 import { cn } from "./cn";
 
 export const FIELD_BASE =
-  "w-full rounded-lg border bg-base px-3 py-2 text-[13px] text-foreground " +
-  "placeholder:text-subtle outline-none transition-colors";
+  "w-full rounded-lg border bg-base px-3 py-1.5 sm:py-2 text-[13px] text-foreground " +
+  "placeholder:text-muted/50 outline-none transition-colors";
 
 const FIELD_TONE = {
   normal: "border-ghost focus:border-subtle",

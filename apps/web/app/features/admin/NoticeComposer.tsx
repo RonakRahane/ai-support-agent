@@ -142,7 +142,7 @@ export function NoticeComposer() {
                     )}
                     {notices.map((n) => (
                         <li key={n.id} className="flex flex-wrap items-start gap-3 border-b border-ghost py-3 last:border-0">
-                            <Badge tone={n.level === 'critical' ? 'danger' : n.level === 'warning' ? 'warning' : 'neutral'}>
+                            <Badge tone={n.level === 'critical' ? 'danger' : n.level === 'warning' ? 'warning' : 'info'}>
                                 {n.level}
                             </Badge>
                             <div className="min-w-0 flex-1">
