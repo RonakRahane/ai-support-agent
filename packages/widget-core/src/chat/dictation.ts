@@ -34,13 +34,15 @@ export function createDictation(
   let session: SpeechRecognitionLike | null = null;
   let kept = '';
   let heard = '';
-  let quiet: ReturnType<typeof setTimeout> | undefined;
+  let quiet: any;
   let retries = 0;
+  let timer: any;
 
   const stop = (discard = false) => {
     if (!listening && !session) return;
     listening = false;
     clearTimeout(quiet);
+    clearTimeout(timer);
     onListening(false);
     const current = session;
     if (discard) {
@@ -58,6 +60,7 @@ export function createDictation(
 
   const listen = () => {
     if (!listening) return;
+    hush();
     const rec = new Recognition();
     session = rec;
     rec.lang = lang;
@@ -67,23 +70,22 @@ export function createDictation(
 
     rec.onresult = (ev) => {
       if (session !== rec) return;
-      let finalChunk = '';
-      let interimChunk = '';
+      let fin = '';
+      let mid = '';
       for (let i = 0; i < ev.results.length; i++) {
-        const item = ev.results[i];
-        const text = item?.[0]?.transcript ?? '';
-        if (item.isFinal !== false) finalChunk += text;
-        else interimChunk += text;
+        const r = ev.results[i];
+        const t = r?.[0]?.transcript || '';
+        if (r.isFinal !== false) fin += t; else mid += t;
       }
-      heard = join(finalChunk, interimChunk).replace(/\s+/g, ' ');
+      heard = join(fin, mid).replace(/\s+/g, ' ');
       // maxlength does not apply to a value set from code.
       box.value = join(kept, heard).slice(0, 2000);
       onWrite();
       hush();
     };
 
-    rec.onerror = (ev) => {
-      if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') stop(true);
+    rec.onerror = (e) => {
+      if (/not-allowed/.test(e.error)) stop(true);
     };
 
     rec.onend = () => {
@@ -91,7 +93,7 @@ export function createDictation(
       kept = join(kept, heard);
       heard = '';
       if (listening) {
-        listen();
+        timer = setTimeout(listen, 80);
         return;
       }
       session = null;
@@ -102,12 +104,10 @@ export function createDictation(
       rec.start();
       retries = 0;
     } catch {
-      if (listening && retries < 8) {
+      if (listening && retries < 10) {
         retries++;
-        setTimeout(() => { if (listening) listen(); }, 80 * retries);
-      } else {
-        stop(true);
-      }
+        timer = setTimeout(listen, Math.min(100 * 2 ** retries, 1500));
+      } else stop(true);
     }
   };
 
@@ -122,7 +122,6 @@ export function createDictation(
       kept = box.value;
       heard = '';
       onListening(true);
-      hush();
       listen();
     },
     stop,
