@@ -112,6 +112,7 @@ export function Input({
         aria-describedby={described}
         className={cn(
           FIELD_BASE,
+          "h-9",
           error ? FIELD_TONE.invalid : FIELD_TONE.normal,
           FIELD_DISABLED,
           inputClassName,
@@ -220,7 +221,7 @@ export function Select({
           aria-describedby={described}
           className={cn(
             FIELD_BASE,
-            "appearance-none pr-9",
+            "h-9 appearance-none pr-9",
             error ? FIELD_TONE.invalid : FIELD_TONE.normal,
             FIELD_DISABLED,
             selectClassName,
