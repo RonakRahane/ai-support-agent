@@ -2,7 +2,7 @@
 
 import type { Breadcrumb, ErrorEvent } from '@sentry/nextjs';
 
-export const sentryDsn = process.env.NEXT_PUBLIC_SENTRY_DSN ?? '';
+export const sentryDsn = process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DSN || '';
 
 const KEPT_HEADERS = new Set(['user-agent', 'content-type', 'x-request-id']);
 
