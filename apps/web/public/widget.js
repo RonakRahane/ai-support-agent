@@ -420,7 +420,11 @@ ${Qe(".sa-fin-send-btn",".sa-fin-send-btn.inactive",e)}
 .sa-fin-send-btn{width:36px;height:36px;}
 .sa-stop svg{display:none;}
 .sa-stop::before{content:'';width:10px;height:10px;border-radius:2px;background:currentColor;}
-.sa-fin-footer-notice{flex-shrink:0;text-align:center;font-size:11px;line-height:1.4;color:${e.textMuted};padding:7px 8px 1px;}
+.sa-fin-footer-notice{
+flex-shrink:0;text-align:center;font-size:11px;line-height:1.4;
+color:${e.textMuted};padding:8px 8px 2px;
+border-top:1px solid ${e.border};
+}
 .sa-fin-privacy{
 display:flex;align-items:flex-start;gap:6px;margin:0 6px 6px 0;padding:7px 6px 7px 12px;
 border-radius:12px;background:${e.raised};color:${e.textMuted};
