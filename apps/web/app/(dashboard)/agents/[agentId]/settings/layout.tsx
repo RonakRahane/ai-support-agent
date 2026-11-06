@@ -16,7 +16,7 @@ export default function AgentSettingsLayout({
 
     return (
         <>
-            <div className="mx-auto max-w-[900px] px-4 pt-6 md:px-8">
+            <div className="w-full max-w-[900px] px-4 pt-6 md:px-8">
                 <SectionHeader
                     title="Settings"
                     description="How this agent answers, and where it is installed."

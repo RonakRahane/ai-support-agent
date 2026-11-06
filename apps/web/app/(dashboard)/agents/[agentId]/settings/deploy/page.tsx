@@ -19,7 +19,7 @@ import { useLiveRefresh } from '../../../../../lib/useLiveRefresh';
 
 function Shell({ children }: { children: React.ReactNode }) {
     return (
-        <div className="mx-auto w-full max-w-[900px] space-y-4 sm:space-y-6 px-4 pb-12 pt-6 md:px-8">
+        <div className="w-full max-w-[900px] space-y-4 sm:space-y-6 px-4 pb-12 pt-6 md:px-8">
             {children}
         </div>
     );

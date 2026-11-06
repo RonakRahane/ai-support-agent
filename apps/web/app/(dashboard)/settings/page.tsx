@@ -19,7 +19,7 @@ export default function SettingsPage() {
     const { viewer, loading: viewerLoading } = useViewer();
 
     return (
-        <div className="px-4 md:px-8 pb-12 pt-6 max-w-[900px] mx-auto space-y-4 sm:space-y-6">
+        <div className="px-4 md:px-8 pb-12 pt-6 w-full max-w-[900px] space-y-4 sm:space-y-6">
             <PageHeader
                 title="Workspace settings"
                 description={<>Settings that apply to the whole account. An individual agent&apos;s name, prompt and behaviour are on that agent.</>}

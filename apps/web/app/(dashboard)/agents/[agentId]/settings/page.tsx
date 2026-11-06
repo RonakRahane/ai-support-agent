@@ -121,14 +121,14 @@ export default function AgentSettingsPage({ params }: { params: Promise<{ agentI
     if (loading) return <Loading size={22} pad="py-24" />;
     if (!saved || !draft) {
         return (
-            <div className="px-4 md:px-8 pb-12 pt-6 max-w-[900px] mx-auto">
+            <div className="px-4 md:px-8 pb-12 pt-6 w-full max-w-[900px]">
                 <ErrorState variant="block" icon={<AlertTriangle size={15} />} message={error ?? 'This agent could not be loaded.'} onRetry={() => void load()} />
             </div>
         );
     }
 
     return (
-        <div className="px-4 md:px-8 pb-12 pt-6 max-w-[900px] mx-auto space-y-4 sm:space-y-6">
+        <div className="px-4 md:px-8 pb-12 pt-6 w-full max-w-[900px] space-y-4 sm:space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <p className="text-[13px] text-muted">
                     {notice && !dirty
