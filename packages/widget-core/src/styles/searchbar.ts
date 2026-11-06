@@ -16,16 +16,20 @@ export function searchBarStyles(
     }
     .sa-sb-card {
       transform-origin: 50% 100%;
-      transition: opacity 0.2s ease, transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s;
+      transition: opacity 0.15s ease-out, visibility 0s 0.15s;
     }
     .collapsed .sa-sb-card, .primed .sa-sb-card {
       opacity: 0; visibility: hidden; pointer-events: none;
       position: absolute; left: 0; right: 0; top: 0; bottom: ${config.barHeight + 12}px;
-      transform: translateY(8px) scale(0.98);
-      transition-delay: 0s, 0s, 0.3s;
+      transform: none;
+      transition: opacity 0.15s ease-out, visibility 0s 0.15s;
     }
     .collapsed .sa-sb-suggestions, .expanded .sa-sb-suggestions { display: none !important; }
-    .expanded .sa-sb-card { opacity: 1; visibility: visible; transform: none; transition-delay: 0.06s, 0s, 0s; }
+    .expanded .sa-sb-card {
+      opacity: 1; visibility: visible; transform: none;
+      transition: opacity 0.25s cubic-bezier(0.2, 0, 0, 1), transform 0.35s cubic-bezier(0.2, 0, 0, 1);
+      transition-delay: 0.06s;
+    }
     /* Room for the card's shadow, which the frame would otherwise clip. */
 
     .expanded { padding: 2px 2px 18px; }

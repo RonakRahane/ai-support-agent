@@ -14,8 +14,8 @@ export function conversationStyles(p: Palette): string {
 
     .sa-fin-msg-bot-wrap { display: flex; flex-direction: column; align-items: flex-start; }
     .sa-fin-msg-bot {
-      max-width: 88%; padding: 9px 14px; border-radius: 18px 18px 18px 6px;
-      background: ${p.raised}; color: ${p.text}; overflow-wrap: anywhere; animation: sa-in 0.2s ease-out;
+      max-width: 100%; padding: 4px 0; border-radius: 0;
+      background: none; color: ${p.text}; overflow-wrap: anywhere; animation: sa-in 0.2s ease-out;
     }
     .sa-fin-msg-bot:has(.sa-md-table) { max-width: 100%; }
     .sa-fin-msg-meta { font-size: 11px; color: ${p.textFaint}; margin: 4px 0 0 6px; }
@@ -46,7 +46,7 @@ export function conversationStyles(p: Palette): string {
 
     .sa-fin-msg-user-wrap { display: flex; justify-content: flex-end; }
     .sa-fin-msg-user {
-      max-width: 85%; padding: 9px 14px; border-radius: 18px 18px 6px 18px;
+      max-width: 85%; padding: 10px 16px; border-radius: 20px;
       background: ${p.ink}; color: ${p.onInk};
       white-space: pre-line; overflow-wrap: anywhere; animation: sa-in 0.2s ease-out;
     }

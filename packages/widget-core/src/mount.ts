@@ -162,8 +162,24 @@ export function mountWidget({ doc, design, agentId, api }: MountOptions): () => 
         iframe.classList.toggle('primed', tall);
         iframe.classList.toggle('open', state === 'expanded');
         glass?.show(state === 'expanded');
-        pin('width', state === 'expanded' ? '' : `${design.barWidth + 2 * STAGE_PAD}px`);
-        pin('height', tall ? `${(state === 'primed' ? primedHeight(design) + Math.max(0, grow) : greetingHeight(design)) + 2 * STAGE_PAD}px` : '');
+        if (state === 'collapsed') {
+          // Freeze iframe at its exact current size (width + height) for the duration of the
+          // card fade. Without this, width snaps to pill width immediately (looks like mobile)
+          // and on mobile the height snaps too (restoreSize skips on mobile).
+          const w = iframe.offsetWidth;
+          const h = iframe.offsetHeight;
+          iframe.style.setProperty('transition', 'none', 'important');
+          iframe.style.setProperty('width', `${w}px`, 'important');
+          iframe.style.setProperty('height', `${h}px`, 'important');
+          setTimeout(() => {
+            pin('width', `${design.barWidth + 2 * STAGE_PAD}px`);
+            pin('height', '');
+            setTimeout(() => iframe.style.removeProperty('transition'), 50);
+          }, 160);
+        } else {
+          pin('width', state === 'expanded' ? '' : `${design.barWidth + 2 * STAGE_PAD}px`);
+          pin('height', tall ? `${(state === 'primed' ? primedHeight(design) + Math.max(0, grow) : greetingHeight(design)) + 2 * STAGE_PAD}px` : '');
+        }
         if (state === 'expanded') restoreSize();
       },
       (width, height) => applyPanelSize(width, height, true),

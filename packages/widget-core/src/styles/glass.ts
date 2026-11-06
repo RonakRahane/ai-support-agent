@@ -13,7 +13,7 @@ export function glassPanelStyles(theme: WidgetTheme): string {
   return `
     .sa-panel-fin, .sa-sb-card { background: ${t.frame}; border-color: ${t.edge}; }
     .sa-fin-well { background: ${t.well}; border-color: ${t.edge}; }
-    .sa-fin-msg-bot, .sa-fin-privacy { background: ${t.bubble}; }
+    .sa-fin-privacy { background: ${t.bubble}; }
     .sa-fin-work, .sa-fin-trail { color: inherit; }
   `;
 }
