@@ -90,15 +90,14 @@ function sharedChrome(p: Palette): string {
     .sa-fin-input-container { padding: 4px 8px 8px; flex-shrink: 0; }
     .sa-fin-input-pill {
       display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 3px 0 14px;
-      background: ${p.surface};
-      border: 1px solid ${p.accent}; border-top: 1.5px solid ${p.accent};
+      border: 1px solid ${p.borderStrong};
       border-radius: 999px;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      box-shadow: none;
       transition: border-color 0.15s, box-shadow 0.15s;
     }
     .sa-fin-input-pill:focus-within {
       border-color: ${p.accent};
-      box-shadow: 0 0 0 1.5px ${p.accent}, 0 2px 8px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 0 0 1px ${p.accent};
     }
     .sa-fin-prompt { color: ${p.prompt}; font: 600 15px/1 ${MONO}; opacity: 0.85; transition: opacity 0.15s; }
     .sa-fin-input-pill:focus-within .sa-fin-prompt, .sa-sb-pill:focus-within .sa-fin-prompt { opacity: 1; }

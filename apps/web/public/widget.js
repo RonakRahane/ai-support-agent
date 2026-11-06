@@ -399,15 +399,14 @@ ${bn(e)}
 .sa-fin-input-container{padding:4px 8px 8px;flex-shrink:0;}
 .sa-fin-input-pill{
 display:flex;align-items:center;gap:10px;min-height:44px;padding:0 3px 0 14px;
-background:${e.surface};
-border:1px solid ${e.accent};border-top:1.5px solid ${e.accent};
+border:1px solid ${e.borderStrong};
 border-radius:999px;
-box-shadow:0 1px 2px rgba(0,0,0,0.04);
+box-shadow:none;
 transition:border-color 0.15s,box-shadow 0.15s;
 }
 .sa-fin-input-pill:focus-within{
 border-color:${e.accent};
-box-shadow:0 0 0 1.5px ${e.accent},0 2px 8px rgba(0,0,0,0.08);
+box-shadow:0 0 0 1px ${e.accent};
 }
 .sa-fin-prompt{color:${e.prompt};font:600 15px/1 ${oe};opacity:0.85;transition:opacity 0.15s;}
 .sa-fin-input-pill:focus-within .sa-fin-prompt,.sa-sb-pill:focus-within .sa-fin-prompt{opacity:1;}
