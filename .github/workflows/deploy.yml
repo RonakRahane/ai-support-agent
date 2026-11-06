@@ -308,7 +308,7 @@ jobs:
       WIDGET_KEY: ${{ secrets.SMOKE_WIDGET_KEY }}
       AGENT_ID: ${{ secrets.SMOKE_AGENT_ID }}
       EXPECTED_REVISION: ${{ needs.build.outputs.expected_revision }}
-      ANSWERABLE: ${{ vars.SMOKE_ANSWERABLE_QUESTION || 'What is your refund window?' }}
+      ANSWERABLE: ${{ secrets.SMOKE_ANSWERABLE_QUESTION || vars.SMOKE_ANSWERABLE_QUESTION || 'What is your refund window?' }}
     steps:
       - name: Serving, and at the revision we shipped
         run: |
