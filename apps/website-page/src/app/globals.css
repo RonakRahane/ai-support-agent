@@ -1537,6 +1537,37 @@ html:not(.intro-go) .intro-name .q-letter {
   }
 }
 
+.signal-down {
+  position: relative;
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 999px;
+  background: #e5484d;
+  box-shadow: 0 0 7px rgba(229, 72, 77, 0.45);
+}
+
+.signal-blink {
+  animation: signalBlink 1.6s ease-in-out infinite;
+}
+
+@keyframes signalBlink {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signal-blink {
+    animation: none;
+  }
+}
+
 .nav-bar {
   background: var(--color-paper);
   border-bottom: 1px solid var(--color-line);

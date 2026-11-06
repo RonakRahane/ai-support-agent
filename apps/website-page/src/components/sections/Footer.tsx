@@ -2,6 +2,7 @@ import { Roll } from "../ui/Primitives";
 import { BRAND } from "../../lib/brand";
 import { Q_MARK } from "../ui/QMark";
 import { PRIVACY_URL, TERMS_URL } from "../links";
+import { SystemStatus } from "../ui/SystemStatus";
 
 const BOX = { x: 0, y: 122, w: 3327, h: 1088 } as const;
 const Q_SLOT = { x: 45, top: 302, scale: 728.6 / Q_MARK.w, rest: 773.6 } as const;
@@ -95,7 +96,7 @@ export function Footer() {
           </div>
 
           <div className="panel-rule" />
-          <div className="flex flex-col gap-3 pt-6 sm:grid sm:grid-cols-3 sm:items-baseline">
+          <div className="flex flex-col gap-4 pt-6 sm:grid sm:grid-cols-3 sm:items-center">
             <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
               <p className="panel-note eyebrow">© 2026 {BRAND}</p>
               <a href={TERMS_URL} className="panel-link eyebrow">
@@ -105,16 +106,21 @@ export function Footer() {
                 <Roll>Privacy</Roll>
               </a>
             </div>
-            <p className="panel-note eyebrow sm:text-center">
-              Product panels are examples
-            </p>
-            <a
-              href="#top"
-              className="panel-link eyebrow inline-flex items-center gap-3 sm:justify-self-end"
-            >
-              <Roll>Back to top</Roll>
-              <span aria-hidden>↑</span>
-            </a>
+            <div className="flex sm:justify-center">
+              <SystemStatus />
+            </div>
+            <div className="flex flex-wrap items-baseline justify-between gap-6 sm:justify-end">
+              <p className="panel-note eyebrow hidden lg:block">
+                Product panels are examples
+              </p>
+              <a
+                href="#top"
+                className="panel-link eyebrow inline-flex items-center gap-3 sm:justify-self-end"
+              >
+                <Roll>Back to top</Roll>
+                <span aria-hidden>↑</span>
+              </a>
+            </div>
           </div>
         </div>
       </div>
