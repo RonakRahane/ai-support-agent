@@ -303,11 +303,11 @@ box-shadow:0 1px 2px rgba(0,0,0,0.06),0 6px 20px -4px rgba(0,0,0,0.16);
 }
 .primed .sa-sb-input,.expanded .sa-sb-input{cursor:text;font-size:15px;line-height:20px;}
 .sa-sb-tool{
-width:32px;height:32px;border-radius:50%;color:${e.textMuted};
+width:34px;height:34px;border-radius:50%;color:${e.textStrong};opacity:0.75;
 display:flex;align-items:center;justify-content:center;
-transition:background-color 0.15s,color 0.15s;
+transition:background-color 0.15s,color 0.15s,opacity 0.15s;
 }
-.sa-sb-tool:hover{background:${e.hoverWash};color:${e.textStrong};}
+.sa-sb-tool:hover{background:${e.hoverWash};opacity:1;}
 .sa-sb-mic.listening{color:#e5484d;animation:sa-pulse 1.2s ease-in-out infinite;}
 @keyframes sa-pulse{50%{opacity:0.45;}}
 .sa-sb-input{

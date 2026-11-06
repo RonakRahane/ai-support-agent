@@ -72,11 +72,11 @@ export function searchBarStyles(
     }
     .primed .sa-sb-input, .expanded .sa-sb-input { cursor: text; font-size: 15px; line-height: 20px; }
     .sa-sb-tool {
-      width: 32px; height: 32px; border-radius: 50%; color: ${bar.textMuted};
+      width: 34px; height: 34px; border-radius: 50%; color: ${bar.textStrong}; opacity: 0.75;
       display: flex; align-items: center; justify-content: center;
-      transition: background-color 0.15s, color 0.15s;
+      transition: background-color 0.15s, color 0.15s, opacity 0.15s;
     }
-    .sa-sb-tool:hover { background: ${bar.hoverWash}; color: ${bar.textStrong}; }
+    .sa-sb-tool:hover { background: ${bar.hoverWash}; opacity: 1; }
     .sa-sb-mic.listening { color: #e5484d; animation: sa-pulse 1.2s ease-in-out infinite; }
     @keyframes sa-pulse { 50% { opacity: 0.45; } }
 
