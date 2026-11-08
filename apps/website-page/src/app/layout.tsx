@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { INTRO_KEY } from "@/components/introKey";
+import { SentryClientInit } from "@/components/SentryClientInit";
 import "./globals.css";
 import { BRAND } from "../lib/brand";
 import { DEMO_WIDGET } from "../lib/demoWidget";
@@ -135,7 +136,10 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: introGo }} />
         {widgetLoader && <script dangerouslySetInnerHTML={{ __html: widgetLoader }} />}
       </head>
-      <body>{children}</body>
+      <body>
+        <SentryClientInit />
+        {children}
+      </body>
     </html>
   );
 }

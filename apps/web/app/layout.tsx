@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Inter, JetBrains_Mono } from 'next/font/google';
 import "./globals.css";
+import '../instrumentation-client';
 import { ClerkProvider } from '@clerk/nextjs';
 import { ThemeProvider } from "./components/theme-provider";
 import { BRAND } from './lib/brand';
