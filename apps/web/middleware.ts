@@ -25,7 +25,9 @@ export default clerkMiddleware(async (auth, request) => {
     // Not auth.protect(): Clerk would show signed-out visitors a not-found page.
     const { userId } = await auth();
     if (!userId) {
-        return (await auth()).redirectToSignIn({ returnBackUrl: request.url });
+        const signInUrl = new URL('/sign-in', request.url);
+        signInUrl.searchParams.set('redirect_url', request.url);
+        return NextResponse.redirect(signInUrl);
     }
 });
 

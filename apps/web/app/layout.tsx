@@ -43,7 +43,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <ClerkProvider>
+    <ClerkProvider
+      signInUrl="/sign-in"
+      signUpUrl="/sign-up"
+      signInFallbackRedirectUrl="/"
+      signUpFallbackRedirectUrl="/"
+    >
       <html lang="en" suppressHydrationWarning className={`${inter.variable} ${archivo.variable} ${jetbrainsMono.variable}`}>
         <body className="bg-base text-foreground antialiased transition-colors duration-300 font-sans tracking-normal selection:bg-foreground selection:text-base">
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
