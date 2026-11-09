@@ -68,24 +68,24 @@ class TestPlanStorageLimits:
     def test_every_plan_has_its_storage_in_megabytes(self):
         ladder = {plan.slug: (plan.max_documents, plan.max_storage_mb) for plan in DEFAULT_PLANS}
         assert ladder == {
-            "free": (10, 50),
-            "starter": (100, 500),
-            "growth": (500, 2_048),
-            "pro": (2_000, 10_240),
+            "free": (10, 5),
+            "starter": (100, 10),
+            "growth": (500, 30),
+            "pro": (2_000, 50),
         }
 
     def test_staff_storage_is_unlimited(self):
         assert INTERNAL_PLAN.max_storage_mb == UNLIMITED
 
     def test_a_catalogue_row_without_the_column_set_takes_the_code_default(self):
-        assert plan_from_row("starter", _plan_row(max_storage_mb=None)).max_storage_mb == 500
+        assert plan_from_row("starter", _plan_row(max_storage_mb=None)).max_storage_mb == 10
 
     def test_an_admin_override_wins_over_the_code_default(self):
         assert plan_from_row("starter", _plan_row(max_storage_mb=750)).max_storage_mb == 750
         assert plan_from_row("starter", _plan_row(max_storage_mb=UNLIMITED)).max_storage_mb == UNLIMITED
 
     def test_the_plan_shown_to_the_dashboard_carries_the_limit(self):
-        assert get_default_plan("growth").to_dict()["limits"]["storage_mb"] == 2_048
+        assert get_default_plan("growth").to_dict()["limits"]["storage_mb"] == 30
 
 
 class TestSizes:
@@ -100,17 +100,17 @@ class TestSizes:
 
 class TestStockCheck:
     async def test_both_limits_come_from_one_plan_read_and_one_count(self, monkeypatch):
-        service = _service(monkeypatch, plan="starter", sources=12, stored=40 * MB)
+        service = _service(monkeypatch, plan="starter", sources=12, stored=4 * MB)
 
         sources, storage = await service.check_stock("user_1")
 
         assert (sources.allowed, sources.used, sources.limit) == (True, 12, 100)
-        assert (storage.allowed, storage.used, storage.limit) == (True, 40 * MB, 500 * MB)
+        assert (storage.allowed, storage.used, storage.limit) == (True, 4 * MB, 10 * MB)
         service.count_stock.assert_awaited_once()
         service.get_plan_slug.assert_awaited_once()
 
     async def test_full_storage_is_refused_at_the_limit_not_after_it(self, monkeypatch):
-        _, storage = await _service(monkeypatch, stored=50 * MB).check_stock("user_1")
+        _, storage = await _service(monkeypatch, stored=5 * MB).check_stock("user_1")
 
         assert storage.allowed is False
         assert storage.remaining == 0
@@ -144,7 +144,7 @@ class TestStockCheck:
 
 class TestUsageSummary:
     async def test_the_billing_page_gets_a_storage_meter_in_bytes(self, monkeypatch):
-        service = _service(monkeypatch, plan="growth", sources=40, stored=512 * MB)
+        service = _service(monkeypatch, plan="growth", sources=40, stored=10 * MB)
         monkeypatch.setattr(
             "app.core.billing.usage.CreditLedger",
             lambda _db: SimpleNamespace(summary=AsyncMock(return_value=SimpleNamespace(
@@ -155,8 +155,8 @@ class TestUsageSummary:
         usage = (await service.get_usage_summary("user_1"))["usage"]
 
         assert usage["documents"]["used"] == 40
-        assert (usage["storage"]["used"], usage["storage"]["limit"]) == (512 * MB, 2_048 * MB)
-        assert usage["storage"]["percent_used"] == 25.0
+        assert (usage["storage"]["used"], usage["storage"]["limit"]) == (10 * MB, 30 * MB)
+        assert usage["storage"]["percent_used"] == pytest.approx(33.3, abs=0.1)
         service.count_stock.assert_awaited_once()
 
     async def test_unmetered_accounts_still_see_what_they_store(self, monkeypatch):
@@ -183,37 +183,37 @@ class TestIntakeRefusal:
         assert refused.value.detail.startswith("Knowledge source limit reached (10/10)")
 
     async def test_full_storage_refuses_a_new_source(self, monkeypatch):
-        _intake_uses(monkeypatch, _service(monkeypatch, sources=3, stored=50 * MB))
+        _intake_uses(monkeypatch, _service(monkeypatch, sources=3, stored=5 * MB))
 
         with pytest.raises(HTTPException) as refused:
             await _enforce_stock_quotas(AsyncMock(), "user_1")
 
         assert refused.value.status_code == 402
-        assert "Knowledge storage is full (50 MB of 50 MB)" in refused.value.detail
+        assert "Knowledge storage is full (5 MB of 5 MB)" in refused.value.detail
 
     async def test_text_that_does_not_fit_is_refused_with_its_size(self, monkeypatch):
-        _intake_uses(monkeypatch, _service(monkeypatch, stored=50 * MB - 100_000))
+        _intake_uses(monkeypatch, _service(monkeypatch, stored=5 * MB - 100_000))
 
         with pytest.raises(HTTPException) as refused:
             await _enforce_stock_quotas(AsyncMock(), "user_1", adding_bytes=200_000)
 
-        assert "This is 196 KB, and the account has 98 KB of its 50 MB" in refused.value.detail
+        assert "This is 196 KB, and the account has 98 KB of its 5 MB" in refused.value.detail
 
     async def test_room_under_both_limits_returns_the_storage_decision(self, monkeypatch):
-        _intake_uses(monkeypatch, _service(monkeypatch, sources=9, stored=10 * MB))
+        _intake_uses(monkeypatch, _service(monkeypatch, sources=9, stored=3 * MB))
 
         storage = await _enforce_stock_quotas(AsyncMock(), "user_1", adding_bytes=MB)
 
-        assert storage.used == 10 * MB
+        assert storage.used == 3 * MB
 
     def test_a_file_is_measured_against_what_is_left(self):
-        storage = SimpleNamespace(used=45 * MB, limit=50 * MB)
+        storage = SimpleNamespace(used=4 * MB, limit=5 * MB)
 
-        refuse_if_it_does_not_fit(storage, 5 * MB, what="handbook.pdf")
+        refuse_if_it_does_not_fit(storage, MB, what="handbook.pdf")
         with pytest.raises(HTTPException) as refused:
-            refuse_if_it_does_not_fit(storage, 5 * MB + 1, what="handbook.pdf")
+            refuse_if_it_does_not_fit(storage, MB + 1, what="handbook.pdf")
 
-        assert refused.value.detail.startswith("handbook.pdf is 5 MB, and the account has 5 MB of its 50 MB")
+        assert refused.value.detail.startswith("handbook.pdf is 1 MB, and the account has 1 MB of its 5 MB")
 
     def test_unlimited_storage_takes_any_file(self):
         refuse_if_it_does_not_fit(SimpleNamespace(used=10**12, limit=UNLIMITED), 10**9)
@@ -221,31 +221,31 @@ class TestIntakeRefusal:
 
 class TestRoomForAReadSource:
     async def test_a_source_that_fits_is_allowed(self, monkeypatch):
-        _intake_uses(monkeypatch, _service(monkeypatch, stored=40 * MB))
+        _intake_uses(monkeypatch, _service(monkeypatch, stored=4 * MB))
 
-        assert await storage_room_refusal(AsyncMock(), "user_1", adding=10 * MB) is None
+        assert await storage_room_refusal(AsyncMock(), "user_1", adding=MB) is None
 
     async def test_one_byte_over_is_refused_with_what_is_left(self, monkeypatch):
-        _intake_uses(monkeypatch, _service(monkeypatch, stored=40 * MB))
+        _intake_uses(monkeypatch, _service(monkeypatch, stored=4 * MB))
 
-        reason = await storage_room_refusal(AsyncMock(), "user_1", adding=10 * MB + 1)
+        reason = await storage_room_refusal(AsyncMock(), "user_1", adding=MB + 1)
 
         assert reason is not None
-        assert "has 10 MB of its 50 MB left" in reason
+        assert "has 1 MB of its 5 MB left" in reason
         assert "no credits were charged" in reason
 
     async def test_a_reindex_only_counts_the_difference(self, monkeypatch):
-        _intake_uses(monkeypatch, _service(monkeypatch, stored=50 * MB))
+        _intake_uses(monkeypatch, _service(monkeypatch, stored=5 * MB))
 
-        assert await storage_room_refusal(AsyncMock(), "user_1", adding=3 * MB, replacing=3 * MB) is None
-        assert await storage_room_refusal(AsyncMock(), "user_1", adding=3 * MB + 1, replacing=3 * MB) is not None
+        assert await storage_room_refusal(AsyncMock(), "user_1", adding=300 * 1024, replacing=300 * 1024) is None
+        assert await storage_room_refusal(AsyncMock(), "user_1", adding=300 * 1024 + 1, replacing=300 * 1024) is not None
 
     async def test_an_account_already_over_its_limit_reports_none_left(self, monkeypatch):
-        _intake_uses(monkeypatch, _service(monkeypatch, stored=60 * MB))
+        _intake_uses(monkeypatch, _service(monkeypatch, stored=6 * MB))
 
         reason = await storage_room_refusal(AsyncMock(), "user_1", adding=1)
 
-        assert "has 0 KB of its 50 MB left" in reason
+        assert "has 0 KB of its 5 MB left" in reason
 
     async def test_unlimited_plans_are_never_refused(self, monkeypatch):
         _intake_uses(monkeypatch, _service(monkeypatch, plan="internal", stored=10**12))

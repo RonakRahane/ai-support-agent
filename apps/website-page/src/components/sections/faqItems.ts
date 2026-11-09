@@ -37,7 +37,7 @@ export const FAQ_ITEMS = [
   },
   {
     q: "How much does it cost?",
-    a: "There’s a free plan with 75 credits a month. Paid plans are $9, $29 and $49 a month. An answer on the basic model uses 2–5 credits, and handing a chat to your team uses none.",
+    a: "There’s a free plan with 50 credits a month. Paid plans are $9, $29 and $49 a month. An answer on the basic model uses 2–5 credits, and handing a chat to your team uses none.",
   },
   {
     q: "Is my customers’ information safe?",

@@ -84,7 +84,7 @@ export function Cta({ orb = "sphere" }: { orb?: "sphere" | "hero" }) {
             </div>
 
             <p className="mt-7 eyebrow text-ink-40">
-              Free plan · 75 credits every month
+              Free plan · 50 credits every month
             </p>
           </Reveal>
 
