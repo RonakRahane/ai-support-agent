@@ -5,53 +5,7 @@ import { errorMessage, type ConversationTraceBlock } from '../../lib/api';
 import { useApi } from '../../lib/useApi';
 import { conversationKey, type HistoryItem, type Message, messageId } from './conversation';
 import { createLatestGuard } from './latest';
-import type { RunStep } from './runSteps';
-
-function formatToolCallLabel(name: string, args?: Record<string, unknown> | null): string {
-    if (name === 'shopify_search_products') {
-        const q = typeof args?.query === 'string' ? args.query.trim() : '';
-        return q ? `Checked price and stock for ${q}` : 'Checked product price and stock';
-    }
-    if (name === 'shopify_get_order') {
-        const ord = typeof args?.order_number === 'string' ? args.order_number.trim() : '';
-        return ord ? `Checked order #${ord}` : 'Checked order details';
-    }
-    if (name === 'shopify_get_customer') return 'Looked up customer account';
-    if (name === 'search_kb' || name === 'search_kb_keyword') return 'Searched store documentation';
-    if (name === 'get_customer_profile') return 'Looked up customer details';
-    if (name === 'get_past_conversations') return 'Looked at earlier conversations';
-    return `Ran ${name.replace(/_/g, ' ')}`;
-}
-
-function buildActivityFromTrace(block?: ConversationTraceBlock): RunStep[] {
-    if (!block) return [];
-    const steps: RunStep[] = [];
-
-    for (const call of block.tool_calls || []) {
-        steps.push({
-            label: formatToolCallLabel(call.tool_name, call.arguments),
-            kind: call.success ? 'done' : 'error',
-            count: 1,
-            atMs: null,
-            ms: typeof call.duration_ms === 'number' ? call.duration_ms : null,
-        });
-    }
-
-    const verificationPhase = (block.phases || []).find((p) =>
-        p.action === 'safety_buffer_verification' || p.action === 'verify'
-    );
-    if (verificationPhase) {
-        steps.push({
-            label: 'Checked the answer',
-            kind: 'check',
-            count: 1,
-            atMs: null,
-            ms: typeof verificationPhase.duration_ms === 'number' ? verificationPhase.duration_ms : null,
-        });
-    }
-
-    return steps;
-}
+import { extractTraceDetails } from './runSteps';
 
 export function useConversations({
     agentId,
@@ -163,28 +117,19 @@ interface RawMessage {
 }
 
 function toMessage(m: RawMessage, block?: ConversationTraceBlock): Message {
-    const activity = buildActivityFromTrace(block);
-    const reasoningPhase = (block?.phases || []).find((p) => Boolean(p.reasoning));
-    const factorsPhase = (block?.phases || []).find(
-        (p) => p.confidence_factors && Object.keys(p.confidence_factors).length > 0,
-    );
-
-    const totalMs = block
-        ? (block.phases || []).reduce((acc, p) => acc + (p.duration_ms || 0), 0) +
-          (block.tool_calls || []).reduce((acc, c) => acc + (c.duration_ms || 0), 0)
-        : undefined;
+    const details = extractTraceDetails(block);
 
     return {
         id: m.id || messageId(),
         role: m.role,
         content: m.content || '',
-        confidence: m.confidence_score ?? undefined,
-        confidenceReasoning: reasoningPhase?.reasoning || undefined,
-        confidenceFactors: factorsPhase?.confidence_factors || undefined,
+        confidence: m.confidence_score ?? details.confidenceScore ?? undefined,
+        confidenceReasoning: details.confidenceReasoning || undefined,
+        confidenceFactors: details.confidenceFactors || undefined,
         confidenceAction: (block as unknown as { outcome?: string })?.outcome,
         citations: m.sources,
-        activity: activity.length > 0 ? activity : undefined,
-        runMs: totalMs && totalMs > 0 ? totalMs : undefined,
-        elapsedMs: totalMs && totalMs > 0 ? totalMs : undefined,
+        activity: details.activity.length > 0 ? details.activity : undefined,
+        runMs: details.durationMs,
+        elapsedMs: details.durationMs,
     };
 }
