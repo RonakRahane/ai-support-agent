@@ -110,7 +110,7 @@ class PolarClient:
         return await self._send(
             "PATCH",
             f"{SUBSCRIPTIONS_PATH}{polar_subscription_id}",
-            {"product_id": product_id, "proration_behavior": "prorate"},
+            {"product_id": product_id, "proration_behavior": "invoice"},
         )
 
     async def revoke_subscription(self, polar_subscription_id: str) -> dict:
