@@ -10,8 +10,10 @@ export interface Working {
   stop(): number;
 }
 
-const PROGRESSION: readonly [number, string][] = [
-  [0, 'Looking into this for you'],
+const DEFAULT_STATUS = 'Looking into this for you';
+
+const PROGRESSION: readonly (readonly [number, string])[] = [
+  [0, DEFAULT_STATUS],
   [4, 'Checking our store details and policies'],
   [7, 'Reviewing the details to make sure everything is accurate'],
   [10, 'Almost ready with your answer'],
@@ -19,7 +21,7 @@ const PROGRESSION: readonly [number, string][] = [
 
 function statusFor(seconds: number, serverStatus: string | null, serverAt: number): string {
   if (serverStatus && seconds - serverAt < 4) return serverStatus;
-  let chosen = PROGRESSION[0][1];
+  let chosen = DEFAULT_STATUS;
   for (const [threshold, msg] of PROGRESSION) {
     if (seconds >= threshold) chosen = msg;
   }
@@ -49,7 +51,7 @@ export function createWorking(doc: Document, announce: (text: string) => void): 
   let serverAt = 0;
   let lastAnnounced = '';
 
-  text.textContent = PROGRESSION[0][1];
+  text.textContent = DEFAULT_STATUS;
 
   const tick = () => {
     const s = Math.floor((Date.now() - started) / 1000);
