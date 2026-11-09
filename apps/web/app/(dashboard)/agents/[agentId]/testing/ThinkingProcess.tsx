@@ -15,7 +15,16 @@ export function ThinkingProcessAccordion({ msg }: { msg: Message }) {
     const reasoningText = thoughtText || msg.confidenceReasoning;
 
     const hasReasoning = Boolean(reasoningText);
-    const hasFactors = Boolean(msg.confidenceFactors && Object.keys(msg.confidenceFactors).length > 0);
+    const rawFactors = Object.entries(msg.confidenceFactors || {});
+    // Filter out redundant "reason" if it matches synthesized reasoning
+    const factors = rawFactors.filter(([key, val]) => {
+        if (key === 'reason') {
+            if (hasReasoning) return false;
+            if (typeof val !== 'string' || !val.trim()) return false;
+        }
+        return true;
+    });
+    const hasFactors = factors.length > 0;
     const handoff = msg.handoff;
 
     if (!hasReasoning && !hasFactors
@@ -29,7 +38,7 @@ export function ThinkingProcessAccordion({ msg }: { msg: Message }) {
         <div className="mb-2.5 max-w-xl">
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                className="flex items-center gap-2 px-1 py-1 text-xs text-muted hover:text-foreground transition-all duration-200 cursor-pointer group w-full text-left"
+                className="flex items-center gap-2 px-1 py-1 text-xs text-muted hover:text-foreground transition-all duration-200 cursor-pointer group w-full text-left select-none"
             >
                 <Brain size={14} className="text-muted group-hover:text-info transition-colors shrink-0" />
                 <span className="text-[13px] font-medium tracking-tight text-muted/90 group-hover:text-foreground flex-1 truncate">
@@ -48,19 +57,19 @@ export function ThinkingProcessAccordion({ msg }: { msg: Message }) {
                         {band.actionLabel ? `${band.actionLabel} • ` : ''}{band.percent} confidence
                     </Badge>
                 )}
-                <ChevronDown
-                    size={13}
-                    className={`text-muted transition-transform duration-200 shrink-0 ${isOpen ? 'rotate-180' : ''}`}
-                />
+                <span className="w-4 h-4 inline-flex items-center justify-center shrink-0">
+                    <ChevronDown
+                        size={13}
+                        className={`text-muted transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+                    />
+                </span>
             </button>
 
             {isOpen && (
-                <div className="mt-2.5 p-4 rounded-xl border border-ghost bg-card/30 space-y-4 text-[12px] animate-in fade-in duration-200 relative overflow-hidden">
-                    <div className="absolute left-3 top-4 bottom-4 w-0.5 bg-ghost/60 rounded-full" />
-
+                <div className="mt-2.5 p-3.5 rounded-xl border border-ghost/60 bg-card/60 space-y-3.5 text-[12px] animate-in fade-in duration-200">
                     {hasReasoning && (
                         <Step tone="info" title="Synthesized Reasoning">
-                            <p className="text-[12px] text-muted leading-relaxed font-sans bg-base/40 p-2.5 rounded-lg border border-ghost/40 whitespace-pre-wrap">
+                            <p className="text-[12px] text-foreground/90 leading-relaxed font-sans bg-base/60 p-3 rounded-lg border border-ghost/50 whitespace-pre-wrap">
                                 {reasoningText}
                             </p>
                         </Step>
@@ -83,13 +92,39 @@ export function ThinkingProcessAccordion({ msg }: { msg: Message }) {
 
                     {hasFactors && (
                         <Step tone="success" title="Decision Factors">
-                            <div className="grid grid-cols-2 gap-2 pt-1 border-t border-ghost/40">
-                                {Object.entries(msg.confidenceFactors!).map(([key, value]) => (
-                                    <div key={key} className="flex justify-between items-center text-[11px] bg-base/40 px-2.5 py-1.5 rounded-md border border-ghost/30">
-                                        <span className="text-muted capitalize">{key.replace(/_/g, ' ')}</span>
-                                        <span className="font-mono text-foreground font-medium">{formatFactor(key, value)}</span>
-                                    </div>
-                                ))}
+                            <div className="grid grid-cols-2 gap-2">
+                                {factors.map(([key, value]) => {
+                                    const str = formatFactor(key, value);
+                                    const isLong = str.length > 28;
+                                    if (isLong) {
+                                        return (
+                                            <div
+                                                key={key}
+                                                className="col-span-full flex flex-col gap-1 text-[11px] bg-base/60 p-2.5 rounded-lg border border-ghost/40"
+                                            >
+                                                <span className="text-muted capitalize text-[10px] font-medium tracking-tight">
+                                                    {key.replace(/_/g, ' ')}
+                                                </span>
+                                                <span className="text-foreground leading-relaxed whitespace-pre-wrap">
+                                                    {str}
+                                                </span>
+                                            </div>
+                                        );
+                                    }
+                                    return (
+                                        <div
+                                            key={key}
+                                            className="flex justify-between items-center text-[11px] bg-base/60 px-2.5 py-1.5 rounded-lg border border-ghost/40 min-w-0"
+                                        >
+                                            <span className="text-muted capitalize truncate mr-2">
+                                                {key.replace(/_/g, ' ')}
+                                            </span>
+                                            <span className="font-mono text-foreground font-medium shrink-0">
+                                                {str}
+                                            </span>
+                                        </div>
+                                    );
+                                })}
                             </div>
                         </Step>
                     )}
@@ -110,16 +145,15 @@ function Step({
     aside?: string;
     children: React.ReactNode;
 }) {
-    const ring = tone === 'success' ? 'border-success' : tone === 'warning' ? 'border-warning' : 'border-info';
     const dot = tone === 'success' ? 'bg-success' : tone === 'warning' ? 'bg-warning' : 'bg-info';
 
     return (
-        <div className="pl-6 relative">
-            <div className={`absolute -left-[5px] top-0.5 w-3 h-3 rounded-full bg-surface border-2 ${ring} flex items-center justify-center`}>
-                <div className={`w-1 h-1 rounded-full ${dot}`} />
-            </div>
-            <div className="flex items-center justify-between mb-2">
-                <span className="text-[11px] font-medium text-foreground uppercase tracking-wider">{title}</span>
+        <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                    <span className={`w-1.5 h-1.5 rounded-full ${dot} shrink-0`} />
+                    <span className="text-[11px] font-medium text-foreground tracking-tight">{title}</span>
+                </div>
                 {aside && <span className="text-[10px] text-muted font-mono">{aside}</span>}
             </div>
             {children}

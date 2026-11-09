@@ -10,6 +10,22 @@ export interface Working {
   stop(): number;
 }
 
+const PROGRESSION: readonly [number, string][] = [
+  [0, 'Looking into this for you'],
+  [4, 'Checking our store details and policies'],
+  [7, 'Reviewing the details to make sure everything is accurate'],
+  [10, 'Almost ready with your answer'],
+];
+
+function statusFor(seconds: number, serverStatus: string | null, serverAt: number): string {
+  if (serverStatus && seconds - serverAt < 4) return serverStatus;
+  let chosen = PROGRESSION[0][1];
+  for (const [threshold, msg] of PROGRESSION) {
+    if (seconds >= threshold) chosen = msg;
+  }
+  return chosen;
+}
+
 export function createWorking(doc: Document, announce: (text: string) => void): Working {
   const el = doc.createElement('div');
   el.className = 'sa-fin-work';
@@ -20,8 +36,7 @@ export function createWorking(doc: Document, announce: (text: string) => void): 
   dots.setAttribute('aria-hidden', 'true');
   setHTML(dots, '<i></i>'.repeat(9));
   const text = doc.createElement('span');
-  const time = doc.createElement('span');
-  line.append(dots, text, time);
+  line.append(dots, text);
   el.appendChild(line);
 
   // Hidden from screen readers: the status line already announces the progress.
@@ -30,9 +45,22 @@ export function createWorking(doc: Document, announce: (text: string) => void): 
   const rows = new Map<string, [Step, HTMLElement]>();
 
   const started = Date.now();
+  let serverStatus: string | null = null;
+  let serverAt = 0;
+  let lastAnnounced = '';
+
+  text.textContent = PROGRESSION[0][1];
+
   const tick = () => {
     const s = Math.floor((Date.now() - started) / 1000);
-    time.textContent = s ? `${text.textContent ? ' · ' : ''}${s}s` : '';
+    const current = statusFor(s, serverStatus, serverAt);
+    if (text.textContent !== current) {
+      text.textContent = current;
+      if (lastAnnounced !== current) {
+        lastAnnounced = current;
+        announce(current);
+      }
+    }
   };
   // unref lets the Node tests exit; browsers have no unref.
   const timer = setInterval(tick, 1000) as unknown as { unref?: () => void };
@@ -43,10 +71,15 @@ export function createWorking(doc: Document, announce: (text: string) => void): 
     line,
     say(status) {
       const words = status.replace(/…$/, '');
-      if (!words || words === text.textContent) return;
+      if (!words) return;
+      serverStatus = words;
+      serverAt = Math.floor((Date.now() - started) / 1000);
       text.textContent = words;
       tick();
-      announce(words);
+      if (lastAnnounced !== words) {
+        lastAnnounced = words;
+        announce(words);
+      }
     },
     step(next) {
       const row = stepRow(doc, next);

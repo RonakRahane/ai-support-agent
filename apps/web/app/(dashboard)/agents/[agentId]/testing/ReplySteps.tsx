@@ -22,8 +22,9 @@ export function ReplySteps({ msg }: { msg: Message }) {
     const outcome = !streaming ? outcomeLabel(msg) : null;
     const total = msg.runMs ?? msg.elapsedMs;
     const settled = !streaming && milestones.length > 0;
+    const activeLabel = steps[steps.length - 1]?.label.replace(/…$/, '') || 'Looking into this for you';
     const header = streaming
-        ? <span className="inline-flex items-center gap-2"><DotMatrix />{steps.length ? 'Working' : 'Connecting'}</span>
+        ? <span className="inline-flex items-center gap-2"><DotMatrix />{activeLabel}</span>
         : settled
             ? runStepsHeader(milestones, total)
             : `Thought for ${total != null ? formatElapsed(total) : '—'} · ${steps.length} step${steps.length === 1 ? '' : 's'}`;

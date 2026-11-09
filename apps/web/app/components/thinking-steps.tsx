@@ -87,19 +87,20 @@ const TriggerRow = forwardRef<HTMLButtonElement, TriggerRowProps>(
                     )}
                     {...props}
                 >
-                    <span className={cn('inline-grid text-left', size === 'compact' ? 'text-[12px]' : 'text-[13px]')}>
-                        <span className="col-start-1 row-start-1 invisible" style={{ fontVariationSettings: weight.semibold }} aria-hidden="true">
-                            {children}
-                        </span>
+                    <span className={cn('inline-flex items-center text-left leading-none', size === 'compact' ? 'text-[12px]' : 'text-[13px]')}>
                         <span
-                            className={cn('col-start-1 row-start-1 transition-colors duration-100', highlighted ? 'text-foreground' : 'text-muted')}
+                            className={cn('transition-colors duration-100 inline-flex items-center', highlighted ? 'text-foreground' : 'text-muted')}
                             style={{ fontVariationSettings: open ? weight.semibold : weight.normal }}
                         >
                             {children}
                         </span>
                     </span>
-                    <motion.span className="shrink-0 inline-flex" animate={{ rotate: open ? 90 : 0 }} transition={spring.fast}>
-                        <ChevronRight size={size === 'compact' ? 12 : 14} className={cn('transition-colors duration-100', highlighted ? 'text-foreground' : 'text-muted')} />
+                    <motion.span
+                        className="shrink-0 inline-flex items-center justify-center w-3.5 h-3.5 self-center"
+                        animate={{ rotate: open ? 90 : 0 }}
+                        transition={spring.fast}
+                    >
+                        <ChevronRight size={size === 'compact' ? 12 : 13} className={cn('transition-colors duration-100', highlighted ? 'text-foreground' : 'text-muted')} />
                     </motion.span>
                 </button>
             </div>
