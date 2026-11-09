@@ -159,3 +159,4 @@ test('extractTraceDetails gathers reasoning, factors, duration, and activity for
     assert.equal(details.activity[0]!.label, 'Checked price and stock for leather jacket');
     assert.equal(runStepsHeader(details.activity, details.durationMs), 'Checked 1 thing · 1.2s');
 });
+
