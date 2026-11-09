@@ -1149,6 +1149,22 @@ class TestThePromptNeverNamesAbsentTools:
             "the prompt named Shopify tools that the registry does not contain"
         )
 
+    def test_read_only_write_operations_rule_is_enforced(self):
+        from app.core.agent.prompts import build_system_prompt
+
+        prompt = build_system_prompt(self._registry(["search_kb", "submit_answer"]))
+        assert "NO DIRECT ORDERS, PAYMENTS, OR WRITE ACTIONS" in prompt
+        assert "Never offer or ask: \"Would you like me to place the order for you?\"" in prompt
+
+    def test_connected_store_prompt_reinforces_read_only(self):
+        from app.core.agent.prompts import build_system_prompt
+
+        prompt = build_system_prompt(
+            self._registry(["search_kb", "shopify_search_products", "submit_answer"])
+        )
+        assert "All tools are strictly READ-ONLY" in prompt
+        assert "NO DIRECT ORDERS, PAYMENTS, OR WRITE ACTIONS" in prompt
+
 
 class TestTransientProviderFailuresDoNotEscalate:
     @pytest.fixture
