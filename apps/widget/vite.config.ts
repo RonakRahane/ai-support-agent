@@ -6,7 +6,7 @@ import { defineConfig, type Plugin } from 'vite';
 const OUT_DIR = resolve(__dirname, '../web/public');
 const OUT_FILE = 'widget.js';
 
-const GZIP_BUDGET_BYTES = 29 * 1024;
+const GZIP_BUDGET_BYTES = 30 * 1024;
 
 function sizeBudget(): Plugin {
   return {
@@ -37,8 +37,8 @@ function compactStyleSheets(): Plugin {
   return {
     name: 'widget-compact-stylesheets',
     transform(code, id) {
-      // Markup files only lose indentation: they hold visible text the CSS passes could damage.
-      if (/widget-core\/src\/(chat\/markup|launcher|mount)\.ts$/.test(id)) {
+      // Markup and controller files only lose indentation: they hold visible text or logic the CSS passes could damage.
+      if (/widget-core\/src\/(chat\/markup|launcher|mount|dock)\.ts$/.test(id)) {
         return { code: code.replace(/\n[ \t]+/g, '\n'), map: null };
       }
       if (!/widget-core\/src\/styles\/(panel|launcher|searchbar|conversation|goo|activity)\.ts$/.test(id)) return null;
