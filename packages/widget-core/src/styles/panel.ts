@@ -20,6 +20,8 @@ export function getWidgetStyles(config: PanelStyleInput): string {
     /* Screen-reader live region: read aloud, never seen. */
     .sa-sr { position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+    /* Explicitly transparent so the browser doesn't paint a UA background based on color-scheme. */
+    html { background: transparent; }
     body {
       font: 14px/1.5 ${FONT_STACK}; letter-spacing: -0.006em;
       background: transparent; overflow: hidden;

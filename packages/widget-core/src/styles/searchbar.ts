@@ -11,9 +11,11 @@ export function searchBarStyles(
   return `
     .sa-panel-searchbar {
       height: 100%; color: ${bar.text};
-      overflow: hidden; display: flex; flex-direction: column;
+      overflow: visible; display: flex; flex-direction: column;
       justify-content: flex-end; position: relative;
     }
+    /* Clip card/conversation content only when it's actually visible. */
+    .expanded { overflow: hidden; }
     .sa-sb-card {
       transform-origin: 50% 100%;
       transition: opacity 0.15s ease-out, visibility 0s 0.15s;
@@ -68,7 +70,7 @@ export function searchBarStyles(
       display: flex; align-items: center; gap: 8px; cursor: pointer;
       background: ${bar.surface}; border: 1px solid ${bar.accent}; border-top: 1.5px solid ${bar.accent}; border-radius: ${Math.round(config.barHeight / 2) + 1}px;
       /* Sized to fade out within STAGE_PAD. */
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 20px -4px rgba(0, 0, 0, 0.16);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 4px 16px -2px rgba(0, 0, 0, 0.09);
       touch-action: none;
       user-select: none; -webkit-user-select: none;
       transition: width 0.28s cubic-bezier(0.19, 1, 0.22, 1), min-height 0.28s cubic-bezier(0.19, 1, 0.22, 1), border-radius 0.25s ease, opacity 0.2s ease, background 0.2s ease;
