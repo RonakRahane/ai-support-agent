@@ -8,6 +8,7 @@ import { BUBBLE_PANEL, GREETING_MS, SEARCH_CARD, STAGE_PAD, type ResolvedWidget 
 import { animateBlobFace, blobSvg, getIconSvg, governBlobMotion } from './launcher';
 import { getBubbleStyles, getWidgetStyles } from './styles';
 import { setHTML } from './html';
+import { attachSidelineDock } from './dock';
 import type { WidgetApi } from './transport';
 
 export interface MountOptions {
@@ -125,9 +126,8 @@ export function mountWidget({ doc, design, agentId, api }: MountOptions): () => 
 
   function initChat() {
     if (chatInitialized || !iframe.contentDocument) return;
-    try {
-      buildChat(iframe.contentDocument);
-    } catch (err) {
+    try { buildChat(iframe.contentDocument); }
+    catch (err) {
       console.error(`[support-widget] stopped — ${CSP_HELP} (${err instanceof Error ? err.message : err})`);
       destroy();
     }
@@ -148,12 +148,8 @@ export function mountWidget({ doc, design, agentId, api }: MountOptions): () => 
       api,
       { ...design, agentId },
       () => {
-        if (!isSearchBar) {
-          setOpen(false);
-        } else {
-          isOpen = false;
-          iframe.classList.remove('open');
-        }
+        if (!isSearchBar) setOpen(false);
+        else { isOpen = false; iframe.classList.remove('open'); }
       },
       () => { isOpen = true; iframe.classList.add('open'); },
       (state, greeting) => {
@@ -163,14 +159,10 @@ export function mountWidget({ doc, design, agentId, api }: MountOptions): () => 
         iframe.classList.toggle('open', state === 'expanded');
         glass?.show(state === 'expanded');
         if (state === 'collapsed') {
-          // Freeze iframe at its exact current size (width + height) for the duration of the
-          // card fade. Without this, width snaps to pill width immediately (looks like mobile)
-          // and on mobile the height snaps too (restoreSize skips on mobile).
-          const w = iframe.offsetWidth;
-          const h = iframe.offsetHeight;
+          // Freeze iframe at current size for card fade duration
           iframe.style.setProperty('transition', 'none', 'important');
-          iframe.style.setProperty('width', `${w}px`, 'important');
-          iframe.style.setProperty('height', `${h}px`, 'important');
+          iframe.style.setProperty('width', `${iframe.offsetWidth}px`, 'important');
+          iframe.style.setProperty('height', `${iframe.offsetHeight}px`, 'important');
           setTimeout(() => {
             pin('width', `${design.barWidth + 2 * STAGE_PAD}px`);
             pin('height', '');
@@ -196,12 +188,8 @@ export function mountWidget({ doc, design, agentId, api }: MountOptions): () => 
   }
 
   function ensureChat() {
-    if (iframe.contentDocument?.readyState === 'complete') {
-      initChat();
-      return;
-    }
+    if (iframe.contentDocument?.readyState === 'complete') { initChat(); return; }
     iframe.addEventListener('load', initChat, { once: true });
-    // Same-document iframes can load before the listener attaches; a second try covers that.
     win.setTimeout(initChat, 50);
   }
 
@@ -242,13 +230,11 @@ export function mountWidget({ doc, design, agentId, api }: MountOptions): () => 
     if (isSearchBar) panel?.close();
     else if (isOpen) setOpen(false);
   }
-
   function onVisibility() {
     if (!isOpen) return;
     if (doc.hidden) panel?.suspend();
     else panel?.resume();
   }
-
   const onOutside = () => panel?.close();
 
   // Hidden from screen readers: the panel repeats the greeting as its first message.
@@ -273,34 +259,38 @@ export function mountWidget({ doc, design, agentId, api }: MountOptions): () => 
     }, GREETING_MS);
   }
 
+  let cleanupDock: (() => void) | null = null;
+
   function destroy() {
     panel?.suspend();
+    panel?.destroy?.();
     doc.removeEventListener('keydown', onEscape);
     doc.removeEventListener('pointerdown', onOutside);
     doc.removeEventListener('visibilitychange', onVisibility);
     dropGreeting();
     stopGoo?.();
+    cleanupDock?.();
     for (const el of [styleEl, triggerEl, iframe, glass, ...rings]) el?.remove();
   }
 
   if (isSearchBar) {
     ensureChat();
   } else if (triggerEl) {
-    triggerEl.addEventListener('click', () => setOpen(!isOpen));
+    cleanupDock = attachSidelineDock({
+      dragEl: triggerEl,
+      targetEl: triggerEl,
+      canDrag: () => !isOpen,
+      onClick: () => setOpen(!isOpen),
+      onDock: (docked) => { if (docked) dropGreeting(); },
+    });
     triggerEl.addEventListener('keydown', (e: KeyboardEvent) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        setOpen(!isOpen);
-      }
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen(!isOpen); }
     });
   }
 
   doc.addEventListener('keydown', onEscape);
   doc.addEventListener('visibilitychange', onVisibility);
-
-  if (isSearchBar) {
-    doc.addEventListener('pointerdown', onOutside);
-  }
+  if (isSearchBar) doc.addEventListener('pointerdown', onOutside);
 
   return destroy;
 }

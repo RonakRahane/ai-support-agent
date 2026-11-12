@@ -17,6 +17,7 @@ export interface ChatPanel {
   resume: () => void;
   // Drops the live channel while closed, so idle visitors do not hold server connections open.
   suspend: () => void;
+  destroy?: () => void;
 }
 
 export function createChatPanel(

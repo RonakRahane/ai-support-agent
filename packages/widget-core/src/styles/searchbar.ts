@@ -69,7 +69,25 @@ export function searchBarStyles(
       background: ${bar.surface}; border: 1px solid ${bar.accent}; border-top: 1.5px solid ${bar.accent}; border-radius: ${Math.round(config.barHeight / 2) + 1}px;
       /* Sized to fade out within STAGE_PAD. */
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 20px -4px rgba(0, 0, 0, 0.16);
+      touch-action: none;
+      user-select: none; -webkit-user-select: none;
+      transition: width 0.28s cubic-bezier(0.19, 1, 0.22, 1), min-height 0.28s cubic-bezier(0.19, 1, 0.22, 1), border-radius 0.25s ease, opacity 0.2s ease, background 0.2s ease;
     }
+    .sa-sb-pill.sa-dragging { cursor: grabbing !important; }
+    .sa-sb-pill.sa-docking :is(.sa-sb-input,.sa-sb-actions,.sa-fin-prompt) { opacity: 0.15; transition: opacity 0.12s ease; }
+    .sa-panel-searchbar.sa-docked-sideline { display: flex !important; width: 100% !important; height: 100% !important; align-items: center !important; padding: 0 !important; cursor: pointer !important; }
+    .sa-panel-searchbar.sa-docked-sideline.sa-docked-right { justify-content: flex-end !important; }
+    .sa-panel-searchbar.sa-docked-sideline.sa-docked-left { justify-content: flex-start !important; }
+    .sa-panel-searchbar.sa-docked-sideline :is(.sa-sb-card,.sa-sb-suggestions,.sa-sb-greet) { display: none !important; }
+    .sa-panel-searchbar.sa-docked-sideline .sa-sb-pill {
+      min-height: 42px !important; height: 42px !important; width: 5px !important; min-width: 5px !important;
+      padding: 0 !important; margin: 0 !important; border: none !important; border-radius: 999px !important;
+      background: ${bar.textStrong}77 !important; box-shadow: none !important;
+      opacity: 0.65 !important;
+      transition: opacity 0.2s ease !important;
+    }
+    .sa-panel-searchbar.sa-docked-sideline .sa-sb-pill * { display: none !important; }
+    .sa-panel-searchbar.sa-docked-sideline:hover .sa-sb-pill { opacity: 1 !important; transform: none !important; }
     .primed .sa-sb-input, .expanded .sa-sb-input { cursor: text; font-size: 15px; line-height: 20px; }
     .sa-sb-tool {
       width: 34px; height: 34px; border-radius: 50%; color: ${bar.textStrong}; opacity: 0.75;

@@ -26,13 +26,7 @@ function launcherBackground(config: Pick<WidgetDesign, 'style' | 'color1' | 'col
     case 'glass':
       return `background: ${config.color1}44; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid ${config.color1}55;`;
     case 'liquid-glass':
-      return `
-        background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 100%);
-        backdrop-filter: blur(24px) saturate(1.8);
-        -webkit-backdrop-filter: blur(24px) saturate(1.8);
-        border: 1.5px solid rgba(255,255,255,0.25);
-        box-shadow: inset 0 1px 2px rgba(255,255,255,0.3), inset 0 -1px 2px rgba(0,0,0,0.05), 0 8px 32px rgba(0,0,0,0.08);
-      `;
+      return `background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 100%); backdrop-filter: blur(24px) saturate(1.8); -webkit-backdrop-filter: blur(24px) saturate(1.8); border: 1.5px solid rgba(255,255,255,0.25); box-shadow: inset 0 1px 2px rgba(255,255,255,0.3), inset 0 -1px 2px rgba(0,0,0,0.05), 0 8px 32px rgba(0,0,0,0.08);`;
     case 'blob':
       return 'background: transparent;';
     default:
@@ -74,16 +68,32 @@ export function getBubbleStyles(config: BubbleStyleInput): string {
       z-index: 2147483647; cursor: pointer;
       transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
       -webkit-tap-highlight-color: transparent;
+      touch-action: none;
       ${config.shadow && !isBlob ? 'filter: drop-shadow(0 1px 2px rgba(0,0,0,0.12)) drop-shadow(0 8px 20px rgba(0,0,0,0.14));' : ''}
       ${isBlob ? 'animation: sa-blob-float 3s ease-in-out infinite;' : ''}
     }
     #sa-widget-bubble:hover { transform: scale(1.05); }
     #sa-widget-bubble:active { transform: scale(0.96); }
     #sa-widget-bubble:focus-visible { outline: 2px solid ${config.color1}; outline-offset: 4px; }
+    #sa-widget-bubble.sa-dragging { cursor: grabbing !important; transition: none !important; will-change: transform !important; }
+    #sa-widget-bubble.sa-docked-sideline {
+      width: 5px !important; height: 42px !important; border-radius: 999px !important;
+      background: ${config.color1} !important; box-shadow: none !important;
+      animation: none !important; filter: none !important;
+      cursor: pointer !important;
+      opacity: 0.65 !important;
+      transition: opacity 0.2s ease !important;
+    }
+    #sa-widget-bubble.sa-docked-sideline.sa-docked-right { right: 0 !important; left: auto !important; }
+    #sa-widget-bubble.sa-docked-sideline.sa-docked-left { left: 0 !important; right: auto !important; }
+    #sa-widget-bubble.sa-docked-sideline #sa-widget-bubble-inner { opacity: 0 !important; pointer-events: none !important; }
+    #sa-widget-bubble.sa-docked-sideline::before { content: "" !important; position: absolute !important; inset: -10px -15px !important; cursor: pointer !important; }
+    #sa-widget-bubble.sa-docked-sideline:hover { opacity: 1 !important; transform: none !important; }
 
     ${isBlob ? `
     #sa-widget-bubble-inner {
       width: 100%; height: 100%;
+      transition: opacity 0.25s ease;
       display: flex; align-items: center; justify-content: center;
       position: relative; overflow: visible; background: transparent;
     }
@@ -99,6 +109,7 @@ export function getBubbleStyles(config: BubbleStyleInput): string {
     ` : `
     #sa-widget-bubble-inner {
       width: 100%; height: 100%;
+      transition: opacity 0.25s ease;
       ${isLiquidGlass ? 'border-radius: 50%;' : `clip-path: ${CIRCLE};`}
       ${launcherBackground(config)}
       display: flex; align-items: center; justify-content: center;
@@ -208,6 +219,28 @@ export function getBubbleStyles(config: BubbleStyleInput): string {
                   width 0.5s cubic-bezier(0.22, 1, 0.36, 1),
                   border-radius 0.4s ease,
                   box-shadow 0.4s ease;
+    }
+
+    #sa-widget-iframe.search-bar-mode.sa-docked-sideline {
+      left: auto;
+      right: 0;
+      width: 24px;
+      max-width: 24px;
+      height: 52px;
+      min-height: 52px;
+      background: transparent;
+      box-shadow: none;
+      border-radius: 999px;
+      cursor: pointer;
+      z-index: 2147483647;
+      transform: none;
+      transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                  height 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #sa-widget-iframe.search-bar-mode.sa-docked-sideline.sa-docked-left {
+      left: 0;
+      right: auto;
     }
 
     /* Room for three question chips above the bar. */

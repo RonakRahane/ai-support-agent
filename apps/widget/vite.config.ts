@@ -6,7 +6,7 @@ import { defineConfig, type Plugin } from 'vite';
 const OUT_DIR = resolve(__dirname, '../web/public');
 const OUT_FILE = 'widget.js';
 
-const GZIP_BUDGET_BYTES = 28 * 1024;
+const GZIP_BUDGET_BYTES = 29 * 1024;
 
 function sizeBudget(): Plugin {
   return {
@@ -44,9 +44,9 @@ function compactStyleSheets(): Plugin {
       if (!/widget-core\/src\/styles\/(panel|launcher|searchbar|conversation|goo|activity)\.ts$/.test(id)) return null;
       return {
         code: code
+          .replace(/\/\/[^\n]*/g, '')
           .replace(/\/\*[\s\S]*?\*\//g, '')
-          .replace(/\n[ \t]+/g, '\n')
-          .replace(/\n{2,}/g, '\n')
+          .replace(/\n[ \t]*/g, ' ')
           .replace(/([:;,{])[ \t]+/g, '$1')
           .replace(/[ \t]+([{}])/g, '$1'),
         map: null,

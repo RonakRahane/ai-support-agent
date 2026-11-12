@@ -6,6 +6,7 @@ import { bindPrivacyNote } from './privacyNote';
 import { attachResizeGrip } from './resizeGrip';
 import type { Transcript } from './transcript';
 import { setHTML } from '../html';
+import { attachSidelineDock } from '../dock';
 
 export function buildSearchBar(
   panel: HTMLElement,
@@ -158,6 +159,7 @@ export function buildSearchBar(
   };
 
   panel.addEventListener('pointerdown', (e) => {
+    if (panel.classList.contains('sa-docked-sideline')) return;
     const target = e.target as HTMLElement;
     // The greeting opens on click instead: focus given on pointerdown is lost to the press.
     if (target.closest('.sa-sb-greet')) return;
@@ -175,7 +177,8 @@ export function buildSearchBar(
       settle();
       return;
     }
-    prime();
+    // Do NOT call prime() here — we don't yet know if this is a tap or a drag.
+    // prime() is called on confirmed click (pillForm click handler below).
   });
   panel.querySelectorAll('.sa-fin-person-link').forEach((link) => link.addEventListener('click', (e) => {
     e.preventDefault();
@@ -184,10 +187,39 @@ export function buildSearchBar(
     void transcript.requestPerson();
   }));
 
-  pillForm.addEventListener('click', prime);
+  pillForm.addEventListener('click', () => {
+    if (!panel.classList.contains('sa-docked-sideline')) prime();
+  });
   panel.querySelector('.sa-sb-greet')?.addEventListener('click', prime);
-  pillTextarea.addEventListener('focus', prime);
+  pillTextarea.addEventListener('focus', () => {
+    if (!panel.classList.contains('sa-docked-sideline') && !pillForm.classList.contains('sa-dragging')) prime();
+  });
   pillTextarea.addEventListener('input', refit);
+
+  const iframeEl = panel.ownerDocument.defaultView?.frameElement as HTMLElement | null;
+  let cleanupDock: (() => void) | null = null;
+  if (pillForm && iframeEl) {
+    cleanupDock = attachSidelineDock({
+      dragEl: pillForm,
+      targetEl: iframeEl,
+      isInsideIframe: true,
+      baseTransform: 'translateX(-50%)',
+      canDrag: () => state !== 'expanded',
+      onDock: (docked, side) => {
+        panel.classList.toggle('sa-docked-sideline', docked);
+        panel.classList.toggle('sa-docked-left', docked && side === 'left');
+        panel.classList.toggle('sa-docked-right', docked && side === 'right');
+        if (docked) {
+          settle();
+        }
+      },
+      onClick: () => {
+        if (!panel.classList.contains('sa-docked-sideline') && state === 'collapsed') {
+          prime();
+        }
+      },
+    });
+  }
 
   const ask = () => {
     if (transcript.busy()) return;
@@ -237,5 +269,6 @@ export function buildSearchBar(
     close: () => { if (state !== 'collapsed') collapse(); else settle(); },
     resume: transcript.startLive,
     suspend: transcript.stopLive,
+    destroy: () => { cleanupDock?.(); },
   };
 }
