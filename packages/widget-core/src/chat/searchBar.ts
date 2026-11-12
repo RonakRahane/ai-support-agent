@@ -177,7 +177,6 @@ export function buildSearchBar(
       settle();
       return;
     }
-    prime();
   });
   panel.querySelectorAll('.sa-fin-person-link').forEach((link) => link.addEventListener('click', (e) => {
     e.preventDefault();

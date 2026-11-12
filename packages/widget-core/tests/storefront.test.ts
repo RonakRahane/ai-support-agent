@@ -179,7 +179,7 @@ test('the greeting plays on every page load for GREETING_MS, whatever is stored,
   assert.match(panel, /let intro = true;/, 'the bar greets and offers the questions whatever is stored');
   assert.match(read('../src/chat/bubblePanel.ts'), /setHTML\(suggestions, bubbleSuggestionsMarkup\(config\)\);/, 'the bubble panel offers the questions with a stored conversation too');
   assert.match(panel, /const setState = \(next: BarState\) => \{\s*state = next;\s*greeting = false;/, 'any move of the bar puts the greeting away');
-  assert.match(panel, /if \(greeting && !target\.closest\('\.sa-sb-pill'\)\) \{\s*settle\(\);\s*return;\s*\}\s*prime\(\);/, 'a press on the bar opens it at once, greeting or not');
+  assert.match(panel, /if \(greeting && !target\.closest\('\.sa-sb-pill'\)\) \{\s*settle\(\);\s*return;\s*\}/, 'a press beside the bar settles the greeting');
   assert.match(panel, /close: \(\) => \{ if \(state !== 'collapsed'\) collapse\(\); else settle\(\); \}/, 'a press on the page ends the intro');
   assert.match(panel, /setTimeout\(\(\) => \{\s*if \(!intro\) return;\s*intro = false;\s*setState\(suggestionsFor\(config\)\.length \? 'primed' : 'collapsed'\);\s*\}, GREETING_MS\);/);
   for (const step of ['const prime = () => {', 'const expand = (initialQuery?: string) => {', 'const collapse = () => {']) {

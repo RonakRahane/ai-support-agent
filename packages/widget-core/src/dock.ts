@@ -10,7 +10,7 @@ export interface DockControllerOptions {
   onClick?: () => void;
 }
 
-const CLICK_MAX_MS = 300;
+const CLICK_MAX_MS = 500;
 const CLICK_MAX_PX = 8;
 const DRAG_MIN_PX = 10;
 const MAGNET_ENTER = 140;
@@ -49,8 +49,11 @@ export function attachSidelineDock({
 
   const onDown = (e: PointerEvent) => {
     if (e.button !== 0) return;
-    if ((e.target as HTMLElement)?.closest('button,a,select,input,textarea')) return;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('button,a,select')) return;
+    if (!isInsideIframe && target?.closest('input,textarea')) return;
     if (canDrag && !canDrag()) return;
+    if (isInsideIframe && target?.closest('textarea')) e.preventDefault();
 
     pointerId = e.pointerId;
     startScreenX = e.screenX;
