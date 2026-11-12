@@ -109,6 +109,28 @@
     --chart-7: #9877d6;
     --chart-8: #d9555a;
   }
+
+  .legal-page-theme,
+  .dark .legal-page-theme,
+  [data-theme="dark"] .legal-page-theme {
+    --bg-page: #e9eae5 !important;
+    --bg-base: #e9eae5 !important;
+    --bg-sidebar: #e9eae5 !important;
+    --bg-surface: #e9eae5 !important;
+    --bg-card: #e9eae5 !important;
+    --bg-surface-hover: #dedfd9 !important;
+    --border-ghost: rgba(38,38,38,0.14) !important;
+    --border-subtle: rgba(38,38,38,0.22) !important;
+    --text-foreground: #262626 !important;
+    --text-muted: rgba(38,38,38,0.6) !important;
+    --brand-primary: #262626 !important;
+    --button-bg: #262626 !important;
+    --button-text: #e9eae5 !important;
+    --accent: #262626 !important;
+    color-scheme: light !important;
+    background-color: #e9eae5 !important;
+    color: #262626 !important;
+  }
 }
 
 body {

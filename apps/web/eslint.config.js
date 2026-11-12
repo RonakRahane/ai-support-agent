@@ -66,7 +66,7 @@ export default [
   },
 
   {
-    files: ["app/(auth)/sign-in/**", "app/(auth)/sign-up/**"],
+    files: ["app/(auth)/sign-in/**", "app/(auth)/sign-up/**", "app/(legal)/**"],
     rules: { "no-restricted-syntax": "off" },
   },
 

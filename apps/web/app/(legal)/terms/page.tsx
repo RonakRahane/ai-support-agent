@@ -29,7 +29,7 @@ const SECTIONS = [
 ];
 
 const privacyLink = (label: string, hash = '') => (
-    <Link href={`${PRIVACY_PATH}${hash}`} className="font-medium text-foreground underline underline-offset-2">{label}</Link>
+    <Link href={`${PRIVACY_PATH}${hash}`} className="font-medium text-[#262626] underline underline-offset-4 transition-colors hover:text-black">{label}</Link>
 );
 
 export default function TermsPage() {

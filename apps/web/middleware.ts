@@ -4,9 +4,10 @@ import { NextResponse } from 'next/server';
 const isPublicRoute = createRouteMatcher([
     '/sign-in(.*)',
     '/sign-up(.*)',
-    // Legal pages are linked from sign-up, so they open without an account.
+    // Legal pages are linked from sign-up and footer, so they open without an account.
     '/terms',
     '/privacy',
+    '/refund',
 ]);
 
 // A bare agent URL goes to its playground; redirecting here saves two full server renders.

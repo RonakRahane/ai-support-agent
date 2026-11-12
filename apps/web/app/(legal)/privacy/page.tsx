@@ -1,6 +1,3 @@
-// This policy's statements must match what the code does with data;
-// when the code changes, update this page and bump TERMS_VERSION.
-
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LEGAL, TERMS_PATH } from '../../lib/legal';
@@ -39,7 +36,7 @@ export default function PrivacyPage() {
                     This policy explains what personal data {LEGAL.operator} (“Questo”, “we”, “us”) collects when you use
                     the Questo dashboard and chat widget, why we collect it, who we share it with, how long we keep it and
                     the rights you have over it. It forms part of our{' '}
-                    <Link href={TERMS_PATH} className="font-medium text-foreground underline underline-offset-2">Terms of Service</Link>.
+                    <Link href={TERMS_PATH} className="font-medium text-[#262626] underline underline-offset-4 transition-colors hover:text-black">Terms of Service</Link>.
                     By creating an account you confirm that you have read and accepted it, together with the Terms.
                 </p>
             )}
@@ -154,8 +151,8 @@ export default function PrivacyPage() {
                     head={['Provider', 'What it does', 'What it receives']}
                     rows={[
                         ['Clerk', 'Sign-up, sign-in and passwords', 'Your name, email, password and sign-in sessions'],
-                        ['Neon', 'Our main database, hosted in the EU (Frankfurt)', 'Everything stored in your account'],
-                        ['Our hosting and storage providers', 'Running the servers, short-term memory and storing uploaded files', 'Data passing through or stored in the service'],
+                        ['Neon (neon.tech)', 'Our primary PostgreSQL database, hosted on Neon', 'Everything stored in your account — knowledge, conversations, settings and billing records'],
+                        ['Amazon Web Services (AWS)', 'Application hosting, file storage (S3) and infrastructure', 'Data passing through the application and uploaded files'],
                         ['OpenRouter and the AI model providers it routes to', 'Writing answers and checking them', 'Customer questions, conversation history and the knowledge sections needed to answer'],
                         ['Cohere', 'Search indexes and ranking search results', 'Text from your knowledge and customer questions'],
                         ['Firecrawl', 'Reading website pages you ask us to add', 'The web addresses you give us'],
@@ -171,11 +168,13 @@ export default function PrivacyPage() {
 
             <Section id="transfers" n={next()} title="Where your data is processed">
                 <p>
-                    Your account data and your customers’ conversations are stored in a database in the European Union
-                    (Frankfurt, Germany). Some providers, including Clerk, Cohere and the AI model providers, process data in
-                    other countries, which can include the United States and, depending on the AI model in use, other countries
-                    such as China. Where personal data from the EU or UK is transferred outside it, we rely on the safeguards
-                    the GDPR allows, such as the European Commission’s Standard Contractual Clauses offered by those providers.
+                    Your account data and your customers’ conversations are stored in our primary PostgreSQL database (Neon)
+                    and application servers, both running on <Strong>Amazon Web Services (AWS) in the EU (Frankfurt, eu-central-1).</Strong>{' '}
+                    Uploaded files are stored in AWS S3 in the same region. Some providers, including Clerk, Cohere and the
+                    AI model providers, process data in other countries, which can include the United States and, depending on
+                    the AI model in use, other countries such as China. Where personal data from the EU or UK is transferred
+                    outside it, we rely on the safeguards the GDPR allows, such as the European Commission’s Standard
+                    Contractual Clauses offered by those providers.
                 </p>
             </Section>
 
@@ -237,7 +236,7 @@ export default function PrivacyPage() {
                     tell the affected account owners without undue delay, and notify the data protection authorities where the
                     law requires, within 72 hours of becoming aware of it where the GDPR applies. Our responsibility for a
                     breach is set out in the{' '}
-                    <Link href={`${TERMS_PATH}#security`} className="font-medium text-foreground underline underline-offset-2">Terms of Service</Link>.
+                    <Link href={`${TERMS_PATH}#security`} className="font-medium text-[#262626] underline underline-offset-4 transition-colors hover:text-black">Terms of Service</Link>.
                 </p>
             </Section>
 

@@ -2,8 +2,7 @@
 
 export const LEGAL = {
     operator: 'Questo',
-    // PLACEHOLDER: replace with the real privacy and legal address before launch.
-    contactEmail: 'privacy@questo.example',
+    contactEmail: 'support.questo@gmail.com',
     governingLaw: 'India',
     lastUpdated: '16 October 2026',
 } as const;
@@ -12,6 +11,7 @@ export const TERMS_VERSION = '2026-10-16';
 
 export const TERMS_PATH = '/terms';
 export const PRIVACY_PATH = '/privacy';
+export const REFUND_PATH = '/refund';
 
 // A Google or Apple redirect cannot carry metadata, so the acceptance waits here until the dashboard saves it.
 export const PENDING_ACCEPTANCE_KEY = 'questo:legal-accepted';
