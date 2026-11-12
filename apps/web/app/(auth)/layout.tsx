@@ -1,7 +1,7 @@
 "use client";
 
-// Wider screens render at 70% zoom; phones keep full size so inputs stay readable.
-
+import Link from 'next/link';
+import { HOME_URL } from '../lib/brand';
 import { Wordmark } from '../components/Wordmark';
 
 export default function AuthLayout({
@@ -11,11 +11,13 @@ export default function AuthLayout({
 }) {
   return (
     <div className="relative min-h-screen w-full bg-base">
-      <header className="absolute inset-x-0 top-0 flex justify-center pt-8 sm:pt-12 sm:[zoom:0.7]">
-        <Wordmark className="text-[20px] leading-none" />
+      <header className="absolute inset-x-0 top-0 flex justify-center pt-6 sm:pt-12 [zoom:0.82] sm:[zoom:0.7]">
+        <Link href={HOME_URL}>
+          <Wordmark className="text-[20px] leading-none" />
+        </Link>
       </header>
-      <main className="min-h-screen flex items-center justify-center px-6 py-20 sm:px-8 sm:py-24">
-        <div className="w-full max-w-[420px] sm:[zoom:0.7]">
+      <main className="min-h-screen flex items-center justify-center px-4 py-16 sm:px-8 sm:py-24">
+        <div className="w-full max-w-[420px] [zoom:0.82] sm:[zoom:0.7]">
           {children}
         </div>
       </main>
