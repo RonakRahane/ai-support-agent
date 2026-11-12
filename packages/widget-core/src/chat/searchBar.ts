@@ -177,8 +177,7 @@ export function buildSearchBar(
       settle();
       return;
     }
-    // Do NOT call prime() here — we don't yet know if this is a tap or a drag.
-    // prime() is called on confirmed click (pillForm click handler below).
+    prime();
   });
   panel.querySelectorAll('.sa-fin-person-link').forEach((link) => link.addEventListener('click', (e) => {
     e.preventDefault();

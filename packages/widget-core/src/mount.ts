@@ -263,13 +263,13 @@ export function mountWidget({ doc, design, agentId, api }: MountOptions): () => 
 
   function destroy() {
     panel?.suspend();
-    panel?.destroy?.();
     doc.removeEventListener('keydown', onEscape);
     doc.removeEventListener('pointerdown', onOutside);
     doc.removeEventListener('visibilitychange', onVisibility);
     dropGreeting();
     stopGoo?.();
     cleanupDock?.();
+    panel?.destroy?.();
     for (const el of [styleEl, triggerEl, iframe, glass, ...rings]) el?.remove();
   }
 
