@@ -2,13 +2,17 @@ import { Status } from "../ui/Primitives";
 
 export function Dossier() {
   return (
-    <div>
-      <div className="lift-3 overflow-hidden rounded-[8px] bg-surface">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 pt-4">
+    <div className="overflow-hidden rounded-[8px] bg-[rgba(255,255,255,0.72)] ring-1 ring-[rgba(38,38,38,0.08)]">
+      {/* Header bar matching the site's card design */}
+      <div className="flex flex-col gap-3 border-b border-[color:var(--color-line-soft)] px-5 py-4 sm:flex-row sm:items-center sm:justify-between md:px-8">
+        <div className="flex min-w-0 flex-wrap items-center gap-3">
           <span className="eyebrow text-ink-55">Ticket</span>
-          <span className="m2 text-ink-55">ESC-2F19A4</span>
+          <span className="font-mono text-[12px] font-medium text-ink">
+            ESC-2F19A4
+          </span>
+          <span className="m2 text-ink-55">· opened 2 min ago</span>
         </div>
-        <div className="flex flex-wrap items-center gap-2 px-5 pb-4 pt-1">
+        <div className="flex shrink-0 items-center gap-2">
           <Status tone="neutral" dot={false}>
             High
           </Status>
@@ -16,6 +20,7 @@ export function Dossier() {
         </div>
       </div>
 
+      {/* Field rows */}
       <div className="flex flex-col">
         <Field label="Why it was handed over">
           <p className="m1 text-cite">Sources disagree</p>
@@ -38,7 +43,7 @@ export function Dossier() {
             {["Returns policy", "Holiday returns"].map((d) => (
               <span
                 key={d}
-                className="inline-flex items-center gap-1.5 rounded-[6px] bg-cite-tint px-2 py-[3px] text-[12px] text-cite"
+                className="inline-flex items-center gap-1.5 rounded-[6px] bg-cite-tint px-2.5 py-[3px] text-[12px] text-cite"
               >
                 <svg
                   aria-hidden
@@ -80,23 +85,23 @@ export function Dossier() {
         </Field>
 
         <Field label="Customer was told" last>
-          <div className="border-l-2 border-ember pl-4">
+          <div>
             <p className="copy text-ink">
               &ldquo;Our information on this isn&rsquo;t consistent, and
               I&rsquo;d rather not guess, so I&rsquo;ve passed this to our
               support team — someone will reply right here in this chat. Your
               reference is ESC-2F19A4.&rdquo;
             </p>
-            <p className="mt-3 m2 text-ink-55">
+            <p className="mt-2 m2 text-ink-55">
               checked before sending · your reply appears in the same chat
             </p>
           </div>
         </Field>
       </div>
 
-      <div className="flex flex-col items-start gap-1 border-t border-[color:var(--color-line)] px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-6">
+      <div className="flex flex-col items-start gap-1 border-t border-[color:var(--color-line-soft)] px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-8">
         <span className="m2 text-ink-55">Nobody has claimed this</span>
-        <span className="m2 text-ink-55">opened 2 min ago</span>
+        <span className="m2 text-ink-55">Handoff channel: Widget chat</span>
       </div>
     </div>
   );
@@ -113,7 +118,7 @@ function Field({
 }) {
   return (
     <div
-      className={`grid grid-cols-1 gap-2.5 px-6 py-5 sm:grid-cols-12 sm:gap-6 ${
+      className={`grid grid-cols-1 gap-2.5 px-5 py-5 sm:grid-cols-12 sm:gap-6 md:px-8 ${
         last ? "" : "border-b border-[color:var(--color-line-soft)]"
       }`}
     >

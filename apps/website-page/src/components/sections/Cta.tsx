@@ -6,31 +6,6 @@ import { Boundary, SectionRules } from "../ui/Grid";
 import { SIGN_UP_URL } from "../links";
 import { HeroOrb } from "./HeroOrb";
 
-const BUBBLES = [
-  {
-    side: "left" as const,
-    at: "7%",
-    top: "14.5%",
-    heroTop: "16.6%",
-    per: "8.5s",
-    lag: "0s",
-    rise: "-9px",
-    tail: "left" as const,
-    text: "Where is order #1001?",
-  },
-  {
-    side: "right" as const,
-    at: "8%",
-    top: "13.2%",
-    heroTop: "15.6%",
-    per: "9.5s",
-    lag: "0.9s",
-    rise: "-7px",
-    tail: "right" as const,
-    text: "Can I still return this?",
-  },
-];
-
 export function Cta({ orb = "sphere" }: { orb?: "sphere" | "hero" }) {
   const hero = orb === "hero";
   return (
@@ -88,26 +63,33 @@ export function Cta({ orb = "sphere" }: { orb?: "sphere" | "hero" }) {
             </p>
           </Reveal>
 
+          <div className="pointer-events-none relative z-[6] mx-auto hidden sm:flex w-full max-w-[940px] items-end justify-between px-4 sm:px-6 md:px-8 pt-8 -mb-4 sm:-mb-6 md:-mb-8">
+            <div
+              className="bubble-float pointer-events-auto"
+              style={{
+                ["--per" as string]: "8.5s",
+                ["--lag" as string]: "0s",
+                ["--rise" as string]: "-9px",
+              }}
+            >
+              <Bubble tail="left">Where is order #1001?</Bubble>
+            </div>
+            <div
+              className="bubble-float pointer-events-auto"
+              style={{
+                ["--per" as string]: "9.5s",
+                ["--lag" as string]: "0.9s",
+                ["--rise" as string]: "-5px",
+              }}
+            >
+              <Bubble tail="right">Can I still return this?</Bubble>
+            </div>
+          </div>
+
           <div
-            className={cx("orb-frame orb-gap z-[1]", hero && "orb-frame-hero")}
+            className={cx("orb-frame z-[1]", hero && "orb-frame-hero")}
           >
             {hero ? <HeroOrb /> : <Orb />}
-
-            {BUBBLES.map((b) => (
-              <div
-                key={b.text}
-                className="bubble-float absolute z-[5] hidden sm:block"
-                style={{
-                  [b.side]: b.at,
-                  top: hero ? b.heroTop : b.top,
-                  ["--per" as string]: b.per,
-                  ["--lag" as string]: b.lag,
-                  ["--rise" as string]: b.rise,
-                }}
-              >
-                <Bubble tail={b.tail}>{b.text}</Bubble>
-              </div>
-            ))}
           </div>
         </div>
       </div>
@@ -150,6 +132,37 @@ function Orb({ rotate = -14, zoom = 1.38 }: { rotate?: number; zoom?: number }) 
   );
 }
 
+function BubbleTail({ side }: { side: "left" | "right" }) {
+  if (side === "left") {
+    // Tail on the right side of the left bubble, pointing right toward center
+    return (
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 12 14"
+        className="pointer-events-none absolute -right-[8px] bottom-0 h-[14px] w-[12px]"
+      >
+        <path
+          d="M0 0 C1 5, 5 11, 11 14 C6 14, 2 14, 0 12 Z"
+          fill="#fbfbf9"
+        />
+      </svg>
+    );
+  }
+  // Tail on the left side of the right bubble, pointing left toward center
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 12 14"
+      className="pointer-events-none absolute -left-[8px] bottom-0 h-[14px] w-[12px]"
+    >
+      <path
+        d="M12 0 C11 5, 7 11, 1 14 C6 14, 10 14, 12 12 Z"
+        fill="#fbfbf9"
+      />
+    </svg>
+  );
+}
+
 function Bubble({
   children,
   tail,
@@ -160,8 +173,8 @@ function Bubble({
   return (
     <span
       className={cx(
-        "bubble small text-ink",
-        tail === "left" ? "bubble-l" : "bubble-r"
+        "bubble small text-ink shadow-[0_2px_8px_rgba(29,26,22,0.08),0_1px_2px_rgba(29,26,22,0.04)]",
+        tail === "left" ? "rounded-br-[3px]" : "rounded-bl-[3px]"
       )}
     >
       <Image
@@ -172,6 +185,7 @@ function Bubble({
         className="chip-bead"
       />
       {children}
+      <BubbleTail side={tail} />
     </span>
   );
 }

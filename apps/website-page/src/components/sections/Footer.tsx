@@ -1,7 +1,7 @@
 import { Roll } from "../ui/Primitives";
 import { BRAND } from "../../lib/brand";
 import { Q_MARK } from "../ui/QMark";
-import { PRIVACY_URL, TERMS_URL } from "../links";
+import { PRIVACY_URL, REFUND_URL, TERMS_URL } from "../links";
 import { SystemStatus } from "../ui/SystemStatus";
 
 const BOX = { x: 0, y: 122, w: 3327, h: 1088 } as const;
@@ -74,7 +74,7 @@ export function Footer() {
   return (
     <footer className="site-footer" aria-label="Site footer">
       <div className="site-footer-inner">
-        <div className="shell flex flex-1 flex-col pt-[calc(var(--nav-h)+40px)] pb-8 md:pt-[calc(var(--nav-h)+56px)] md:pb-10">
+        <div className="shell flex flex-1 flex-col pt-[calc(var(--nav-h)+40px)] pb-28 sm:pb-16 md:pt-[calc(var(--nav-h)+56px)] md:pb-10">
           <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
             <nav
               aria-label="Footer"
@@ -104,6 +104,9 @@ export function Footer() {
               </a>
               <a href={PRIVACY_URL} className="panel-link eyebrow">
                 <Roll>Privacy</Roll>
+              </a>
+              <a href={REFUND_URL} className="panel-link eyebrow">
+                <Roll>Refund Policy</Roll>
               </a>
             </div>
             <div className="flex flex-wrap items-center gap-6 sm:gap-7">

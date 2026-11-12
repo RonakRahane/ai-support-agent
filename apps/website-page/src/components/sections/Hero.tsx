@@ -7,21 +7,26 @@ import { HeroChat } from "./HeroChat";
 export function Hero() {
   return (
     <section id="top">
-      <div className="shell pt-[calc(var(--nav-h)+72px)] pb-[var(--gap-block)] md:pt-[calc(var(--nav-h)+112px)]">
+      <div className="shell pt-[calc(var(--nav-h)+52px)] pb-[var(--gap-block)] md:pt-[calc(var(--nav-h)+88px)]">
         <div className="mx-auto max-w-[900px] text-center">
           <Reveal>
-            <div className="mx-auto flex w-fit items-start gap-2">
-              <span className="signal mt-[4px]" />
-              <Label className="w-fit">
-                <span className="block whitespace-nowrap text-left">
-                  AI support for websites and
-                </span>
-                <span className="block text-center">Shopify stores</span>
-              </Label>
+            <div className="mx-auto flex flex-col items-center">
+              <span className="mb-2.5 -translate-y-1 inline-flex items-center select-none rounded-full px-2 py-[1.5px] font-mono text-[8px] font-medium uppercase tracking-[0.1em] leading-none bg-ink text-paper border border-white/15 shadow-[0_1px_2px_rgba(0,0,0,0.15)] [text-box:trim-both_cap_alphabetic]">
+                Beta
+              </span>
+              <div className="flex w-fit items-start gap-2">
+                <span className="signal mt-[4px]" />
+                <Label className="w-fit">
+                  <span className="block whitespace-nowrap text-left">
+                    AI support for websites, docs and
+                  </span>
+                  <span className="block text-center">Shopify stores</span>
+                </Label>
+              </div>
             </div>
           </Reveal>
 
-          <Reveal delay={80} as="h1" className="display-xl mt-[var(--gap-label)]">
+          <Reveal delay={80} as="h1" className="display-xl mt-5 md:mt-6">
             <Line>Support AI that</Line>
             <Line i={1}>refuses to guess.</Line>
           </Reveal>

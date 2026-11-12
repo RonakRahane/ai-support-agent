@@ -402,7 +402,7 @@ function Conversation({
                     </button>
                   </div>
                   {panel.quote && (
-                    <p className="mt-3 border-l-2 border-cite/40 pl-3 text-[13.5px] leading-[1.55] text-ink-80 sm:text-[14.5px]">
+                    <p className="mt-3 text-[13.5px] leading-[1.55] text-ink-80 sm:text-[14.5px]">
                       &ldquo;{panel.quote}&rdquo;
                     </p>
                   )}
