@@ -2,7 +2,7 @@
 
 export const LEGAL = {
     operator: 'Questo',
-    contactEmail: 'support.questo@gmail.com',
+    contactEmail: 'support@questo.live',
     governingLaw: 'India',
     lastUpdated: '16 October 2026',
 } as const;
