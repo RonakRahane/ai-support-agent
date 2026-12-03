@@ -7,6 +7,7 @@ import { Badge } from '@repo/ui/badge';
 import { EmptyState } from '@repo/ui/empty-state';
 import { ErrorState } from '@repo/ui/error-state';
 import { Loading } from '@repo/ui/spinner';
+import { CollapsibleSection } from '../../../../components/CollapsibleSection';
 import { Inbox } from '../../../../components/glyphs';
 import { SectionTabs } from '../../../../components/layout/SectionTabs';
 import type { ConversationTrace, InboxTicketDetail } from '../../../../lib/api';
@@ -22,17 +23,18 @@ import { TicketActions } from './TicketActions';
 import { CustomerPanel, EscalationPanel, ShopifyPanel, SuggestedResponsePanel } from './TicketContext';
 import { HistoryList, ReviewPanel, SentimentPanel, SlaPanel } from './TicketInsights';
 
-export type TicketView = 'conversation' | 'trace' | 'context' | 'history';
+export type TicketView = 'conversation' | 'details';
 
 const VIEWS: { id: TicketView; label: string }[] = [
     { id: 'conversation', label: 'Conversation' },
-    { id: 'trace', label: 'Agent trace' },
-    { id: 'context', label: 'Context' },
-    { id: 'history', label: 'History' },
+    { id: 'details', label: 'Details' },
 ];
 
 export function ticketViewFromParam(value: string | null | undefined): TicketView {
-    return VIEWS.some((view) => view.id === value) ? (value as TicketView) : 'conversation';
+    if (value === 'details' || value === 'trace' || value === 'context' || value === 'history') {
+        return 'details';
+    }
+    return 'conversation';
 }
 
 function DetailHeader({ detail }: { detail: InboxTicketDetail }) {
@@ -97,7 +99,7 @@ export function TicketDetail({
 }) {
     const entries = useMemo(() => buildTimeline(detail?.transcript ?? [], trace), [detail, trace]);
     const calls = useMemo(() => toolCalls(trace), [trace]);
-    const openTrace = () => window.history.replaceState(null, '', hrefFor('trace'));
+    const openTrace = () => window.history.replaceState(null, '', hrefFor('details'));
 
     if (loading) return <Loading label="Opening the ticket" />;
     if (!detail) {
@@ -120,7 +122,7 @@ export function TicketDetail({
             <ViewStrip
                 view={view}
                 hrefFor={hrefFor}
-                counts={{ trace: calls.length, history: detail.history.length }}
+                counts={{ details: calls.length + detail.history.length }}
             />
             <div className="min-h-0 flex-1 overflow-y-auto hide-scrollbar p-5">
                 {error && <div className="mb-4"><ErrorState message={error} /></div>}
@@ -136,22 +138,45 @@ export function TicketDetail({
                             onResolve={actions.resolve}
                             onReopen={actions.reopen}
                         />
-                        {detail.agent_id && <TeachFromTicket key={detail.ticket_id} agentId={detail.agent_id} detail={detail} />}
+                        {detail.agent_id && (
+                            <CollapsibleSection
+                                title="Teach agent from this ticket"
+                                summary="Save a reusable Q&A"
+                            >
+                                <TeachFromTicket key={detail.ticket_id} agentId={detail.agent_id} detail={detail} />
+                            </CollapsibleSection>
+                        )}
                     </div>
                 )}
-                {view === 'trace' && <Timeline entries={entries} traceError={traceError} mode="trace" />}
-                {view === 'context' && (
-                    <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-                        <EscalationPanel detail={detail} />
-                        <ReviewPanel detail={detail} />
-                        <SentimentPanel detail={detail} busy={busy} onOverride={actions.setSentiment} />
-                        <SlaPanel detail={detail} />
-                        <CustomerPanel detail={detail} />
-                        <SuggestedResponsePanel detail={detail} />
-                        <ShopifyPanel shopify={shopify} calls={calls} />
+                {view === 'details' && (
+                    <div className="space-y-4">
+                        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+                            <CustomerPanel detail={detail} />
+                            <ShopifyPanel shopify={shopify} calls={calls} />
+                            <EscalationPanel detail={detail} />
+                            <SuggestedResponsePanel detail={detail} />
+                        </div>
+                        <CollapsibleSection
+                            title="Agent trace"
+                            summary={`${calls.length} tool call${calls.length === 1 ? '' : 's'}`}
+                        >
+                            <Timeline entries={entries} traceError={traceError} mode="trace" />
+                        </CollapsibleSection>
+                        <CollapsibleSection
+                            title="Review, SLA & history"
+                            summary={`${detail.history.length} event${detail.history.length === 1 ? '' : 's'}`}
+                        >
+                            <div className="space-y-4">
+                                <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+                                    <ReviewPanel detail={detail} />
+                                    <SentimentPanel detail={detail} busy={busy} onOverride={actions.setSentiment} />
+                                    <SlaPanel detail={detail} />
+                                </div>
+                                <HistoryList detail={detail} />
+                            </div>
+                        </CollapsibleSection>
                     </div>
                 )}
-                {view === 'history' && <HistoryList detail={detail} />}
             </div>
         </div>
     );

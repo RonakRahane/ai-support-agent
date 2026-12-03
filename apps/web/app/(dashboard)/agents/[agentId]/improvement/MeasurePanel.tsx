@@ -4,6 +4,7 @@ import { Card } from '@repo/ui/card';
 import { ErrorState } from '@repo/ui/error-state';
 import { Skeleton } from '@repo/ui/skeleton';
 
+import { CollapsibleSection } from '../../../../components/CollapsibleSection';
 import { AlertTriangle } from '../../../../components/glyphs';
 import { useMeasure } from '../../../../features/improvement/useMeasure';
 import { useThreshold } from '../../../../features/improvement/useThreshold';
@@ -42,10 +43,17 @@ export function MeasurePanel({ agentId }: { agentId: string }) {
             )}
             <HandledPanel handled={data.handled} />
             <ProofPanel proof={data.proof} learning={data.learning} />
-            <FailingQuestionsPanel questions={data.questions} agentId={agentId} learning={data.learning} />
-            <ConfidencePanel calibration={data.calibration}>
-                {(threshold.suggestion || threshold.applied) && <ThresholdNotice state={threshold} />}
-            </ConfidencePanel>
+            <CollapsibleSection
+                title="Failing questions & confidence details"
+                summary="Questions & calibration"
+            >
+                <div className="space-y-4">
+                    <FailingQuestionsPanel questions={data.questions} agentId={agentId} learning={data.learning} />
+                    <ConfidencePanel calibration={data.calibration}>
+                        {(threshold.suggestion || threshold.applied) && <ThresholdNotice state={threshold} />}
+                    </ConfidencePanel>
+                </div>
+            </CollapsibleSection>
         </section>
     );
 }

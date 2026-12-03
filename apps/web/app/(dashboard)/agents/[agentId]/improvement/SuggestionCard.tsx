@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Badge } from '@repo/ui/badge';
 import { Card } from '@repo/ui/card';
 
+import { CollapsibleSection } from '../../../../components/CollapsibleSection';
 import { FormattedMessage } from '../../../../components/FormattedMessage';
 import { LearningStatus } from '../../../../components/LearningStatus';
 import { conflictsModel } from '../../../../features/improvement/conflicts';
@@ -136,10 +137,16 @@ function AnswerCard(props: SuggestionCardProps) {
                     </div>
                 </>
             )}
-            {card.proof}
-            <Evidence model={model} />
-            {conflicts && <ConflictNotice model={conflicts} advise={page.enabled} />}
             <OutdatedAnswer suggestion={suggestion} agentId={page.agentId} canUpdate={page.enabled} />
+            {(model.reply || model.phrasings.length > 0 || model.feedback.length > 0 || conflicts || suggestion.tested_at || suggestion.status === 'testing') && (
+                <CollapsibleSection title="Source ticket & test details" className="mt-4">
+                    <div className="space-y-4">
+                        {card.proof}
+                        <Evidence model={model} />
+                        {conflicts && <ConflictNotice model={conflicts} advise={page.enabled} />}
+                    </div>
+                </CollapsibleSection>
+            )}
             {!editing && (card.actions.length > 0 || model.editedBy || model.gapHref) && (
                 <div className={FOOTER}>
                     <div className="flex flex-wrap items-center gap-2">{card.footer}</div>
