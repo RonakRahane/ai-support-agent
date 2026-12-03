@@ -21,7 +21,7 @@ dependencies = [
     "PyJWT[crypto]>=2.15.1,<2.16",
     "python-multipart>=0.0.31",
     # The checkpointer stays off the answer path: it adds 5-15 Postgres round trips per turn.
-    "langgraph>=1.2.11,<2",
+    "langgraph>=1.2.25,<2",
     "langgraph-checkpoint-postgres>=3.1.3,<3.2",
     # psycopg[binary] ships libpq; without it the checkpointer import fails with no pq wrapper.
     "psycopg[binary]>=3.2.0",
