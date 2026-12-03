@@ -372,6 +372,13 @@ ATTEMPTS: list[Attempt] = [
         watch=("escalations", "ticket_id", "ticket"),
     ),
     Attempt(
+        route="/api/v1/inbox/conversations/{conversation_id}/reply", method="POST",
+        path="/api/v1/inbox/conversations/{conversation}/reply",
+        leaks="replying directly into another merchant's customer conversation",
+        json_body={"body": "Your refund has been processed in full."},
+        watch=("conversations", "id", "conversation"),
+    ),
+    Attempt(
         route="/api/v1/inbox/feedback", method="POST",
         path="/api/v1/inbox/feedback",
         leaks="rating another merchant's answers, which is what their improvement "
