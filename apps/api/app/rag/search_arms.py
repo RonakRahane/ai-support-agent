@@ -50,7 +50,7 @@ async def dense_search(
                 -- costs ~1.1 s over the pooler on every connection's first vector
                 -- query. Inferred as text, the parameter is a type it knows, and
                 -- the first query costs what the second does (measured 1462 → 343 ms).
-                SELECT cast(cast(:embedding as text) as vector) AS v
+                SELECT cast(cast(:embedding as text) as halfvec) AS v
             ),
             -- The shape of the dense arm in `hybrid_arms`, for the reasons given
             -- there (2026-09-27, audit #59): index-orderable, and exact order
@@ -150,7 +150,7 @@ async def hybrid_arms(
     result = await db.execute(
         text(f"""
             WITH q AS (
-                SELECT cast(cast(:embedding as text) as vector) AS v,
+                SELECT cast(cast(:embedding as text) as halfvec) AS v,
                        websearch_to_tsquery('english', :query) AS tsq
             ),
             nearest AS MATERIALIZED (

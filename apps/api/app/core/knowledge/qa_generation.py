@@ -76,11 +76,11 @@ async def _nearest_question(
         await db.execute(
             sql_text(
                 """
-                SELECT id, 1 - (question_embedding <=> cast(cast(:vec as text) as vector)) AS similarity
+                SELECT id, 1 - (question_embedding <=> cast(cast(:vec as text) as halfvec)) AS similarity
                   FROM qa_pairs
                  WHERE agent_id = :agent_id
                    AND question_embedding IS NOT NULL
-                 ORDER BY question_embedding <=> cast(cast(:vec as text) as vector)
+                 ORDER BY question_embedding <=> cast(cast(:vec as text) as halfvec)
                  LIMIT 1
                 """
             ),

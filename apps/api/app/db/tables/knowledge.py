@@ -1,6 +1,6 @@
 import uuid
 
-from pgvector.sqlalchemy import Vector
+from pgvector.sqlalchemy import HALFVEC
 from sqlalchemy import (
     BigInteger,
     CheckConstraint,
@@ -122,7 +122,7 @@ class Document(Base):
         ForeignKey("knowledge_sources.id", ondelete="CASCADE"),
         index=True,
     )
-    embedding = Column(Vector(get_settings().EMBEDDING_DIMENSION))
+    embedding = Column(HALFVEC(get_settings().EMBEDDING_DIMENSION))
     metadata_ = Column("metadata", JSONB)
     created_at = Column(TIMESTAMPTZ, nullable=False, default=utc_now)
 
@@ -161,7 +161,7 @@ class QAPair(Base):
     confidence = Column(Float, nullable=False, server_default="0")
     status = Column(String(20), nullable=False, server_default="draft")
 
-    question_embedding = Column(Vector(get_settings().EMBEDDING_DIMENSION))
+    question_embedding = Column(HALFVEC(get_settings().EMBEDDING_DIMENSION))
 
     review_note = Column(Text)
     stale_reason = Column(Text)

@@ -11,7 +11,7 @@ from app.core.security.guarded_fetch import FetchedPage, fetch_guarded
 
 logger = logging.getLogger(__name__)
 
-FIRECRAWL_ENDPOINT = "https://api.firecrawl.dev/v1/scrape"
+FIRECRAWL_ENDPOINT = "https://api.firecrawl.dev/v2/scrape"
 FIRECRAWL_TIMEOUT_SECONDS = 25.0
 
 FIRECRAWL_SETTLE_MS = 2000
