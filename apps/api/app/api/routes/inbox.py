@@ -103,6 +103,13 @@ async def get_ticket(
     return ticket
 
 
+def _queue_reply_side_effects(
+    background: BackgroundTasks, *, user_id: str, message: dict,
+) -> None:
+    background.add_task(delivery.publish, message["conversation_id"])
+    background.add_task(_draft_from_reply, user_id=user_id, message_id=message["id"])
+
+
 @router.post("/{ticket_id}/reply")
 async def reply_to_customer(
     ticket_id: str,
@@ -124,9 +131,32 @@ async def reply_to_customer(
     if message is None:
         raise HTTPException(status_code=404, detail=_NOT_FOUND)
 
-    # Runs after get_db commits, so listeners and workers can see the reply; a failed publish is harmless.
-    background.add_task(delivery.publish, message["conversation_id"])
-    background.add_task(_draft_from_reply, user_id=user.id, message_id=message["id"])
+    _queue_reply_side_effects(background, user_id=user.id, message=message)
+    return message
+
+
+@router.post("/conversations/{conversation_id}/reply")
+async def reply_to_conversation(
+    conversation_id: str,
+    body: ReplyRequest,
+    background: BackgroundTasks,
+    agent_id: str | None = Query(default=None),
+    user: User = Depends(verify_token),
+    db: AsyncSession = Depends(get_db),
+):
+    try:
+        message = await service.send_human_reply_to_conversation(
+            db, conversation_id, user.id, author_id=user.id, body=body.body, agent_id=agent_id,
+        )
+    except transitions.IllegalTransition as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    if message is None:
+        raise HTTPException(status_code=404, detail="Conversation not found")
+
+    _queue_reply_side_effects(background, user_id=user.id, message=message)
     return message
 
 

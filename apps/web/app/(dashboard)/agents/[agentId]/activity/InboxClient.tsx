@@ -100,7 +100,7 @@ export default function InboxClient({ agentId, initial = null }: {
                 </div>
             </div>
 
-            {tab === 'chat-logs' ? <ChatLogs agentId={agentId} /> : (
+            {tab === 'chat-logs' ? <ChatLogs agentId={agentId} agentName={agentName} /> : (
             <>
             <div className="grid grid-cols-1 gap-5 lg:min-h-0 lg:flex-1 lg:grid-cols-[340px_minmax(0,1fr)]">
                 <Card padding="none" className={`overflow-hidden lg:flex lg:min-h-0 lg:flex-col ${pane.listClass}`}>

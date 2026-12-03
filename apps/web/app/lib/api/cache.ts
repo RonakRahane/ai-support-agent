@@ -64,7 +64,7 @@ const SIDE_EFFECTS: Record<string, readonly string[]> = {
     '/api/v1/billing': ['/api/v1/credits', '/api/v1/agents'],
     '/api/v1/documents': ['/api/v1/qa', '/api/v1/gaps'],
     // A ticket write moves its chat's status in the conversation lists.
-    '/api/v1/inbox': ['/api/v1/analytics'],
+    '/api/v1/inbox': ['/api/v1/analytics', '/api/v1/conversations'],
     // An approved pair is indexed as a source and can close the gap it answers.
     '/api/v1/qa': ['/api/v1/documents', '/api/v1/gaps'],
     '/api/v1/shopify': ['/api/v1/documents', '/api/v1/qa'],

@@ -115,6 +115,72 @@ async def send_human_reply(
     }
 
 
+async def send_human_reply_to_conversation(
+    db: AsyncSession,
+    conversation_id: str,
+    user_id: str,
+    *,
+    author_id: str,
+    body: str,
+    agent_id: str | None = None,
+) -> dict | None:
+    if not user_id:
+        raise ValueError("Sending a reply requires a tenant. Refusing an unscoped write.")
+    try:
+        conv_uuid = uuid.UUID(conversation_id)
+    except ValueError:
+        return None
+
+    # Keep the tenant filter inline: test_query_scoping reads queries statically.
+    conv_query = select(Conversation).where(
+        Conversation.id == conv_uuid, Conversation.user_id == user_id,
+    )
+    if agent_id:
+        conv_query = conv_query.where(Conversation.agent_id == agent_id)
+    conversation = (await db.execute(conv_query)).scalar_one_or_none()
+    if conversation is None:
+        return None
+
+    existing = (
+        await db.execute(
+            select(Escalation)
+            .where(Escalation.conversation_id == conversation.id)
+            .order_by(Escalation.created_at.desc())
+            .limit(1)
+        )
+    ).scalar_one_or_none()
+
+    if existing is None or transitions.current_state(existing) == transitions.CLOSED:
+        from app.tools.escalation import EscalationHandler
+
+        last = (
+            await db.execute(
+                select(Message.content)
+                .where(Message.conversation_id == conversation.id, Message.role == "user")
+                .order_by(Message.created_at.desc())
+                .limit(1)
+            )
+        ).scalar_one_or_none() or ""
+        ticket = await EscalationHandler(db).create(
+            conversation_id=str(conversation.id),
+            query=last[:2000],
+            reason="Agent replied from chat logs.",
+            confidence_score=0.0,
+            classification={"category": "human_takeover"},
+            docs_searched=[],
+            reason_code="human_takeover",
+        )
+        conversation.status = "escalated"
+        await db.flush()
+        ticket_id = ticket["ticket_id"]
+    else:
+        ticket_id = existing.ticket_id
+
+    return await send_human_reply(
+        db, ticket_id, user_id, author_id=author_id, body=body, agent_id=agent_id,
+    )
+
+
 async def _mirror_into_agent_context(conversation_id: str, text: str) -> None:
     """History reads Redis first: append only to a warm buffer, or it shadows the Postgres fallback."""
     try:

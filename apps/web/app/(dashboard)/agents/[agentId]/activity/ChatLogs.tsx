@@ -1,7 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import { MessageSquare } from '../../../../components/glyphs';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { MessageSquare, Search } from '../../../../components/glyphs';
 import { Card } from '@repo/ui/card';
 import { EmptyState } from '@repo/ui/empty-state';
 import { ErrorState } from '@repo/ui/error-state';
@@ -13,6 +13,7 @@ import { DELETE_COPY, exitClass, exitInner } from '../../../../features/deletes/
 import { useCanDelete } from '../../../../features/deletes/useCanDelete';
 import { useConfirmDelete } from '../../../../components/deletes/ConfirmDelete';
 import { RowDeleteButton } from '../../../../components/deletes/RowDeleteButton';
+import { ReplyComposer } from './ReplyBox';
 import { Transcript } from './Transcript';
 import { useApi } from '../../../../lib/useApi';
 import { BackToList, useMobileDetail } from '../../../../components/layout/MobileDetail';
@@ -22,12 +23,16 @@ function revisionOf(row: ConversationRow | undefined): string | undefined {
     return row ? `${row.message_count}:${row.last_activity ?? ''}` : undefined;
 }
 
-export function ChatLogs({ agentId }: { agentId: string }) {
+export function ChatLogs({ agentId, agentName = 'Support' }: { agentId: string; agentName?: string }) {
     const api = useApi();
 
     const [rows, setRows] = useState<ConversationRow[] | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [openId, setOpenId] = useState<string | null>(null);
+    const [query, setQuery] = useState('');
+    const [replyBusy, setReplyBusy] = useState(false);
+    const [replyNotice, setReplyNotice] = useState<string | null>(null);
+    const [replyError, setReplyError] = useState<string | null>(null);
     const pane = useMobileDetail();
 
     const load = useCallback(async (background = false) => {
@@ -44,6 +49,42 @@ export function ChatLogs({ agentId }: { agentId: string }) {
 
     useEffect(() => { void load(); }, [load]);
     useLiveRefresh(() => { void load(true); }, { poll: true });
+    useEffect(() => {
+        setReplyNotice(null);
+        setReplyError(null);
+    }, [openId]);
+
+    const visibleRows = useMemo(() => {
+        if (!rows) return [];
+        const needle = query.trim().toLowerCase();
+        if (!needle) return rows;
+        return rows.filter((row) =>
+            (row.preview ?? '').toLowerCase().includes(needle)
+            || row.status.toLowerCase().includes(needle),
+        );
+    }, [rows, query]);
+
+    const sendReply = async (body: string): Promise<boolean> => {
+        if (!openId) return false;
+        setReplyBusy(true);
+        setReplyNotice(null);
+        setReplyError(null);
+        try {
+            const receipt = await api.replyToConversation(openId, agentId, body);
+            setReplyNotice(
+                receipt.delivery === 'live'
+                    ? 'Sent live to the customer’s open chat.'
+                    : 'Saved — waits in their chat until they reopen it.',
+            );
+            await load(true);
+            return true;
+        } catch (err) {
+            setReplyError(errorMessage(err));
+            return false;
+        } finally {
+            setReplyBusy(false);
+        }
+    };
 
     const canDelete = useCanDelete();
     const deletes = useConfirmDelete('chat', api.deleteConversation, {
@@ -78,10 +119,28 @@ export function ChatLogs({ agentId }: { agentId: string }) {
             <Card padding="none" className={`overflow-hidden lg:flex lg:min-h-0 lg:flex-col ${pane.listClass}`}>
                 <div className="flex items-center justify-between border-b px-4 py-3">
                     <p className="text-[13px] font-medium text-foreground">Conversations</p>
-                    <p className="text-[12px] tabular-nums text-muted">{rows.length}</p>
+                    <p className="text-[12px] tabular-nums text-muted">
+                        {query.trim() ? `${visibleRows.length} / ${rows.length}` : rows.length}
+                    </p>
                 </div>
+                <div className="border-b px-3 py-2">
+                    <label className="flex items-center gap-2 rounded-lg border border-ghost bg-base px-2.5 py-1.5 focus-within:border-subtle">
+                        <Search size={14} className="shrink-0 text-muted" />
+                        <input
+                            type="search"
+                            value={query}
+                            onChange={(e) => setQuery(e.target.value)}
+                            placeholder="Search conversations…"
+                            aria-label="Search conversations"
+                            className="w-full border-none bg-transparent text-[12.5px] text-foreground outline-none placeholder:text-muted"
+                        />
+                    </label>
+                </div>
+                {visibleRows.length === 0 ? (
+                    <p className="p-4 text-[12.5px] text-muted">No matching conversations.</p>
+                ) : (
                 <ul className="divide-y lg:min-h-0 lg:flex-1 lg:overflow-y-auto hide-scrollbar" aria-label="Conversations">
-                    {rows.map((row) => {
+                    {visibleRows.map((row) => {
                         const active = openId === row.id;
                         const folding = deletes.leaving.has(row.id);
                         return (
@@ -116,11 +175,26 @@ export function ChatLogs({ agentId }: { agentId: string }) {
                         );
                     })}
                 </ul>
+                )}
             </Card>
             <Card padding="none" className={`overflow-hidden lg:flex lg:min-h-0 lg:flex-col ${pane.detailClass}`}>
                 <BackToList label="All conversations" onBack={pane.back} anchor={pane.anchor} />
                 {openId
-                    ? <Transcript conversationId={openId} revision={revisionOf(rows.find((row) => row.id === openId))} />
+                    ? (
+                        <div className="flex min-h-0 flex-1 flex-col">
+                            <Transcript conversationId={openId} revision={revisionOf(rows.find((row) => row.id === openId))} />
+                            <div className="border-t border-ghost p-4">
+                                <ReplyComposer
+                                    agentName={agentName}
+                                    busy={replyBusy}
+                                    notice={replyNotice}
+                                    error={replyError}
+                                    hint="Delivered live if the visitor still has the chat open; otherwise waits until they return."
+                                    onSend={sendReply}
+                                />
+                            </div>
+                        </div>
+                    )
                     : (
                         <EmptyState
                             flush

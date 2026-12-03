@@ -118,6 +118,15 @@ export function createInboxActionsApi(getToken: TokenGetter) {
                 body: { body },
             }),
 
+        replyToConversation: (conversationId: string, agentId: string | null | undefined, body: string) => {
+            const scope = agentId ? `?agent_id=${encodeURIComponent(agentId)}` : '';
+            return request<InboxReplyReceipt>(
+                getToken,
+                `/api/v1/inbox/conversations/${encodeURIComponent(conversationId)}/reply${scope}`,
+                { method: 'POST', body: { body } },
+            );
+        },
+
         // Workspace admins only; the chat stays, resolved if no ticket is left open.
         deleteInboxTicket: (ticketId: string, agentId?: string | null) =>
             request<void>(getToken, inboxPath(ticketId, '', agentId), { method: 'DELETE' }),

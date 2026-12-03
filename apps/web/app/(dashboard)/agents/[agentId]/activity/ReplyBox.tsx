@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Button } from '@repo/ui/button';
 import { Card } from '@repo/ui/card';
 import { Textarea } from '@repo/ui/field';
@@ -21,38 +21,37 @@ function ReplyToNote({ address }: { address: string }) {
     );
 }
 
-export function ReplyBox({ detail, agentName, busy, notice, onSend }: {
-    detail: InboxTicketDetail;
+export interface ReplyComposerProps {
     agentName: string;
     busy: boolean;
     notice: string | null;
+    error?: string | null;
+    hint?: string;
+    topNote?: ReactNode;
     onSend: (body: string) => Promise<boolean>;
-}) {
+}
+
+export function ReplyComposer({
+    agentName,
+    busy,
+    notice,
+    error,
+    hint = 'Sent as a reply from a person, not from the agent.',
+    topNote,
+    onSend,
+}: ReplyComposerProps) {
     const [text, setText] = useState('');
-    const allowed = canReply(detail.state);
-    const claims = replyWillClaim(detail.state, detail.assigned_to);
     const trimmed = text.trim();
     const tooLong = trimmed.length > MAX_REPLY_CHARS;
-    const replyTo = replyToAddress(detail.context);
 
     const send = async () => {
         if (!trimmed || tooLong) return;
         if (await onSend(trimmed)) setText('');
     };
 
-    if (!allowed) {
-        return (
-            <Card padding="sm">
-                <p className="text-xs text-muted">
-                    This thread is closed. Reopen it to reply.
-                </p>
-            </Card>
-        );
-    }
-
     return (
         <Card padding="sm" className="space-y-2">
-            {replyTo && <ReplyToNote address={replyTo} />}
+            {topNote}
             <Textarea
                 label={`Reply to the customer as ${agentName}`}
                 value={text}
@@ -61,7 +60,7 @@ export function ReplyBox({ detail, agentName, busy, notice, onSend }: {
                 placeholder="This goes straight into the customer's conversation."
                 error={tooLong
                     ? `${trimmed.length} characters. The limit is ${MAX_REPLY_CHARS}.`
-                    : undefined}
+                    : (error ?? undefined)}
             />
             <div className="flex flex-wrap items-center gap-2">
                 <Button
@@ -74,11 +73,45 @@ export function ReplyBox({ detail, agentName, busy, notice, onSend }: {
                     Send reply
                 </Button>
             </div>
-            <p className="text-[11px] leading-relaxed text-muted">
-                Sent as a reply from a person, not from the agent.
-                {claims && ' Sending also claims this ticket and starts work on it.'}
-            </p>
+            <p className="text-[11px] leading-relaxed text-muted">{hint}</p>
             {notice && <p className="text-[11px] text-success">{notice}</p>}
         </Card>
+    );
+}
+
+export function ReplyBox({ detail, agentName, busy, notice, onSend }: {
+    detail: InboxTicketDetail;
+    agentName: string;
+    busy: boolean;
+    notice: string | null;
+    onSend: (body: string) => Promise<boolean>;
+}) {
+    const allowed = canReply(detail.state);
+    const claims = replyWillClaim(detail.state, detail.assigned_to);
+    const replyTo = replyToAddress(detail.context);
+
+    if (!allowed) {
+        return (
+            <Card padding="sm">
+                <p className="text-xs text-muted">
+                    This thread is closed. Reopen it to reply.
+                </p>
+            </Card>
+        );
+    }
+
+    return (
+        <ReplyComposer
+            agentName={agentName}
+            busy={busy}
+            notice={notice}
+            onSend={onSend}
+            topNote={replyTo ? <ReplyToNote address={replyTo} /> : undefined}
+            hint={
+                claims
+                    ? 'Sent as a reply from a person, not from the agent. Sending also claims this ticket and starts work on it.'
+                    : 'Sent as a reply from a person, not from the agent.'
+            }
+        />
     );
 }

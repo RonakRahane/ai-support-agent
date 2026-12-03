@@ -15,7 +15,7 @@ from app.db.models import AgentRun, AnswerFeedback, Escalation, Message, Support
 from app.db.tables.common import SENTIMENT_LABELS
 from app.core.inbox.ticket_summary import _iso, _message_sentiment, _summarise
 
-from app.core.inbox.reply import record_feedback, send_human_reply  # noqa: E402, F401
+from app.core.inbox.reply import record_feedback, send_human_reply, send_human_reply_to_conversation  # noqa: E402, F401
 
 ALL_STATUSES = ("pending", "assigned", "resolved", "closed")
 
