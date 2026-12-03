@@ -134,7 +134,7 @@ export function createDocumentsApi(getToken: TokenGetter) {
         createUrlSource: (
             agentId: string | null,
             url: string,
-            crawl: { scope: CrawlScope; maxPages?: number } = { scope: 'page' },
+            crawl: { scope: CrawlScope; maxPages?: number; maxDepth?: number } = { scope: 'page' },
         ) =>
             request<IngestionAccepted>(getToken, '/api/v1/documents/url', {
                 method: 'POST',
@@ -143,6 +143,7 @@ export function createDocumentsApi(getToken: TokenGetter) {
                     agent_id: agentId,
                     crawl_scope: crawl.scope,
                     ...(crawl.scope === 'site' && crawl.maxPages ? { max_pages: crawl.maxPages } : {}),
+                    ...(crawl.scope === 'site' && crawl.maxDepth ? { max_depth: crawl.maxDepth } : {}),
                 },
             }),
 

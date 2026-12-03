@@ -87,6 +87,7 @@ class URLRequestWithAgent(BaseModel):
     agent_id: str | None = None
     crawl_scope: Literal["page", "site"] = "page"
     max_pages: int | None = Field(default=None, ge=1, le=5000)
+    max_depth: int | None = Field(default=None, ge=1, le=10)
 
 
 @router.post("/upload", response_model=IngestionAccepted, status_code=202,
@@ -128,7 +129,7 @@ async def add_url(
 ):
     return await ingestion.accept_url(
         db, background, url=body.url, agent_id=body.agent_id, user_id=user.id,
-        crawl_scope=body.crawl_scope, max_pages=body.max_pages,
+        crawl_scope=body.crawl_scope, max_pages=body.max_pages, max_depth=body.max_depth,
     )
 
 

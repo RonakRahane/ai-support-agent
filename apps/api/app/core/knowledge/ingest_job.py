@@ -19,6 +19,7 @@ class IngestionJob:
     url: str | None = None
     crawl_scope: str = "page"
     crawl_max_pages: int | None = None
+    crawl_max_depth: int | None = None
     # Re-index only: a unique arq job id per run, so a repeat re-index is not dropped as a duplicate,
     # and a finished source is the target of this run, not a stale retry.
     reindex_run: str | None = None
@@ -37,6 +38,7 @@ def reindex_job(source: KnowledgeSource) -> IngestionJob | None:
             url=source.original_uri,
             crawl_scope=getattr(source, "crawl_scope", None) or "page",
             crawl_max_pages=getattr(source, "crawl_max_pages", None),
+            crawl_max_depth=getattr(source, "crawl_max_depth", None),
             reindex_run=run,
         )
 

@@ -62,6 +62,7 @@ class KnowledgeSource(Base):
 
     crawl_scope = Column(String(16), nullable=False, server_default="page")
     crawl_max_pages = Column(Integer)
+    crawl_max_depth = Column(Integer)
     crawl_stats = Column(JSONB)
 
     embed_cursor = Column(Integer, nullable=False, server_default="0")

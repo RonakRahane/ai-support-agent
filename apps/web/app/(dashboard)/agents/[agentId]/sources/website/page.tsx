@@ -27,6 +27,7 @@ export default function WebsitePage() {
     const [url, setUrl] = useState('');
     const [scope, setScope] = useState<CrawlScope>('site');
     const [maxPages, setMaxPages] = useState(100);
+    const [maxDepth, setMaxDepth] = useState(4);
     const prices = useKnowledgePrices();
     const [fetching, setFetching] = useState(false);
     const [status, setStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
@@ -65,7 +66,7 @@ export default function WebsitePage() {
         setStatus(null);
 
         try {
-            const data = await api.createUrlSource(activeAgentId, url.trim(), { scope, maxPages });
+            const data = await api.createUrlSource(activeAgentId, url.trim(), { scope, maxPages, maxDepth });
             setStatus({
                 type: 'success',
                 message: `Fetching "${data.title}". Indexing starts automatically.`,
@@ -112,20 +113,36 @@ export default function WebsitePage() {
                             <Chip active={scope === 'page'} onClick={() => setScope('page')}>This page only</Chip>
                         </div>
                         {scope === 'site' && (
-                            <label className="flex items-center gap-2 text-[13px] text-muted">
-                                Up to
-                                <input
-                                    type="number"
-                                    min={1}
-                                    max={5000}
-                                    step={10}
-                                    value={maxPages}
-                                    onChange={(e) => setMaxPages(Math.max(1, Math.min(5000, Number(e.target.value) || 1)))}
-                                    aria-label="Most pages to crawl"
-                                    className="h-8 w-20 rounded-lg border bg-card px-2 text-[13px] tabular-nums text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
-                                />
-                                pages — your plan sets the ceiling
-                            </label>
+                            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                                <label className="flex items-center gap-2 text-[13px] text-muted">
+                                    Up to
+                                    <input
+                                        type="number"
+                                        min={1}
+                                        max={5000}
+                                        step={10}
+                                        value={maxPages}
+                                        onChange={(e) => setMaxPages(Math.max(1, Math.min(5000, Number(e.target.value) || 1)))}
+                                        aria-label="Most pages to crawl"
+                                        className="h-8 w-20 rounded-lg border bg-card px-2 text-[13px] tabular-nums text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+                                    />
+                                    pages
+                                </label>
+                                <label className="flex items-center gap-2 text-[13px] text-muted">
+                                    Depth
+                                    <input
+                                        type="number"
+                                        min={1}
+                                        max={10}
+                                        step={1}
+                                        value={maxDepth}
+                                        onChange={(e) => setMaxDepth(Math.max(1, Math.min(10, Number(e.target.value) || 1)))}
+                                        aria-label="Maximum crawl depth"
+                                        className="h-8 w-16 rounded-lg border bg-card px-2 text-[13px] tabular-nums text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+                                    />
+                                </label>
+                                <span className="text-[13px] text-muted">— your plan sets the ceiling</span>
+                            </div>
                         )}
                     </div>
                     {prices && (

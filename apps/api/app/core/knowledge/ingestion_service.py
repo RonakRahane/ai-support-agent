@@ -176,6 +176,7 @@ async def accept_url(
     user_id: str,
     crawl_scope: str = "page",
     max_pages: int | None = None,
+    max_depth: int | None = None,
 ) -> dict:
     """Shape check only: url_guard.resolve_and_pin vets the resolved address at fetch (DNS can change)."""
     url = url.strip()
@@ -197,9 +198,12 @@ async def accept_url(
     scope = "site" if crawl_scope == "site" else "page"
     await _refuse_duplicate(db, agent, url=url, crawl_scope=scope)
     pages: int | None = None
+    depth: int | None = None
     if scope == "site":
         ceiling = await _crawl_page_ceiling(db, user_id)
         pages = min(max(1, int(max_pages or ceiling)), ceiling)
+        if max_depth is not None:
+            depth = min(max(1, int(max_depth)), 10)
     # A site crawl is held to the pages the balance can pay for; a single page needs one page's worth.
     affordable = await _enforce_knowledge_credits(db, user_id, pages=pages or 1)
     if pages is not None:
@@ -210,6 +214,7 @@ async def accept_url(
     )
     source.crawl_scope = scope
     source.crawl_max_pages = pages
+    source.crawl_max_depth = depth
 
     return await _accept(
         db, background, source,
@@ -222,6 +227,7 @@ async def accept_url(
             url=url,
             crawl_scope=scope,
             crawl_max_pages=pages,
+            crawl_max_depth=depth,
         ),
         message=(
             f"{url} accepted. Crawling up to {pages} pages of the site and indexing have started."

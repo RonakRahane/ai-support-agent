@@ -14,7 +14,7 @@ from app.rag.chunker import chunk_pages
 from app.rag.crawler import CrawlRefused, crawl_website_url
 from app.rag.parser import OK as OK_STATUS
 from app.rag.parser import describe_pages, parse_pdf, parse_text, unreadable_page_numbers
-from app.rag.sitecrawl import DEFAULT_MAX_PAGES, CrawlStats, crawl_site
+from app.rag.sitecrawl import DEFAULT_MAX_DEPTH, DEFAULT_MAX_PAGES, CrawlStats, crawl_site
 
 logger = logging.getLogger(__name__)
 
@@ -153,8 +153,9 @@ async def _extract(
 
 async def _extract_site(job: IngestionJob, progress: CrawlProgress | None) -> _Extraction:
     max_pages = job.crawl_max_pages or DEFAULT_MAX_PAGES
+    max_depth = job.crawl_max_depth or DEFAULT_MAX_DEPTH
     try:
-        crawled, stats = await crawl_site(job.url or "", max_pages=max_pages, progress=progress)
+        crawled, stats = await crawl_site(job.url or "", max_pages=max_pages, max_depth=max_depth, progress=progress)
     except ValueError as exc:
         raise _Unreadable(f"Could not crawl {job.url}: {exc}") from exc
 
