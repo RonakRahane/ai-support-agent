@@ -60,8 +60,6 @@ class PlanDefinition:
         }
 
 
-# Monthly credits (stored in max_conversations_month) at a 70% margin after Polar's fee (~5.75% + $0.50);
-# one credit is about $0.004 of provider cost, and a basic answer is 2-5 credits.
 DEFAULT_PLANS: tuple[PlanDefinition, ...] = (
     PlanDefinition(
         slug=FREE_PLAN_SLUG,
@@ -84,40 +82,42 @@ DEFAULT_PLANS: tuple[PlanDefinition, ...] = (
     PlanDefinition(
         slug="starter",
         name="Starter",
-        price_usd_month=9.0,
-        max_conversations_month=600,
+        price_usd_month=19.0,
+        max_conversations_month=1_500,
         max_documents=100,
         max_stores=1,
         trace_retention_days=30,
-        max_crawl_pages=50,
+        max_crawl_pages=100,
         max_agents=1,
         max_memory_entries=50,
         max_domains=2,
         max_note_chars=5_000,
-        max_storage_mb=10,
+        max_storage_mb=15,
+        powered_by_badge=True,
         sort_order=1,
     ),
     PlanDefinition(
         slug="growth",
         name="Growth",
         price_usd_month=29.0,
-        max_conversations_month=2_000,
+        max_conversations_month=2_500,
         max_documents=500,
         max_stores=2,
         trace_retention_days=60,
-        max_crawl_pages=150,
-        max_agents=2,
+        max_crawl_pages=200,
+        max_agents=3,
         max_memory_entries=200,
         max_domains=5,
         max_note_chars=10_000,
-        max_storage_mb=30,
+        max_storage_mb=25,
+        powered_by_badge=True,
         sort_order=2,
     ),
     PlanDefinition(
         slug="pro",
         name="Pro",
-        price_usd_month=49.0,
-        max_conversations_month=3_400,
+        price_usd_month=59.0,
+        max_conversations_month=5_000,
         max_documents=2_000,
         max_stores=5,
         trace_retention_days=90,

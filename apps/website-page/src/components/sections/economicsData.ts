@@ -1,4 +1,15 @@
-export const PLANS = [
+export type Plan = {
+  name: string;
+  tag?: string;
+  price: string;
+  credits: string;
+  stores: string;
+  items: string[];
+  cta: string;
+  featured: boolean;
+};
+
+export const PLANS: Plan[] = [
   {
     name: "Free",
     price: "$0",
@@ -18,42 +29,45 @@ export const PLANS = [
   },
   {
     name: "Starter",
-    price: "$9",
-    credits: "600 credits a month",
+    price: "$19",
+    credits: "1,500 credits a month",
     stores: "1 Shopify store",
     items: [
       "1 agent",
       "100 sources",
-      "10 MB of storage",
-      "50 website pages",
+      "15 MB of storage",
+      "100 website pages",
       "2 websites",
       "Answer details kept 30 days",
       "Learns from your team",
+      "“Powered by Questo” on the chat",
     ],
     cta: "Choose Starter",
-    featured: true,
-  },
-  {
-    name: "Growth",
-    price: "$29",
-    credits: "2,000 credits a month",
-    stores: "2 Shopify stores",
-    items: [
-      "2 agents",
-      "500 sources",
-      "30 MB of storage",
-      "150 website pages",
-      "5 websites",
-      "Answer details kept 60 days",
-      "Learns from your team",
-    ],
-    cta: "Choose Growth",
     featured: false,
   },
   {
+    name: "Growth",
+    tag: "Best value",
+    price: "$29",
+    credits: "2,500 credits a month",
+    stores: "2 Shopify stores",
+    items: [
+      "3 agents",
+      "500 sources",
+      "25 MB of storage",
+      "200 website pages",
+      "5 websites",
+      "Answer details kept 60 days",
+      "Learns from your team",
+      "“Powered by Questo” on the chat",
+    ],
+    cta: "Choose Growth",
+    featured: true,
+  },
+  {
     name: "Pro",
-    price: "$49",
-    credits: "3,400 credits a month",
+    price: "$59",
+    credits: "5,000 credits a month",
     stores: "5 Shopify stores",
     items: [
       "5 agents",
@@ -63,6 +77,7 @@ export const PLANS = [
       "10 websites",
       "Answer details kept 90 days",
       "Learns from your team",
+      "No “Powered by Questo” branding",
     ],
     cta: "Choose Pro",
     featured: false,

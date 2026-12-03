@@ -83,7 +83,7 @@ export default function RefundPage() {
                 </p>
                 <List
                     items={[
-                        'This applies to all subscription tiers (Starter at $9/mo, Growth at $29/mo, and Pro at $49/mo), monthly renewals, one-time credit top-up packs, and add-ons.',
+                        'This applies to all subscription tiers (Starter at $19/mo, Growth at $29/mo, and Pro at $59/mo), monthly renewals, one-time credit top-up packs, and add-ons.',
                         'Payments are non-refundable regardless of how many credits you have used, your indexing usage, your reason for requesting a refund, or when the request is made.',
                         'Monthly plan credits renew on the 1st of each UTC month and do not roll over to subsequent months. Unused credits are not redeemable for cash or refunds upon tier changes or cancellation.',
                     ]}

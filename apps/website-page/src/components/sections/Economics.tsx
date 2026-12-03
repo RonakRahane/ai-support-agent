@@ -71,6 +71,11 @@ export function Economics({ compactMobile = false }: { compactMobile?: boolean }
               >
                 <div className="flex items-center justify-between gap-3">
                   <h3 className="lead text-ink">{p.name}</h3>
+                  {p.tag && (
+                    <span className="shrink-0 rounded-full bg-ink px-2.5 py-[3px] m3 text-paper">
+                      {p.tag}
+                    </span>
+                  )}
                 </div>
 
                 <div className="mt-7 flex items-baseline gap-1.5">

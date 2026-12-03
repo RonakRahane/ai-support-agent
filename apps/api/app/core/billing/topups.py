@@ -22,8 +22,6 @@ class TopUpPack:
     price_usd: float = 0.0
 
 
-# Priced by the plans' rule (70% margin after Polar's fee, a credit about $0.004 of cost).
-# The slug names predate credits but Polar products refer to them, so they stay.
 TOP_UP_PACKS: tuple[TopUpPack, ...] = (
     TopUpPack(slug="topup-250", name="1,000 credits", credits=1_000, price_usd=15.0),
     TopUpPack(slug="topup-1000", name="3,400 credits", credits=3_400, price_usd=49.0),

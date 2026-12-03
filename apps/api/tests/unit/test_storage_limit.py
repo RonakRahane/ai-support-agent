@@ -69,8 +69,8 @@ class TestPlanStorageLimits:
         ladder = {plan.slug: (plan.max_documents, plan.max_storage_mb) for plan in DEFAULT_PLANS}
         assert ladder == {
             "free": (10, 5),
-            "starter": (100, 10),
-            "growth": (500, 30),
+            "starter": (100, 15),
+            "growth": (500, 25),
             "pro": (2_000, 50),
         }
 
@@ -78,14 +78,14 @@ class TestPlanStorageLimits:
         assert INTERNAL_PLAN.max_storage_mb == UNLIMITED
 
     def test_a_catalogue_row_without_the_column_set_takes_the_code_default(self):
-        assert plan_from_row("starter", _plan_row(max_storage_mb=None)).max_storage_mb == 10
+        assert plan_from_row("starter", _plan_row(max_storage_mb=None)).max_storage_mb == 15
 
     def test_an_admin_override_wins_over_the_code_default(self):
         assert plan_from_row("starter", _plan_row(max_storage_mb=750)).max_storage_mb == 750
         assert plan_from_row("starter", _plan_row(max_storage_mb=UNLIMITED)).max_storage_mb == UNLIMITED
 
     def test_the_plan_shown_to_the_dashboard_carries_the_limit(self):
-        assert get_default_plan("growth").to_dict()["limits"]["storage_mb"] == 30
+        assert get_default_plan("growth").to_dict()["limits"]["storage_mb"] == 25
 
 
 class TestSizes:
@@ -105,7 +105,7 @@ class TestStockCheck:
         sources, storage = await service.check_stock("user_1")
 
         assert (sources.allowed, sources.used, sources.limit) == (True, 12, 100)
-        assert (storage.allowed, storage.used, storage.limit) == (True, 4 * MB, 10 * MB)
+        assert (storage.allowed, storage.used, storage.limit) == (True, 4 * MB, 15 * MB)
         service.count_stock.assert_awaited_once()
         service.get_plan_slug.assert_awaited_once()
 
@@ -155,8 +155,8 @@ class TestUsageSummary:
         usage = (await service.get_usage_summary("user_1"))["usage"]
 
         assert usage["documents"]["used"] == 40
-        assert (usage["storage"]["used"], usage["storage"]["limit"]) == (10 * MB, 30 * MB)
-        assert usage["storage"]["percent_used"] == pytest.approx(33.3, abs=0.1)
+        assert (usage["storage"]["used"], usage["storage"]["limit"]) == (10 * MB, 25 * MB)
+        assert usage["storage"]["percent_used"] == pytest.approx(40.0, abs=0.1)
         service.count_stock.assert_awaited_once()
 
     async def test_unmetered_accounts_still_see_what_they_store(self, monkeypatch):
