@@ -29,6 +29,9 @@ const SECURITY_HEADERS = [
 const MONOREPO_ROOT = path.resolve(__dirname, '../../');
 
 const nextConfig = {
+  experimental: {
+    agentUpgrade: 'security',
+  },
   outputFileTracingRoot: MONOREPO_ROOT,
   turbopack: {
     root: MONOREPO_ROOT,
