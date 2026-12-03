@@ -115,7 +115,8 @@ function sharedChrome(p: Palette): string {
     .sa-stop::before { content: ''; width: 10px; height: 10px; border-radius: 2px; background: currentColor; }
 
     .sa-fin-footer-notice {
-      flex-shrink: 0; text-align: center; font-size: 11px; line-height: 1.4;
+      flex-shrink: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 4px;
+      text-align: center; font-size: 11px; line-height: 1.4;
       color: ${p.textMuted}; padding: 8px 8px 2px;
       border-top: 1px solid ${p.border};
     }
@@ -143,7 +144,10 @@ function sharedChrome(p: Palette): string {
       text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); transition: color 0.15s;
     }
     .sa-fin-person-link:hover { color: ${p.textStrong}; text-decoration-color: currentColor; }
-    .sa-powered { display: inline-block; margin-left: 6px; font-weight: 500; }
-    .sa-powered::after { content: '\\00a0\\00b7'; font-weight: 400; }
+    .sa-powered {
+      order: 2; flex-basis: 100%; margin-top: 6px; font-size: 10px; font-weight: 400;
+      letter-spacing: 0.01em; color: ${p.textFaint}; text-decoration: none; transition: color 0.15s;
+    }
+    .sa-powered:hover { color: ${p.textStrong}; text-decoration: underline; text-underline-offset: 2px; }
   `;
 }

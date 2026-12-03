@@ -78,14 +78,14 @@ export function getBubbleStyles(config: BubbleStyleInput): string {
     #sa-widget-bubble.sa-dragging { cursor: grabbing !important; transition: none !important; will-change: transform !important; }
     #sa-widget-bubble.sa-docked-sideline {
       width: 5px !important; height: 42px !important; border-radius: 999px !important;
-      background: ${config.color1} !important; box-shadow: none !important;
+      background: ${config.color1} !important; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18), 0 0 0 2px rgba(255, 255, 255, 0.22) !important;
       animation: none !important; filter: none !important;
       cursor: pointer !important;
       opacity: 0.65 !important;
       transition: opacity 0.2s ease !important;
     }
-    #sa-widget-bubble.sa-docked-sideline.sa-docked-right { right: 0 !important; left: auto !important; }
-    #sa-widget-bubble.sa-docked-sideline.sa-docked-left { left: 0 !important; right: auto !important; }
+    #sa-widget-bubble.sa-docked-sideline.sa-docked-right { right: 10px !important; left: auto !important; }
+    #sa-widget-bubble.sa-docked-sideline.sa-docked-left { left: 10px !important; right: auto !important; }
     #sa-widget-bubble.sa-docked-sideline #sa-widget-bubble-inner { opacity: 0 !important; pointer-events: none !important; }
     #sa-widget-bubble.sa-docked-sideline::before { content: "" !important; position: absolute !important; inset: -10px -15px !important; cursor: pointer !important; }
     #sa-widget-bubble.sa-docked-sideline:hover { opacity: 1 !important; transform: none !important; }

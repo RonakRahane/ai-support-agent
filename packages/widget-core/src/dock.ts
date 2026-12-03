@@ -35,8 +35,6 @@ export function attachSidelineDock({
   let isMagnetized = false;
   let magnetSide: 'left' | 'right' = 'right';
 
-  let startScreenX = 0;
-  let startScreenY = 0;
   let startHostX = 0;
   let startHostY = 0;
   let maxTravel = 0;
@@ -56,8 +54,6 @@ export function attachSidelineDock({
     if (isInsideIframe && target?.closest('textarea')) e.preventDefault();
 
     pointerId = e.pointerId;
-    startScreenX = e.screenX;
-    startScreenY = e.screenY;
 
     if (isInsideIframe) {
       const rect = targetEl.getBoundingClientRect();
@@ -84,8 +80,19 @@ export function attachSidelineDock({
   const onMove = (e: PointerEvent) => {
     if (e.pointerId !== pointerId) return;
 
-    const dx = e.screenX - startScreenX;
-    const dy = e.screenY - startScreenY;
+    let hostX: number;
+    let hostY: number;
+    if (isInsideIframe) {
+      const rect = targetEl.getBoundingClientRect();
+      hostX = rect.left + e.clientX;
+      hostY = rect.top + e.clientY;
+    } else {
+      hostX = e.clientX;
+      hostY = e.clientY;
+    }
+
+    const dx = hostX - startHostX;
+    const dy = hostY - startHostY;
     const travel = Math.hypot(dx, dy);
     maxTravel = Math.max(maxTravel, travel);
 
@@ -96,9 +103,6 @@ export function attachSidelineDock({
       dragEl.classList.add('sa-dragging');
       try { (dragEl.ownerDocument.activeElement as HTMLElement)?.blur(); } catch { /* ignore */ }
     }
-
-    const hostX = startHostX + dx;
-    const hostY = startHostY + dy;
 
     if (isDocked) {
       ps('top', `${Math.max(20, Math.min(win.innerHeight - 70, hostY - 24))}px`);
@@ -140,11 +144,12 @@ export function attachSidelineDock({
         ps('transform', 'none');
         ps('top', `${snapTop}px`);
 
+        const edgeOffset = isInsideIframe ? '0' : '10px';
         if (side === 'right') {
-          ps('right', '0');
+          ps('right', edgeOffset);
           ps('left', 'auto');
         } else {
-          ps('left', '0');
+          ps('left', edgeOffset);
           ps('right', 'auto');
         }
 

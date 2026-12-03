@@ -6,7 +6,7 @@ import { sendStyles } from './send';
 export function searchBarStyles(
   bar: Palette,
   card: Palette,
-  config: Pick<WidgetDesign, 'barHeight'>,
+  config: Pick<WidgetDesign, 'barHeight' | 'color1'>,
 ): string {
   return `
     .sa-panel-searchbar {
@@ -61,7 +61,10 @@ export function searchBarStyles(
     .sa-sb-suggestion:nth-last-child(3) { animation-delay: 0.1s; }
     @keyframes sa-chip { from { opacity: 0; transform: translateY(8px); } }
 
-    .sa-sb-foot { flex-shrink: 0; text-align: center; font-size: 11px; line-height: 1.4; padding: 6px 12px 6px; color: ${card.textMuted}; }
+    .sa-sb-foot {
+      flex-shrink: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 4px;
+      text-align: center; font-size: 11px; line-height: 1.4; padding: 6px 12px 6px; color: ${card.textMuted};
+    }
 
     /* Centred, not top-aligned: Chrome draws the 1.5px edge as 1px, which would shift one side. */
     .sa-sb-pill {
@@ -84,7 +87,7 @@ export function searchBarStyles(
     .sa-panel-searchbar.sa-docked-sideline .sa-sb-pill {
       min-height: 42px !important; height: 42px !important; width: 5px !important; min-width: 5px !important;
       padding: 0 !important; margin: 0 !important; border: none !important; border-radius: 999px !important;
-      background: ${bar.textStrong}77 !important; box-shadow: none !important;
+      background: ${config.color1} !important; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18), 0 0 0 2px rgba(255, 255, 255, 0.22) !important;
       opacity: 0.65 !important;
       transition: opacity 0.2s ease !important;
     }

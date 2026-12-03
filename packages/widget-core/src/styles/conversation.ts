@@ -14,7 +14,7 @@ export function conversationStyles(p: Palette): string {
 
     .sa-fin-msg-bot-wrap { display: flex; flex-direction: column; align-items: flex-start; }
     .sa-fin-msg-bot {
-      max-width: 100%; padding: 4px 0; border-radius: 0;
+      max-width: 100%; padding: 4px 0; border-radius: 0; font-size: 13.5px; line-height: 1.55;
       background: none; color: ${p.text}; overflow-wrap: anywhere; animation: sa-in 0.2s ease-out;
     }
     .sa-fin-msg-bot:has(.sa-md-table) { max-width: 100%; }

@@ -31,7 +31,6 @@ export function buildSearchBar(
   );
 
   const greet = () => { if (config.greeting) messagesEl.appendChild(transcript.bubble('sa-fin-msg-bot', config.greeting)); };
-  greet();
   transcript.attach(messagesEl);
   if (onSize) attachResizeGrip(panel.ownerDocument, panel.querySelector('.sa-sb-card') as HTMLElement, false, onSize, 2);
 
@@ -130,6 +129,7 @@ export function buildSearchBar(
     intro = false;
     if (state !== 'expanded') {
       setState('expanded');
+      if (!initialQuery && !hasConversation && messagesEl.children.length === 0) greet();
       keepLive();
       onExpand?.();
     }
