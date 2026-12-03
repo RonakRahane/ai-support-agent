@@ -1,43 +1,14 @@
 'use client';
 
-import { Card } from '@repo/ui/card';
 import { use, useEffect, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Search } from '../../../../components/glyphs';
 import { Input } from '@repo/ui/field';
 
 import { agentPath } from '../../../../components/layout/agentRoute';
 import { carriesShopifyOutcome } from '../../../../features/integrations/shopify';
-
-interface Integration {
-    id: string;
-    name: string;
-    description: string;
-    icon: string;
-    badge?: string;
-    built: boolean;
-    category: 'Communication' | 'E-Commerce' | 'Support' | 'CRM' | 'Payments';
-}
-
-const INTEGRATIONS: Integration[] = [
-    {
-        id: 'shopify',
-        name: 'Shopify',
-        description: 'Connect your store so the agent can answer order, delivery and product questions from live data — and import your policies as knowledge.',
-        icon: 'https://cdn.svgporn.com/logos/shopify.svg',
-        built: true,
-        category: 'E-Commerce',
-    },
-    {
-        id: 'slack',
-        name: 'Slack',
-        description: 'Send hand-offs to a Slack channel and reply from there.',
-        icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/slack/slack-original.svg',
-        built: false,
-        category: 'Communication',
-    },
-];
+import { IntegrationCard } from '../../../../features/integrations/IntegrationCard';
+import { INTEGRATIONS, filterIntegrations } from '../../../../features/integrations/catalog';
 
 export default function IntegrationsPage({ params }: { params: Promise<{ agentId: string }> }) {
     const { agentId } = use(params);
@@ -51,10 +22,7 @@ export default function IntegrationsPage({ params }: { params: Promise<{ agentId
         }
     }, [agentId, router]);
 
-    const filteredIntegrations = INTEGRATIONS.filter((item) =>
-        item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.description.toLowerCase().includes(searchQuery.toLowerCase())
-    );
+    const filteredIntegrations = filterIntegrations(INTEGRATIONS, searchQuery);
 
     return (
         <div className="flex flex-col">
@@ -90,35 +58,5 @@ export default function IntegrationsPage({ params }: { params: Promise<{ agentId
             </div>
 
         </div>
-    );
-}
-
-function IntegrationCard({ item, agentId }: { item: Integration; agentId: string }) {
-    return (
-        <Card className="flex flex-col justify-between shadow-sm transition-all duration-200 hover:border-subtle">
-            <div>
-                <div className="w-10 h-10 rounded-lg bg-surface-hover border border-ghost flex items-center justify-center mb-3.5 p-2">
-                    <img src={item.icon} alt={item.name} className="w-full h-full object-contain" />
-                </div>
-                <h3 className="text-sm font-semibold text-foreground mb-1">{item.name}</h3>
-                <p className="text-xs text-muted leading-relaxed line-clamp-3 mb-5 font-normal">
-                    {item.description}
-                </p>
-            </div>
-            <div className="pt-2 border-t border-ghost/40">
-                {item.built ? (
-                    <Link
-                        href={`${agentPath(agentId, 'integrations')}/${item.id}`}
-                        className="block w-full py-1.5 px-3 rounded-lg border border-ghost bg-surface-hover hover:bg-surface-hover/60 text-foreground text-xs font-semibold transition-colors text-center"
-                    >
-                        Install
-                    </Link>
-                ) : (
-                    <p className="text-[11px] text-muted text-center py-1.5">
-                        Not available yet — escalations go to the Activity tab in the meantime.
-                    </p>
-                )}
-            </div>
-        </Card>
     );
 }
