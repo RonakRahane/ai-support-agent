@@ -15,6 +15,7 @@ from app.core.agent.runtime import AgentRuntime
 from app.llm.completion import strip_thought_tags
 from app.core.chat.request_reads import AgentAndConversation
 from app.core.inbox import delivery
+from app.core.inbox.email_alert_limits import alert_client_scope
 from app.core.memory.short_term import ShortTermMemory
 from app.db.models import Agent, Conversation, Message
 from app.core.time import utc_now
@@ -167,6 +168,29 @@ def _compress_after_response(conv_id: str):
 
 
 async def answer_question(
+    db: AsyncSession,
+    *,
+    message: str,
+    conversation_id: str | None,
+    agent: Agent,
+    source: str = "widget",
+    visitor_id: str | None = None,
+    read: AgentAndConversation | None = None,
+    client_ip: str | None = None,
+) -> ChatOutcome:
+    with alert_client_scope(agent.id, client_ip):
+        return await _answer_question(
+            db,
+            message=message,
+            conversation_id=conversation_id,
+            agent=agent,
+            source=source,
+            visitor_id=visitor_id,
+            read=read,
+        )
+
+
+async def _answer_question(
     db: AsyncSession,
     *,
     message: str,

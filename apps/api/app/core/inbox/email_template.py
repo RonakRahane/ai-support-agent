@@ -75,6 +75,7 @@ def build_escalation_email_payload(
     recipient: str,
     from_email: str,
     dashboard_base_url: str = "",
+    reply_to: str | None = None,
 ) -> dict[str, Any]:
     """Build the Resend payload using Questo's editorial dossier style, banner, and light logo."""
     subject = f"[Questo] New hand-off ({ticket_id}) — {agent_name}"
@@ -287,6 +288,8 @@ def build_escalation_email_payload(
         "html": html_body,
         "text": "\n".join(text_lines),
     }
+    if reply_to and reply_to.strip():
+        payload["reply_to"] = reply_to.strip()
     if attachments:
         payload["attachments"] = attachments
     return payload

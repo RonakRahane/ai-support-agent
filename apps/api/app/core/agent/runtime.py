@@ -301,6 +301,7 @@ class AgentRuntime(RuntimeHydration, RuntimeTasks, RuntimePersistence):
                 "reason": data.get("reason", ""),
                 "reason_code": code,
                 "customer_message": data.get("customer_message") or None,
+                **({"rate_limited": True} if data.get("rate_limited") else {}),
             }
             state["confidence"] = {
                 "score": 0.0,

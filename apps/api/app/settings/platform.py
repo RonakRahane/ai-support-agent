@@ -1,8 +1,30 @@
 from __future__ import annotations
 
+import logging
+
 from pydantic import BaseModel
 
 _RECOGNISED_DEV_ENVS = frozenset({"development", "dev", "local", "test", "ci"})
+_logger = logging.getLogger(__name__)
+
+
+def _parse_plan_int_limits(raw: str, name: str) -> dict[str, int]:
+    parsed: dict[str, int] = {}
+    for entry in raw.split(","):
+        entry = entry.strip()
+        if not entry:
+            continue
+        slug, _, value = entry.partition(":")
+        try:
+            limit = int(value)
+        except ValueError:
+            _logger.warning("%s entry %r is not 'slug:integer' — ignored.", name, entry)
+            continue
+        if limit < 0:
+            _logger.warning("%s entry %r is negative — ignored.", name, entry)
+            continue
+        parsed[slug.strip().casefold()] = limit
+    return parsed
 
 
 class PlatformSettings(BaseModel):
@@ -30,6 +52,15 @@ class PlatformSettings(BaseModel):
     ALERT_FROM_EMAIL: str = ""
     DASHBOARD_BASE_URL: str = ""
     ESCALATION_EMAIL_ALERTS_ENABLED: bool = True
+    ESCALATION_ALERTS_IP_LIMIT: int = 2
+    ESCALATION_ALERTS_IP_WINDOW_SECONDS: int = 3600
+    ESCALATION_ALERTS_DAILY_LIMITS: str = "free:10,starter:25,growth:50,pro:100"
+
+    @property
+    def escalation_alert_daily_limits(self) -> dict[str, int]:
+        return _parse_plan_int_limits(
+            self.ESCALATION_ALERTS_DAILY_LIMITS, "ESCALATION_ALERTS_DAILY_LIMITS"
+        )
 
     DB_STATEMENT_TIMEOUT_MS: int = 15_000
 

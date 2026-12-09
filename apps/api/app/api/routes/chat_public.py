@@ -161,6 +161,7 @@ async def public_chat(
     if _wants_stream(accept):
         return await _stream(
             db, request, agent, recorder, source="widget", visitor_id=session.visitor_id, read=read,
+            client_ip=ip,
         )
 
     return _to_public_response(
@@ -172,5 +173,6 @@ async def public_chat(
             source="widget",
             visitor_id=session.visitor_id,
             read=read,
+            client_ip=ip,
         )
     )

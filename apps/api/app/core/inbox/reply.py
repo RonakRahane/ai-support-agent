@@ -169,6 +169,7 @@ async def send_human_reply_to_conversation(
             classification={"category": "human_takeover"},
             docs_searched=[],
             reason_code="human_takeover",
+            notify=False,
         )
         conversation.status = "escalated"
         await db.flush()

@@ -182,9 +182,10 @@ export function createTranscript(
       const result = await api.requestPerson(agentId);
       if (!liveTarget) return;
       if (!result || !result.ticket_id) {
+        const message = result?.error || COULD_NOT_REACH_A_PERSON;
         waiting.classList.remove('sa-fin-person');
-        waiting.textContent = COULD_NOT_REACH_A_PERSON;
-        announce(COULD_NOT_REACH_A_PERSON);
+        waiting.textContent = message;
+        announce(message);
         return;
       }
       const existing = cards.get(result.ticket_id);

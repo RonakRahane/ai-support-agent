@@ -4,11 +4,20 @@ from __future__ import annotations
 
 import logging
 
+from typing import Any
+
 import httpx
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
+from app.core.billing.limits import plan_slug_for
+from app.core.inbox.email_alert_limits import (
+    check_and_reserve_ip_alert,
+    is_within_daily_alert_cap,
+    record_daily_alert_sent,
+    resolve_daily_limit,
+)
 from app.core.inbox.email_template import build_escalation_email_payload
 from app.db.models import Agent, Escalation, User
 
@@ -40,7 +49,9 @@ async def send_escalation_email(
     db: AsyncSession,
     ticket_id: str,
     *,
+    client_ip_hash: str | None = None,
     client: httpx.AsyncClient | None = None,
+    redis: Any = None,
 ) -> bool:
     """Send a hand-off alert email for ``ticket_id`` if configured and enabled.
 
@@ -85,8 +96,33 @@ async def send_escalation_email(
         )
         return False
 
+    plan_slug = await plan_slug_for(db, agent.user_id)
+    daily_limit = resolve_daily_limit(plan_slug, settings.escalation_alert_daily_limits)
+    if not await is_within_daily_alert_cap(agent.user_id, daily_limit, redis=redis):
+        logger.info(
+            "Hand-off email alert skipped for ticket %s: account %s reached daily cap (%s).",
+            ticket_id,
+            agent.user_id,
+            daily_limit,
+        )
+        return False
+
+    if not await check_and_reserve_ip_alert(
+        agent.id, client_ip_hash, ticket_id=escalation.ticket_id, redis=redis
+    ):
+        logger.info(
+            "Hand-off email alert skipped for ticket %s: IP cooldown active for agent %s.",
+            ticket_id,
+            agent.id,
+        )
+        return False
+
     context = escalation.context if isinstance(escalation.context, dict) else {}
     query = context.get("query")
+    classification = context.get("classification")
+    visitor_contact = (
+        classification.get("contact") if isinstance(classification, dict) else None
+    )
     payload = build_escalation_email_payload(
         ticket_id=escalation.ticket_id,
         agent_id=agent.id,
@@ -98,6 +134,7 @@ async def send_escalation_email(
         recipient=recipient,
         from_email=from_email,
         dashboard_base_url=settings.DASHBOARD_BASE_URL,
+        reply_to=str(visitor_contact) if visitor_contact else None,
     )
 
     headers = {
@@ -128,6 +165,7 @@ async def send_escalation_email(
             )
             return False
 
+        await record_daily_alert_sent(agent.user_id, redis=redis)
         logger.info("Sent hand-off email alert for ticket %s (agent=%s).", ticket_id, agent.id)
         return True
     finally:

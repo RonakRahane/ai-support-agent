@@ -209,11 +209,16 @@ async def enqueue_shopify_knowledge_sync(*, connection_id: str) -> str | None:
     )
 
 
-async def enqueue_escalation_alert(ticket_id: str) -> str | None:
+async def enqueue_escalation_alert(
+    ticket_id: str,
+    *,
+    client_ip_hash: str | None = None,
+) -> str | None:
     """Keyed notify_escalation:{ticket_id} so each ticket sends at most one alert."""
     return await _enqueue(
         NOTIFY_ESCALATION,
         ticket_id,
+        client_ip_hash=client_ip_hash,
         job_id=f"notify_escalation:{ticket_id}",
     )
 

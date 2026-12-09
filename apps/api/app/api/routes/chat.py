@@ -93,7 +93,7 @@ class PublicChatResponse(BaseModel):
 
 
 def _public_escalation(escalation: dict | None) -> dict | None:
-    if not escalation:
+    if not escalation or escalation.get("rate_limited"):
         return None
     public = {"ticket_id": escalation.get("ticket_id"), "priority": escalation.get("priority")}
     if escalation.get("offer"):
@@ -156,6 +156,7 @@ def _database_work(recorder: PhaseRecorder, conversation_id: str) -> dict | None
 async def _stream(
     db: AsyncSession, request: ChatRequest, agent, recorder: PhaseRecorder,
     source: str, visitor_id: str | None = None, read: AgentAndConversation | None = None,
+    client_ip: str | None = None,
 ) -> StreamingResponse:
     async def generate():
         # Sent before the first database statement so the visitor sees progress.
@@ -170,6 +171,7 @@ async def _stream(
                     agent=agent,
                     source=source,
                     visitor_id=visitor_id,
+                    client_ip=client_ip,
                     **({"read": read} if read is not None else {}),
                 ),
             )

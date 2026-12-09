@@ -108,6 +108,10 @@ def ceilings(endpoint_class: str) -> tuple[Ceiling, ...]:
             Ceiling("session", s.RATE_LIMIT_STREAM_SESSION_BURST, s.RATE_LIMIT_STREAM_SESSION_PER_MINUTE),
             Ceiling("ip", s.RATE_LIMIT_STREAM_IP_BURST, s.RATE_LIMIT_STREAM_IP_PER_MINUTE),
         ),
+        "handoff": (
+            Ceiling("ip_hour", s.RATE_LIMIT_HANDOFF_IP_PER_HOUR, s.RATE_LIMIT_HANDOFF_IP_PER_HOUR / 60.0),
+            Ceiling("ip_day", s.RATE_LIMIT_HANDOFF_IP_PER_DAY, s.RATE_LIMIT_HANDOFF_IP_PER_DAY / MINUTES_PER_DAY),
+        ),
         "dashboard": (
             Ceiling("user", s.RATE_LIMIT_DASHBOARD_USER_BURST, s.RATE_LIMIT_DASHBOARD_USER_PER_MINUTE),
         ),
@@ -130,7 +134,7 @@ def ceilings(endpoint_class: str) -> tuple[Ceiling, ...]:
 
 
 ENDPOINT_CLASSES: tuple[str, ...] = (
-    "chat", "session", "stream", "dashboard", "upload", "config", "admin",
+    "chat", "session", "stream", "handoff", "dashboard", "upload", "config", "admin",
 )
 
 

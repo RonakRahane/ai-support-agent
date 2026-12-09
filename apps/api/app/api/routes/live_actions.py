@@ -10,7 +10,15 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 
 from app.api.routes.live import _authorise, _rate_limited, stream_sessions
+from app.core.inbox.email_alert_limits import (
+    HANDOFF_RATE_LIMITED_MESSAGE,
+    alert_client_scope,
+    hash_alert_client_ip,
+)
+from app.core.security import rate_limit, rate_limit_http
+from app.db.base import after_commit
 from app.db.models import Conversation
+from app.workers.jobs import enqueue_escalation_alert
 
 router = APIRouter(prefix="/api/v1/public", tags=["widget"])
 
@@ -90,11 +98,14 @@ async def request_a_person(
         CUSTOMER_REQUESTED, customer_message, plausible_email, with_contact,
     )
     from app.db.models import Agent, Escalation, Message
-    from app.tools.escalation import EscalationHandler
+    from app.tools.escalation import EscalationHandler, HandoffRateLimited
 
     contact = body.email.strip()
     if contact and not plausible_email(contact):
         raise HTTPException(status_code=422, detail="That does not look like an email address.")
+
+    client_addr = rate_limit.client_ip(http_request)
+    ip_hash = hash_alert_client_ip(session.agent_id, client_addr)
 
     conversation_uuid = uuid.UUID(conversation_id)
     async with session_factory() as db:
@@ -123,6 +134,13 @@ async def request_a_person(
                 existing.context, existing.reason = with_contact(
                     existing.context, existing.reason, contact
                 )
+                if isinstance(getattr(db, "info", None), dict):
+                    after_commit(
+                        db,
+                        lambda tid=existing.ticket_id, iph=ip_hash: enqueue_escalation_alert(
+                            tid, client_ip_hash=iph
+                        ),
+                    )
                 await db.commit()
             return {
                 "ticket_id": existing.ticket_id,
@@ -144,15 +162,23 @@ async def request_a_person(
             reason += f" They said: {detail[:500]}"
         if contact:
             reason += f" Contact: {contact}"
-        ticket = await EscalationHandler(db).create(
-            conversation_id=conversation_id,
-            query=(detail or last)[:2000],
-            reason=reason,
-            confidence_score=0.0,
-            classification={"category": "human_requested", "contact": contact} if contact else {"category": "human_requested"},
-            docs_searched=[],
-            reason_code=CUSTOMER_REQUESTED,
-        )
+        should_notify = available or bool(contact or detail or last)
+        try:
+            with alert_client_scope(session.agent_id, client_addr):
+                ticket = await EscalationHandler(db).create(
+                    conversation_id=conversation_id,
+                    query=(detail or last)[:2000],
+                    reason=reason,
+                    confidence_score=0.0,
+                    classification={"category": "human_requested", "contact": contact} if contact else {"category": "human_requested"},
+                    docs_searched=[],
+                    reason_code=CUSTOMER_REQUESTED,
+                    notify=should_notify,
+                )
+        except HandoffRateLimited as exc:
+            return rate_limit_http.rate_limited_response(
+                exc.decision, HANDOFF_RATE_LIMITED_MESSAGE
+            )
         await db.execute(
             Conversation.__table__.update()
             .where(

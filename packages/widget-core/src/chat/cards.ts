@@ -62,9 +62,9 @@ export function createCards(
         if (submit) submit.disabled = true;
         void api.requestPerson(agentId, email).then((result) => {
           form.replaceWith(
-            result
-              ? personCard(result.ticket_id || '', `Thanks — the team will reply to ${email}.`, 'sent')
-              : failedCard(),
+            result && result.ticket_id
+              ? personCard(result.ticket_id, `Thanks — the team will reply to ${email}.`, 'sent')
+              : failedCard(result?.error),
           );
         });
       });
@@ -73,14 +73,14 @@ export function createCards(
     return el;
   }
 
-  function failedCard(): HTMLElement {
+  function failedCard(message = COULD_NOT_REACH_A_PERSON): HTMLElement {
     const el = doc.createElement('div');
     el.className = 'sa-fin-card sa-fin-person';
     const line = doc.createElement('p');
     line.className = 'sa-fin-card-line';
-    line.textContent = COULD_NOT_REACH_A_PERSON;
+    line.textContent = message;
     el.appendChild(line);
-    announce(COULD_NOT_REACH_A_PERSON);
+    announce(message);
     return el;
   }
 

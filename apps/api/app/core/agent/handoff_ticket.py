@@ -3,6 +3,7 @@ from __future__ import annotations
 import logging
 import re
 
+from app.core.inbox.email_alert_limits import HANDOFF_RATE_LIMITED_MESSAGE
 from app.core.agent.handoff import (
     _LEAK,
     _SEARCH_TOOLS,
@@ -24,17 +25,19 @@ _ANY_URL = re.compile(
 
 
 def should_offer(state: dict) -> bool:
-    """Widget only, never once a ticket exists, and never for self-harm, which promises a person outright."""
+    """Widget only, never once a ticket exists, never when rate-limited, and never for self-harm."""
     if state.get("source") != "widget":
         return False
     escalation = state.get("escalation") or {}
-    if escalation.get("ticket_id"):
+    if escalation.get("ticket_id") or escalation.get("rate_limited"):
         return False
     return (escalation.get("reason_code") or NO_RESULT) not in GUARDRAIL_CODES
 
 
 async def ensure_ticket(db, state: dict) -> dict | None:
     escalation = dict(state.get("escalation") or {})
+    if escalation.get("rate_limited"):
+        return {"rate_limited": True, "ticket_id": None}
     if escalation.get("ticket_id"):
         if db is not None and escalation.get("reason_code"):
             try:
@@ -62,7 +65,7 @@ async def ensure_ticket(db, state: dict) -> dict | None:
     if db is None:
         return None
 
-    from app.tools.escalation import EscalationHandler
+    from app.tools.escalation import EscalationHandler, HandoffRateLimited
 
     code = escalation.get("reason_code") or NO_RESULT
     reason = (escalation.get("reason") or "").strip() or f"Handed off by the runtime ({code})."
@@ -77,6 +80,8 @@ async def ensure_ticket(db, state: dict) -> dict | None:
             reason_code=code,
             priority_floor=escalation.get("priority"),
         )
+    except HandoffRateLimited:
+        return {"rate_limited": True, "ticket_id": None}
     except Exception:
         logger.exception(
             "Could not create the escalation ticket for conversation %s (%s).",
@@ -258,7 +263,12 @@ async def finalise_handoff(db, state: dict) -> None:
 async def file_handoff(db, state: dict) -> None:
     escalation = dict(state.get("escalation") or {})
     ticket = await ensure_ticket(db, state)
-    state["escalation"] = {**escalation, **(ticket or {}), **_availability(state)}
+    merged = {**escalation, **(ticket or {})}
+    if merged.get("rate_limited"):
+        state["escalation"] = {**merged, "ticket_id": None, "rate_limited": True}
+        state["answer"] = HANDOFF_RATE_LIMITED_MESSAGE
+        return
+    state["escalation"] = {**merged, **_availability(state)}
     code = state["escalation"].get("reason_code") or NO_RESULT
     state["answer"] = customer_message(
         code,

@@ -294,3 +294,31 @@ test('a second busy answer is told to the customer, not retried for ever', async
   assert.equal(errors.length, 1);
   assert.match(errors[0] ?? '', /^Busier than usual/);
 });
+
+test('requestPerson surfaces the 429 rate-limit message to the visitor', async () => {
+  globalThis.fetch = (async (url: string) => {
+    if (String(url).endsWith('/session')) return json({ token: 't' });
+    if (String(url).endsWith('/chat')) {
+      return json({ response: 'Sure.', conversation_id: 'c1', action: 'answer', citations: [] });
+    }
+    if (String(url).endsWith('/handoff')) {
+      return new Response(
+        JSON.stringify({
+          error: {
+            code: 'rate_limited',
+            message: "You've opened several support requests recently. Please wait a little while before opening another.",
+          },
+        }),
+        { status: 429, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+    return json({});
+  }) as typeof fetch;
+
+  const api = createApi('http://api');
+  await api.sendAgentMessage('hi', 'agent_x', { onChunk: () => {}, onDone: () => {}, onError: () => {} });
+  const res = await api.requestPerson('agent_x');
+  assert.ok(res);
+  assert.equal(res.ticket_id, null);
+  assert.match(res.error ?? '', /opened several support requests recently/i);
+});

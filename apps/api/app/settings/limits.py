@@ -53,6 +53,10 @@ class LimitSettings(BaseModel):
     RATE_LIMIT_STREAM_IP_BURST: int = 60
     RATE_LIMIT_STREAM_IP_PER_MINUTE: float = 60.0
 
+    # Handoff ticket creation per IP at one agent: prevents multi-tab "Talk to a person" spam.
+    RATE_LIMIT_HANDOFF_IP_PER_HOUR: int = 2
+    RATE_LIMIT_HANDOFF_IP_PER_DAY: int = 5
+
     LIVE_MAX_CHANNELS_PER_WORKER: int = 1000
     LIVE_MAX_CHANNELS_PER_AGENT: int = 250
 

@@ -168,7 +168,7 @@ export function createApi(apiBase: string) {
       agentId: string,
       email = '',
       note = '',
-    ): Promise<{ ticket_id: string | null; message: string; human_available: boolean } | null> {
+    ): Promise<{ ticket_id: string | null; message: string; human_available: boolean; error?: string } | null> {
       const conversationId = cursor.conversationId;
       if (!conversationId) return null;
       try {
@@ -177,6 +177,14 @@ export function createApi(apiBase: string) {
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${bearer}` },
           body: JSON.stringify({ email, note }),
         }));
+        if (res.status === 429) {
+          const data = await res.json().catch(() => null);
+          const msg = String(
+            data?.error?.message ||
+              "You've opened several support requests recently. Please wait a little while before opening another.",
+          );
+          return { ticket_id: null, message: '', human_available: false, error: msg };
+        }
         if (!res.ok) return null;
         const data = await res.json();
         return {

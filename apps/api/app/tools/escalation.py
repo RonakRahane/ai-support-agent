@@ -8,6 +8,11 @@ from sqlalchemy import select, update
 from pydantic import BaseModel, Field, field_validator
 
 from app.core.inbox import transitions
+from app.core.inbox.email_alert_limits import (
+    HANDOFF_RATE_LIMITED_MESSAGE,
+    current_alert_client,
+)
+from app.core.security import rate_limit
 from app.db.base import after_commit
 from app.db.models import Escalation, Conversation
 from app.tools.base import BaseTool, ToolContext, ToolResult
@@ -69,6 +74,14 @@ def _at_least(priority: str, floor: str | None) -> str:
     return floor if _PRIORITY_RANK.get(floor or "", -1) > _PRIORITY_RANK.get(priority, 0) else priority
 
 
+class HandoffRateLimited(Exception):
+    """Raised when a visitor IP exceeds the per-agent handoff ticket cap."""
+
+    def __init__(self, decision: rate_limit.Decision) -> None:
+        super().__init__(HANDOFF_RATE_LIMITED_MESSAGE)
+        self.decision = decision
+
+
 class EscalationHandler:
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -83,6 +96,7 @@ class EscalationHandler:
         docs_searched: list[str] | None = None,
         reason_code: str | None = None,
         priority_floor: str | None = None,
+        notify: bool = True,
     ) -> dict:
         classification = classification or {}
         priority = _at_least(
@@ -122,6 +136,18 @@ class EscalationHandler:
                 "status": existing.status,
                 "already_open": True,
             }
+
+        client_ctx = current_alert_client()
+        if client_ctx is not None:
+            decision = await rate_limit.enforce(
+                "handoff",
+                identities={
+                    "ip_hour": f"{client_ctx.agent_id}:{client_ctx.raw_ip}",
+                    "ip_day": f"{client_ctx.agent_id}:{client_ctx.raw_ip}",
+                },
+            )
+            if not decision.allowed:
+                raise HandoffRateLimited(decision)
 
         ticket_id = _generate_ticket_id()
 
@@ -167,8 +193,14 @@ class EscalationHandler:
 
         await self.db.flush()
 
-        if isinstance(getattr(self.db, "info", None), dict):
-            after_commit(self.db, lambda tid=ticket_id: enqueue_escalation_alert(tid))
+        if notify and isinstance(getattr(self.db, "info", None), dict):
+            ip_hash = client_ctx.ip_hash if client_ctx is not None else None
+            after_commit(
+                self.db,
+                lambda tid=ticket_id, iph=ip_hash: enqueue_escalation_alert(
+                    tid, client_ip_hash=iph
+                ),
+            )
 
         return {
             "ticket_id": ticket_id,
@@ -300,6 +332,23 @@ class EscalateToHumanTool(BaseTool):
                         "I've created a support ticket and a team member "
                         "will follow up with you shortly."
                     ),
+                },
+                is_terminal=True,
+            )
+
+        except HandoffRateLimited:
+            logger.info(
+                "escalate_to_human: rate limited for conversation=%s",
+                context.conversation_id,
+            )
+            return ToolResult(
+                success=False,
+                error=HANDOFF_RATE_LIMITED_MESSAGE,
+                data={
+                    "response_type": "escalate",
+                    "rate_limited": True,
+                    "reason": "Handoff rate limit reached for this visitor IP.",
+                    "message": HANDOFF_RATE_LIMITED_MESSAGE,
                 },
                 is_terminal=True,
             )
