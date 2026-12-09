@@ -8,8 +8,10 @@ from sqlalchemy import select, update
 from pydantic import BaseModel, Field, field_validator
 
 from app.core.inbox import transitions
+from app.db.base import after_commit
 from app.db.models import Escalation, Conversation
 from app.tools.base import BaseTool, ToolContext, ToolResult
+from app.workers.jobs import enqueue_escalation_alert
 
 logger = logging.getLogger(__name__)
 
@@ -164,6 +166,9 @@ class EscalationHandler:
         )
 
         await self.db.flush()
+
+        if isinstance(getattr(self.db, "info", None), dict):
+            after_commit(self.db, lambda tid=ticket_id: enqueue_escalation_alert(tid))
 
         return {
             "ticket_id": ticket_id,

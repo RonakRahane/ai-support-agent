@@ -29,6 +29,7 @@ SWEEP_SENTIMENT = "sweep_sentiment"
 SWEEP_SHOPIFY_HEALTH = "sweep_shopify_health"
 SYNC_SHOPIFY_KNOWLEDGE = "sync_shopify_knowledge"
 SWEEP_SHOPIFY_KNOWLEDGE = "sweep_shopify_knowledge"
+NOTIFY_ESCALATION = "notify_escalation"
 PING = "ping"
 
 
@@ -205,6 +206,15 @@ async def enqueue_shopify_knowledge_sync(*, connection_id: str) -> str | None:
         SYNC_SHOPIFY_KNOWLEDGE,
         job_id=f"shopify-knowledge:{connection_id}:{bucket}",
         connection_id=str(connection_id),
+    )
+
+
+async def enqueue_escalation_alert(ticket_id: str) -> str | None:
+    """Keyed notify_escalation:{ticket_id} so each ticket sends at most one alert."""
+    return await _enqueue(
+        NOTIFY_ESCALATION,
+        ticket_id,
+        job_id=f"notify_escalation:{ticket_id}",
     )
 
 

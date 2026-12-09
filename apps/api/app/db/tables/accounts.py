@@ -79,6 +79,10 @@ class Agent(Base):
         Boolean, nullable=False, default=False, server_default=text("false")
     )
     support_available_at = Column(TIMESTAMPTZ)
+    escalation_alerts_enabled = Column(
+        Boolean, nullable=False, default=True, server_default=text("true")
+    )
+    escalation_email = Column(String(255))
 
     widget_first_seen_at = Column(TIMESTAMPTZ)
     widget_last_seen_at = Column(TIMESTAMPTZ)

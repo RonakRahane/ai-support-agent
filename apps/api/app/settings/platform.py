@@ -25,6 +25,12 @@ class PlatformSettings(BaseModel):
     HEARTBEAT_URL: str = ""
     CORS_ORIGINS: str = "*"
 
+    # Hand-off email alerts via Resend; off when RESEND_API_KEY or ALERT_FROM_EMAIL is empty.
+    RESEND_API_KEY: str = ""
+    ALERT_FROM_EMAIL: str = ""
+    DASHBOARD_BASE_URL: str = ""
+    ESCALATION_EMAIL_ALERTS_ENABLED: bool = True
+
     DB_STATEMENT_TIMEOUT_MS: int = 15_000
 
     DB_KEEPALIVE_SECONDS: int = 60

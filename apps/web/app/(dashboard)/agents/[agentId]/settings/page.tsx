@@ -18,6 +18,7 @@ import type { GuardrailSettings } from '../../../../features/agents/guardrails';
 import { AnswerControls } from './AnswerControls';
 import { ModelField } from './ModelField';
 import { SupportAvailability } from './SupportAvailability';
+import { EscalationAlerts } from './EscalationAlerts';
 import { Guardrails } from './Guardrails';
 import { UnsavedChangesDialog } from '../../../../components/UnsavedChangesDialog';
 import { useUnsavedChanges } from '../../../../features/unsavedChanges';
@@ -32,6 +33,8 @@ interface Draft {
     temperature: number;
     escalation_threshold: number;
     support_available: boolean;
+    escalation_alerts_enabled: boolean;
+    escalation_email: string;
     guardrails: GuardrailSettings;
 }
 
@@ -43,6 +46,8 @@ const draftOf = (agent: ApiAgent): Draft => ({
     temperature: agent.temperature,
     escalation_threshold: agent.escalation_threshold,
     support_available: agent.support_available ?? false,
+    escalation_alerts_enabled: agent.escalation_alerts_enabled ?? true,
+    escalation_email: agent.escalation_email ?? '',
     guardrails: agent.guardrails ?? {},
 });
 
@@ -237,6 +242,11 @@ function AgentForm({ draft, saved, models, busy, onChange }: {
                 savedAvailable={saved.support_available ?? null}
                 since={saved.support_available_at ?? null}
                 onChange={(support_available) => onChange({ support_available })}
+            />
+            <EscalationAlerts
+                enabled={draft.escalation_alerts_enabled}
+                email={draft.escalation_email}
+                onChange={onChange}
             />
             <Guardrails
                 settings={draft.guardrails}

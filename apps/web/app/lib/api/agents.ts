@@ -17,6 +17,8 @@ export interface ApiAgent {
     escalation_threshold: number;
     support_available: boolean;
     support_available_at: string | null;
+    escalation_alerts_enabled: boolean;
+    escalation_email: string | null;
     conversation_count: number;
     message_count: number;
     total_tokens_used: number;

@@ -28,6 +28,8 @@ class AgentResponse(BaseModel):
     guardrails: dict[str, Any] = Field(default_factory=dict)
     support_available: bool = False
     support_available_at: Optional[datetime] = None
+    escalation_alerts_enabled: bool = True
+    escalation_email: Optional[str] = None
     created_at: datetime
     updated_at: datetime
     conversation_count: int = 0
@@ -59,6 +61,8 @@ def _agent_response(agent: Agent, stats: dict | None = None) -> AgentResponse:
         guardrails=normalise_guardrails(agent.guardrails),
         support_available=bool(getattr(agent, "support_available", False)),
         support_available_at=getattr(agent, "support_available_at", None),
+        escalation_alerts_enabled=bool(getattr(agent, "escalation_alerts_enabled", True)),
+        escalation_email=getattr(agent, "escalation_email", None),
         created_at=agent.created_at,
         updated_at=agent.updated_at,
         conversation_count=stats.get("conversation_count", 0),

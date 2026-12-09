@@ -35,7 +35,9 @@ from app.workers.jobs import (
     SYNC_SHOPIFY_KNOWLEDGE,
     TEST_SUGGESTION,
     VERIFY_GAP,
+    NOTIFY_ESCALATION,
 )
+from app.workers.notification_jobs import notify_escalation_job
 from app.workers.maintenance_jobs import (
     sweep_ledger_integrity_job,
     sweep_memory_job,
@@ -95,6 +97,7 @@ FUNCTIONS = [
     func(sweep_recent_gaps_job, name=SWEEP_RECENT_GAPS),
     func(measure_impact_job, name=MEASURE_IMPACT, timeout=IMPACT_TIMEOUT_SECONDS),
     func(recheck_job, name=RECHECK_ANSWERS, timeout=RECHECK_TIMEOUT_S),
+    func(notify_escalation_job, name=NOTIFY_ESCALATION, timeout=30),
     func(ping, name=PING),
 ]
 

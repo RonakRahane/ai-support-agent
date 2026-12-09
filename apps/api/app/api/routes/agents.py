@@ -1,8 +1,9 @@
+import re
 import uuid
 from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -95,6 +96,9 @@ class AgentCreateRequest(BaseModel):
     config: Optional[dict[str, Any]] = Field(default_factory=dict)
 
 
+_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
 class AgentUpdateRequest(BaseModel):
     name: Optional[str] = Field(None, min_length=1, max_length=255)
     description: Optional[str] = None
@@ -122,6 +126,32 @@ class AgentUpdateRequest(BaseModel):
             "live conversation, or an email address and a ticket."
         ),
     )
+    escalation_alerts_enabled: Optional[bool] = Field(
+        None,
+        description="Whether to send an email alert when a conversation is handed off to a person.",
+    )
+    escalation_email: Optional[str] = Field(
+        None,
+        max_length=255,
+        description=(
+            "Email address for hand-off alerts. Null falls back to the verified "
+            "account signup email."
+        ),
+    )
+
+    @field_validator("escalation_email", mode="before")
+    @classmethod
+    def _blank_email_to_none(cls, value: Any) -> Any:
+        if value is None:
+            return None
+        if isinstance(value, str):
+            stripped = value.strip()
+            if not stripped:
+                return None
+            if not _EMAIL_RE.match(stripped):
+                raise ValueError("Enter a valid email address.")
+            return stripped
+        raise ValueError("Enter a valid email address.")
     guardrails: Optional[dict[str, Any]] = Field(
         None,
         description=(
@@ -244,6 +274,10 @@ async def update_agent(
     if req.support_available is not None and req.support_available != agent.support_available:
         agent.support_available = req.support_available
         agent.support_available_at = utc_now()
+    if req.escalation_alerts_enabled is not None:
+        agent.escalation_alerts_enabled = req.escalation_alerts_enabled
+    if "escalation_email" in req.model_fields_set:
+        agent.escalation_email = str(req.escalation_email) if req.escalation_email else None
 
     agent.updated_at = utc_now()
     await db.commit()
