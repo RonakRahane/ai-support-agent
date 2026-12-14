@@ -35,11 +35,28 @@ def should_offer(state: dict) -> bool:
 
 
 async def ensure_ticket(db, state: dict) -> dict | None:
+    from app.core.inbox.refund_eligibility import (
+        is_refund_request,
+        summarize_conversation_for_handoff,
+    )
+
     escalation = dict(state.get("escalation") or {})
     if escalation.get("rate_limited"):
         return {"rate_limited": True, "ticket_id": None}
+
+    code = escalation.get("reason_code") or NO_RESULT
+    reason = (escalation.get("reason") or "").strip() or f"Handed off by the runtime ({code})."
+    extra_context: dict = {}
+    if _is_refund_handoff(state, reason=reason, reason_code=code):
+        eligibility = _verified_refund_eligibility(state.get("tool_calls") or [])
+        if eligibility is not None:
+            extra_context["refund_eligibility"] = eligibility
+        summary = summarize_conversation_for_handoff(state)
+        if summary:
+            extra_context["conversation_summary"] = summary
+
     if escalation.get("ticket_id"):
-        if db is not None and escalation.get("reason_code"):
+        if db is not None and (escalation.get("reason_code") or extra_context):
             try:
                 from sqlalchemy import select, update
 
@@ -51,24 +68,28 @@ async def ensure_ticket(db, state: dict) -> dict | None:
                     Conversation.user_id == state.get("user_id"),
                     Conversation.agent_id == state.get("agent_id"),
                 )
-                await db.execute(
-                    update(Escalation)
-                    .where(
-                        Escalation.ticket_id == escalation["ticket_id"],
-                        Escalation.conversation_id.in_(owned),
+                row = (
+                    await db.execute(
+                        select(Escalation).where(
+                            Escalation.ticket_id == escalation["ticket_id"],
+                            Escalation.conversation_id.in_(owned),
+                        )
                     )
-                    .values(reason_code=str(escalation["reason_code"])[:40])
-                )
+                ).scalar_one_or_none()
+                if row is not None:
+                    if escalation.get("reason_code"):
+                        row.reason_code = str(escalation["reason_code"])[:40]
+                    if extra_context:
+                        row.context = {**(row.context or {}), **extra_context}
+                    await db.flush()
             except Exception:
-                logger.exception("Could not stamp reason_code on %s.", escalation.get("ticket_id"))
+                logger.exception("Could not stamp reason_code/context on %s.", escalation.get("ticket_id"))
         return escalation
     if db is None:
         return None
 
     from app.tools.escalation import EscalationHandler, HandoffRateLimited
 
-    code = escalation.get("reason_code") or NO_RESULT
-    reason = (escalation.get("reason") or "").strip() or f"Handed off by the runtime ({code})."
     try:
         ticket = await EscalationHandler(db).create(
             conversation_id=state["conversation_id"],
@@ -79,6 +100,7 @@ async def ensure_ticket(db, state: dict) -> dict | None:
             docs_searched=_docs_searched(state.get("tool_calls") or []),
             reason_code=code,
             priority_floor=escalation.get("priority"),
+            extra_context=extra_context or None,
         )
     except HandoffRateLimited:
         return {"rate_limited": True, "ticket_id": None}
@@ -91,6 +113,40 @@ async def ensure_ticket(db, state: dict) -> dict | None:
     escalation.update(ticket)
     escalation["reason_code"] = code
     return escalation
+
+
+def _is_refund_handoff(state: dict, *, reason: str = "", reason_code: str | None = None) -> bool:
+    from app.core.inbox.refund_eligibility import is_refund_request
+
+    if is_refund_request(
+        query=state.get("query") or "",
+        reason=reason,
+        classification=state.get("classification"),
+        reason_code=reason_code,
+    ):
+        return True
+    memory = state.get("memory") or {}
+    messages = memory.get("active_messages") if isinstance(memory, dict) else None
+    if isinstance(messages, list):
+        for msg in messages:
+            if isinstance(msg, dict) and str(msg.get("role") or "").lower() == "user":
+                if is_refund_request(query=str(msg.get("content") or "")):
+                    return True
+    return is_refund_request(query=str(state.get("answer") or ""))
+
+
+def _verified_refund_eligibility(tool_calls: list[dict]) -> dict | None:
+    """Reads refund_eligibility only from a verified shopify_get_order tool call, never from model prose."""
+    for call in reversed(tool_calls):
+        if not isinstance(call, dict) or call.get("tool_name") != "shopify_get_order":
+            continue
+        data = call.get("result")
+        if not isinstance(data, dict) or not data.get("identity_verified"):
+            continue
+        eligibility = data.get("refund_eligibility")
+        if isinstance(eligibility, dict) and eligibility.get("tag"):
+            return eligibility
+    return None
 
 
 def _docs_searched(tool_calls: list[dict]) -> list[str]:
@@ -172,6 +228,10 @@ async def honour_promised_handoff(db, state: dict) -> None:
         "reason_code": AGENT_REQUESTED,
     }
     ticket = await ensure_ticket(db, state)
+    if ticket and ticket.get("rate_limited"):
+        state["escalation"] = {**state["escalation"], "ticket_id": None, "rate_limited": True}
+        state["answer"] = HANDOFF_RATE_LIMITED_MESSAGE
+        return
     if ticket and ticket.get("ticket_id"):
         state["escalation"] = {**state["escalation"], **ticket, **_availability(state)}
         state["answer"] = state["answer"].rstrip() + f" Your reference is {ticket['ticket_id']}."

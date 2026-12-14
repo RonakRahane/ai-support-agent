@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Any
 
 from app.core.inbox import transitions
+from app.core.inbox.refund_eligibility import VALID_REFUND_TAGS
 from app.core.time import utc_now
 from app.db.models import Escalation, Message
 
@@ -23,8 +24,19 @@ def _message_sentiment(message: Message) -> dict[str, Any] | None:
     }
 
 
+def _refund_eligibility(escalation: Escalation) -> dict[str, Any] | None:
+    ctx = getattr(escalation, "context", None)
+    if not isinstance(ctx, dict):
+        return None
+    eligibility = ctx.get("refund_eligibility")
+    if not isinstance(eligibility, dict) or eligibility.get("tag") not in VALID_REFUND_TAGS:
+        return None
+    return eligibility
+
+
 def _summarise(escalation: Escalation, agent_id: Any) -> dict[str, Any]:
     now = utc_now()
+    eligibility = _refund_eligibility(escalation)
     return {
         "ticket_id": escalation.ticket_id,
         "conversation_id": str(escalation.conversation_id),
@@ -43,6 +55,8 @@ def _summarise(escalation: Escalation, agent_id: Any) -> dict[str, Any]:
         "first_response_at": _iso(getattr(escalation, "first_response_at", None)),
         "sla": _sla(escalation, now),
         "sentiment": _thread_sentiment(escalation),
+        "refund_tag": eligibility["tag"] if eligibility else None,
+        "refund_eligibility": eligibility,
     }
 
 

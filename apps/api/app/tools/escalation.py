@@ -97,6 +97,7 @@ class EscalationHandler:
         reason_code: str | None = None,
         priority_floor: str | None = None,
         notify: bool = True,
+        extra_context: dict | None = None,
     ) -> dict:
         classification = classification or {}
         priority = _at_least(
@@ -128,6 +129,10 @@ class EscalationHandler:
                 existing.reason_code = str(reason_code)[:40]
             if reason and reason not in (existing.reason or ""):
                 existing.reason = f"{existing.reason or ''}\nLater: {reason}".strip()[:2000]
+            if extra_context:
+                merged_ctx = dict(existing.context or {})
+                merged_ctx.update(extra_context)
+                existing.context = merged_ctx
             await self.db.flush()
             return {
                 "ticket_id": existing.ticket_id,
@@ -152,6 +157,7 @@ class EscalationHandler:
         ticket_id = _generate_ticket_id()
 
         context = {
+            **(extra_context or {}),
             "query": query,
             "classification": classification,
             "docs_searched": docs_searched or [],
