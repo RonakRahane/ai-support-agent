@@ -32,6 +32,21 @@ export interface InboxSla {
     resolution_breached: boolean;
 }
 
+export type RefundTag = 'eligible' | 'not_eligible' | 'needs_review';
+
+export interface RefundEligibility {
+    tag: RefundTag;
+    anchor_used: 'delivery_date' | 'order_date' | null;
+    order_id: string | null;
+    order_name: string | null;
+    order_date: string | null;
+    delivery_date: string | null;
+    request_date: string;
+    days_elapsed: number | null;
+    window_days: number | null;
+    reason: string;
+}
+
 export interface InboxTicket {
     ticket_id: string;
     conversation_id: string;
@@ -50,6 +65,8 @@ export interface InboxTicket {
     first_response_at: string | null;
     sla: InboxSla;
     sentiment: InboxSentiment;
+    refund_tag?: RefundTag | null;
+    refund_eligibility?: RefundEligibility | null;
 }
 
 // system lines were never shown to the customer; agent is a human, assistant is the AI.

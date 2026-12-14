@@ -14,7 +14,7 @@ import type { ConversationTrace, InboxTicketDetail } from '../../../../lib/api';
 import type { InboxActions } from '../../../../features/inbox/useInbox';
 import type { ShopifyContext } from '../../../../features/inbox/useShopify';
 import { buildTimeline, toolCalls } from '../../../../features/inbox/timeline';
-import { describeState, priorityTone } from '../../../../features/inbox/state';
+import { describeState, priorityTone, refundBadge } from '../../../../features/inbox/state';
 import { describeOwner, timeAgo } from '../../../../features/inbox/format';
 import { Timeline } from './Timeline';
 import { ReplyBox } from './ReplyBox';
@@ -39,11 +39,13 @@ export function ticketViewFromParam(value: string | null | undefined): TicketVie
 
 function DetailHeader({ detail }: { detail: InboxTicketDetail }) {
     const state = describeState(detail.state);
+    const refund = refundBadge(detail.refund_tag);
     return (
         <header className="px-5 pt-4 pb-3">
             <div className="flex flex-wrap items-center gap-2">
                 <Badge tone={priorityTone(detail.priority)} className="capitalize">{detail.priority}</Badge>
                 <span title={state.blurb}><Badge tone={state.tone}>{state.label}</Badge></span>
+                {refund && <Badge tone={refund.tone}>{refund.label}</Badge>}
                 <span className="text-[12px] text-muted">
                     opened {timeAgo(detail.created_at)}
                     {detail.assigned_to && ` · ${describeOwner(detail.assigned_to)}`}

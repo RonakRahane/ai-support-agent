@@ -1,8 +1,17 @@
 // Mirrors the server's allowed moves (the server wins).
 // ESCALATED to IN_PROGRESS is left out on purpose: a ticket is claimed before work starts.
 
-import type { InboxState } from '../../lib/api';
+import type { InboxState, RefundTag } from '../../lib/api';
 import type { Tone } from '@repo/ui/tone';
+
+export function refundBadge(
+    tag: RefundTag | null | undefined,
+): { label: string; tone: 'success' | 'danger' | 'warning' } | null {
+    if (tag === 'eligible') return { label: 'Refund: Eligible', tone: 'success' };
+    if (tag === 'not_eligible') return { label: 'Refund: Not eligible', tone: 'danger' };
+    if (tag === 'needs_review') return { label: 'Refund: Review', tone: 'warning' };
+    return null;
+}
 
 export const THREAD_STATES: InboxState[] = [
     'ESCALATED',

@@ -8,7 +8,7 @@ import { Inbox } from '../../../../components/glyphs';
 import { RowDeleteButton } from '../../../../components/deletes/RowDeleteButton';
 import { DELETE_COPY, exitClass, exitInner } from '../../../../features/deletes/rows';
 import type { InboxTicket } from '../../../../lib/api';
-import { describeState, priorityTone } from '../../../../features/inbox/state';
+import { describeState, priorityTone, refundBadge } from '../../../../features/inbox/state';
 import { describeSentiment, describeTrend } from '../../../../features/inbox/sentiment';
 import { describeOwner, timeAgo } from '../../../../features/inbox/format';
 
@@ -30,6 +30,7 @@ function TicketRow({ ticket, active, leaving, onSelect, onDelete }: {
     const trend = describeTrend(ticket.sentiment?.trend);
     const sla = slaLabel(ticket);
     const worsening = trend.label === 'Getting worse';
+    const refund = refundBadge(ticket.refund_tag);
 
     return (
         <li className={exitClass(leaving)}>
@@ -43,7 +44,10 @@ function TicketRow({ ticket, active, leaving, onSelect, onDelete }: {
                     }`}
                 >
                     <div className="flex items-center justify-between gap-3">
-                        <Badge tone={priorityTone(ticket.priority)} className="capitalize">{ticket.priority}</Badge>
+                        <div className="flex min-w-0 items-center gap-1.5">
+                            <Badge tone={priorityTone(ticket.priority)} className="capitalize">{ticket.priority}</Badge>
+                            {refund && <Badge tone={refund.tone}>{refund.label}</Badge>}
+                        </div>
                         <span className="shrink-0 text-[12px] tabular-nums text-muted">{timeAgo(ticket.created_at)}</span>
                     </div>
                     <p className="mt-2 line-clamp-2 text-[13px] text-foreground">{ticket.reason}</p>

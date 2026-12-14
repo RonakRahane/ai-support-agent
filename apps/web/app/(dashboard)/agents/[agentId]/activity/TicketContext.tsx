@@ -3,7 +3,7 @@
 import { Badge } from '@repo/ui/badge';
 import { Panel } from '@repo/ui/card';
 import { FormattedMessage } from '../../../../components/FormattedMessage';
-import type { InboxTicketDetail, TraceToolCall } from '../../../../lib/api';
+import type { InboxTicketDetail, RefundEligibility, TraceToolCall } from '../../../../lib/api';
 import type { ShopifyContext } from '../../../../features/inbox/useShopify';
 import { shopifyCalls } from '../../../../features/inbox/timeline';
 import { timeAgo } from '../../../../features/inbox/format';
@@ -27,12 +27,27 @@ function Field({ label, value }: { label: string; value: React.ReactNode }) {
     );
 }
 
+function formatDate(value: string | null | undefined): string {
+    if (!value) return 'not recorded';
+    const parsed = new Date(value);
+    if (Number.isNaN(parsed.getTime())) return value;
+    return parsed.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+function refundPresentation(tag: RefundEligibility['tag']): { label: string; tone: 'success' | 'danger' | 'warning' } {
+    if (tag === 'eligible') return { label: 'Eligible for refund', tone: 'success' };
+    if (tag === 'not_eligible') return { label: 'Not eligible for refund', tone: 'danger' };
+    return { label: 'Needs human review', tone: 'warning' };
+}
+
 export function EscalationPanel({ detail }: { detail: InboxTicketDetail }) {
     const context = detail.context ?? {};
     const query = text(context.query);
     const confidence = typeof context.confidence_score === 'number' ? context.confidence_score : null;
     const docs = Array.isArray(context.docs_searched) ? context.docs_searched : [];
     const replyTo = replyToAddress(context);
+    const refund = detail.refund_eligibility ?? null;
+    const summary = text(context.conversation_summary);
 
     return (
         <Panel
@@ -66,6 +81,31 @@ export function EscalationPanel({ detail }: { detail: InboxTicketDetail }) {
                     value={docs.length === 0 ? 'none recorded' : String(docs.length)}
                 />
             </div>
+            {refund && (
+                <div className="mt-4 rounded-lg border bg-surface/60 p-3">
+                    <div className="flex items-center justify-between gap-2">
+                        <span className="text-[12px] font-medium text-foreground">Refund check</span>
+                        <Badge tone={refundPresentation(refund.tag).tone}>
+                            {refundPresentation(refund.tag).label}
+                        </Badge>
+                    </div>
+                    <p className="mt-1.5 text-[12px] leading-relaxed text-muted">{refund.reason}</p>
+                    <div className="mt-2 divide-y">
+                        {refund.order_name && <Field label="Order" value={refund.order_name} />}
+                        <Field label="Order date" value={formatDate(refund.order_date)} />
+                        <Field label="Delivery date" value={formatDate(refund.delivery_date)} />
+                        <Field label="Requested" value={formatDate(refund.request_date)} />
+                    </div>
+                </div>
+            )}
+            {summary && (
+                <div className="mt-4 rounded-lg border bg-surface/60 p-3">
+                    <span className="text-[12px] font-medium text-foreground">Conversation summary</span>
+                    <pre className="mt-1.5 whitespace-pre-wrap font-sans text-[12px] leading-relaxed text-muted">
+                        {summary}
+                    </pre>
+                </div>
+            )}
             <details className="mt-4">
                 <summary className="cursor-pointer text-[12px] text-muted transition-colors hover:text-foreground">Raw context</summary>
                 <pre className="mt-2 max-h-56 overflow-auto rounded-lg border bg-surface p-2.5 text-[11px] leading-relaxed">
