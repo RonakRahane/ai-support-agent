@@ -1,9 +1,17 @@
 from __future__ import annotations
 
+import inspect
 import logging
 
 from pydantic import BaseModel, Field
+from sqlalchemy import select
 
+from app.core.inbox.refund_eligibility import (
+    evaluate_refund_eligibility,
+    is_refund_request,
+    refund_policy_from_config,
+)
+from app.db.models import Agent
 from app.tools.base import ToolContext, ToolResult
 from app.tools.shopify_base import ShopifyCustomerDataTool, VerifiedIdentity
 
@@ -69,12 +77,24 @@ class ShopifyGetOrderTool(ShopifyCustomerDataTool):
     ) -> ToolResult:
         order = identity.order
         summary = order.to_support_summary()
+        agent_config = await _load_agent_config(context)
+        eligibility = evaluate_refund_eligibility(
+            order, refund_policy_from_config(agent_config)
+        )
+        next_step = _delivery_guidance(summary)
+        if is_refund_request(query=context.customer_query):
+            next_step += (
+                f" Refund check: {eligibility.tag} ({eligibility.reason}) "
+                "Do not issue or promise a refund directly; call escalate_to_human "
+                "with a concise summary so a human can review and approve."
+            )
 
         logger.info(
-            "shopify_get_order: released order %s (fulfillment=%s, tracked=%s)",
+            "shopify_get_order: released order %s (fulfillment=%s, tracked=%s, refund_tag=%s)",
             order.name,
             order.fulfillment_status,
             bool(summary.get("tracking")),
+            eligibility.tag,
         )
 
         return ToolResult(
@@ -83,9 +103,31 @@ class ShopifyGetOrderTool(ShopifyCustomerDataTool):
                 "found": True,
                 "identity_verified": True,
                 "order": summary,
-                "next_step": _delivery_guidance(summary),
+                "refund_eligibility": eligibility.to_dict(),
+                "next_step": next_step,
             },
         )
+
+
+async def _load_agent_config(context: ToolContext) -> dict | None:
+    if context.db is None or not context.agent_id:
+        return None
+    try:
+        result = await context.db.execute(
+            select(Agent.config).where(
+                Agent.id == context.agent_id,
+                Agent.user_id == context.user_id,
+            )
+        )
+        row = result.scalar_one_or_none()
+        if inspect.isawaitable(row):
+            if inspect.iscoroutine(row):
+                row.close()
+            return None
+        return row if isinstance(row, dict) else None
+    except Exception:
+        logger.debug("Could not load agent config for refund policy; using defaults.", exc_info=True)
+        return None
 
 
 def _delivery_guidance(summary: dict) -> str:

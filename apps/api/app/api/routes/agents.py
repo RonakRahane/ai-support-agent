@@ -1,6 +1,6 @@
 import re
 import uuid
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field, field_validator
@@ -161,6 +161,14 @@ class AgentUpdateRequest(BaseModel):
             "than saved as a setting nothing reads."
         ),
     )
+    refund_window_days: Optional[int] = Field(
+        None, ge=0, le=3650,
+        description="Number of days from the anchor date in which an order is eligible for a refund.",
+    )
+    refund_window_anchor: Optional[Literal["delivery_date", "order_date"]] = Field(
+        None,
+        description="Date used as the start of the refund window: 'delivery_date' or 'order_date'.",
+    )
 
 
 @router.get("", response_model=list[AgentResponse])
@@ -278,6 +286,19 @@ async def update_agent(
         agent.escalation_alerts_enabled = req.escalation_alerts_enabled
     if "escalation_email" in req.model_fields_set:
         agent.escalation_email = str(req.escalation_email) if req.escalation_email else None
+    if "refund_window_days" in req.model_fields_set or "refund_window_anchor" in req.model_fields_set:
+        cfg = dict(agent.config or {})
+        if "refund_window_days" in req.model_fields_set:
+            if req.refund_window_days is None:
+                cfg.pop("refund_window_days", None)
+            else:
+                cfg["refund_window_days"] = req.refund_window_days
+        if "refund_window_anchor" in req.model_fields_set:
+            if req.refund_window_anchor is None:
+                cfg.pop("refund_window_anchor", None)
+            else:
+                cfg["refund_window_anchor"] = req.refund_window_anchor
+        agent.config = cfg
 
     agent.updated_at = utc_now()
     await db.commit()
