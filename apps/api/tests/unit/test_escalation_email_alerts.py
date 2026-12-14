@@ -446,19 +446,19 @@ async def test_offline_empty_handoff_skips_alert_until_contact_submitted(monkeyp
     )
 
 
-def test_handoff_rate_limit_ceilings_match_2_per_hour_and_5_per_day():
+def test_handoff_rate_limit_ceilings_match_3_per_hour_and_5_per_day():
     from app.core.security import rate_limit
 
     ceilings = {c.dimension: c for c in rate_limit.ceilings("handoff")}
     assert set(ceilings) == {"ip_hour", "ip_day"}
-    assert ceilings["ip_hour"].burst == 2
-    assert ceilings["ip_hour"].per_minute == pytest.approx(2 / 60.0)
+    assert ceilings["ip_hour"].burst == 3
+    assert ceilings["ip_hour"].per_minute == pytest.approx(3 / 60.0)
     assert ceilings["ip_day"].burst == 5
     assert ceilings["ip_day"].per_minute == pytest.approx(5 / 1440.0)
 
 
 @pytest.mark.asyncio
-async def test_request_a_person_and_chat_handoff_block_third_new_ticket_per_hour(monkeypatch):
+async def test_request_a_person_and_chat_handoff_block_fourth_new_ticket_per_hour(monkeypatch):
     import json as pyjson
     import uuid
     from fastapi.responses import JSONResponse
@@ -545,7 +545,15 @@ async def test_request_a_person_and_chat_handoff_block_third_new_ticket_per_hour
     )
     assert isinstance(r2, dict) and r2["ticket_id"].startswith("ESC-")
 
-    # 3a. Chat message escalation #3 from the same IP in the same hour is blocked (no ticket, rate_limited=True):
+    # 3. Chat message escalation #3 from same spammer_ip succeeds (hourly limit is 3):
+    with alert_client_scope(agent_id, spammer_ip):
+        r2b = await tool.execute(
+            inp,
+            ToolContext(user_id="user_1", conversation_id=str(uuid.uuid4()), agent_id=agent_id, db=make_tool_db()),
+        )
+    assert r2b.success is True and r2b.data["ticket_id"].startswith("ESC-")
+
+    # 4a. Chat message escalation #4 from the same IP in the same hour is blocked (no ticket, rate_limited=True):
     with alert_client_scope(agent_id, spammer_ip):
         r3 = await tool.execute(
             inp,
